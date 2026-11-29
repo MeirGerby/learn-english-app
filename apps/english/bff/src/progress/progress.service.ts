@@ -1,5 +1,6 @@
 import {
   type Db,
+  lessonProgress,
   practiceSessions,
   userWordProgress,
   words,
@@ -144,23 +145,46 @@ export class ProgressService {
   }
 
   // Days are counted in Israel time, so a late-night session lands on the
-  // right day.
+  // right day. Saved rounds, word answers and finished lessons all count. A
+  // word keeps only its latest answer, so an earlier day can still be missed.
   private async practiceDays(userId: string): Promise<number> {
-    const rows = await this.db
-      .selectDistinct({
-        day: sql<string>`(${practiceSessions.completedAt} AT TIME ZONE 'Asia/Jerusalem')::date`,
-      })
-      .from(practiceSessions)
-      .where(
-        and(
-          eq(practiceSessions.userId, userId),
-          gte(
-            practiceSessions.completedAt,
-            sql`now() - ${STREAK_WINDOW_DAYS}::int * interval '1 day'`,
-          ),
-        ),
-      );
+    const sources = [
+      {
+        table: practiceSessions,
+        user: practiceSessions.userId,
+        at: practiceSessions.completedAt,
+      },
+      {
+        table: userWordProgress,
+        user: userWordProgress.userId,
+        at: userWordProgress.lastSeenAt,
+      },
+      {
+        table: lessonProgress,
+        user: lessonProgress.userId,
+        at: lessonProgress.completedAt,
+      },
+    ];
 
-    return rows.length;
+    const results = await Promise.all(
+      sources.map(({ table, user, at }) =>
+        this.db
+          .selectDistinct({
+            day: sql<string>`(${at} AT TIME ZONE 'Asia/Jerusalem')::date`,
+          })
+          .from(table)
+          .where(
+            and(
+              eq(user, userId),
+              gte(
+                at,
+                sql`now() - ${STREAK_WINDOW_DAYS}::int * interval '1 day'`,
+              ),
+            ),
+          ),
+      ),
+    );
+
+    return new Set(results.flat().map((row) => String(row.day))).size;
   }
 }

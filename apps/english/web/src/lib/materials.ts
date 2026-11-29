@@ -1,5 +1,5 @@
-import { API_URL, trpcClient } from '../../../lib/trpc';
-import { getAuthToken } from '../../../lib/auth-token';
+import { API_URL, trpcClient } from './trpc';
+import { getAuthToken } from './auth-token';
 
 export interface MaterialItem {
   id: string;
