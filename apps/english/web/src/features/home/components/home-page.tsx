@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   BookOpen,
   MessagesSquare,
+  BookA,
 } from 'lucide-react';
 
 // HighTalk Design System Imports
@@ -86,6 +87,14 @@ export function HomePage() {
               icon={MessagesSquare}
               title="שיעורי שיחה"
               description="לומדים לדבר צעד אחר צעד: מפתיחת שיחה ועד פרידה"
+              className="ht-card-hover"
+            />
+
+            <BrandActionCard
+              to="/stories"
+              icon={BookA}
+              title="סיפורי האותיות"
+              description="לכל אות באנגלית יש סיפור, צורה וצליל משלה"
               className="ht-card-hover"
             />
 
