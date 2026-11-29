@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { TopBar } from '../../../components/top-bar';
-import { BandBadge } from '../../../components/band-badge';
+import { StatChips } from '../../../components/stat-chips';
 import { usePlacement } from '../../../context/placement-context';
 import { useAuth } from '../../../context/auth-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { cn } from '@learn-english/ui/lib/utils';
 import { getBandLabel, ACHIEVEMENTS } from '@learn-english/english-contract';
 import type { Band } from '@learn-english/english-contract';
-import { Lock, Info, Sparkles, RefreshCw, Trophy, Flame } from 'lucide-react';
+import { Lock, Info, RefreshCw, Trophy } from 'lucide-react';
+
+const ZONES: Band[] = [1, 2, 3];
 
 const GAMES: {
   href: string;
@@ -89,175 +91,149 @@ export function GamesListPage() {
   const [expandedGameHref, setExpandedGameHref] = useState<string | null>(null);
 
   return (
-    <div
-      dir="rtl"
-      className="
-        ht-page
-        font-sans
-        selection:bg-rose-500
-        selection:text-white
-        pb-24
-      "
-    >
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex flex-col gap-6">
-        <TopBar backTo={{ href: '/', label: 'חזרה לדף הבית' }} />
+    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+      <TopBar backTo={{ href: '/', label: 'חזרה לדף הבית' }} />
 
-        {/* =====================================================
-            LEVEL STATUS BANNER
-        ====================================================== */}
-        <section className="ht-card p-6 text-center">
-          <div className="inline-flex items-center gap-2 mb-2 px-4 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-xs font-bold text-rose-600 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-400">
-            <Sparkles className="w-3.5 h-3.5" />
-            בחרו משחק כדי להתחיל לתרגל
-          </div>
+      <main className="mt-6 flex flex-col gap-6">
+        <header className="text-center">
+          <h1 className="text-3xl font-black">משחקים</h1>
+          <p className="mt-1 text-muted-foreground">כל רמה פותחת גובה חדש.</p>
 
           {user && !admin && !placementLoading && (
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 flex items-center justify-center gap-2 mt-1">
+            <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 text-sm">
               <span>
-                הרמה שלכם:{' '}
-                <strong className="text-rose-600 dark:text-rose-400 font-bold">
-                  {getBandLabel(unlockedBand)}
-                </strong>
+                הרמה שלכם: <strong>{getBandLabel(unlockedBand)}</strong>
               </span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
               <Link
                 to="/placement-test"
-                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 underline underline-offset-4 transition-colors font-medium"
+                className="inline-flex min-h-11 items-center gap-1.5 font-medium underline underline-offset-4"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
+                <RefreshCw className="size-3.5" aria-hidden="true" />
                 מבחן רמה מחדש
               </Link>
             </p>
           )}
 
           {!user && (
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+            <p className="mt-2 text-sm">
               <Link
                 to="/login"
                 search={{ redirect: '/games' }}
-                className="text-rose-600 dark:text-rose-400 font-bold hover:underline"
+                className="font-bold underline underline-offset-4"
               >
                 התחברו
               </Link>{' '}
               ועברו מבחן רמה כדי לפתוח את כל המשחקים
             </p>
           )}
-        </section>
+        </header>
 
-        {/* =====================================================
-            GAMES GRID
-        ====================================================== */}
-        <main className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 items-start">
-          {GAMES.map((game) => {
-            const locked = !placementLoading && game.minBand > unlockedBand;
-            const isExpanded = expandedGameHref === game.href;
-            const descId = `game-desc-${game.href}`;
+        <StatChips />
 
-            return (
-              <div
-                key={game.href}
-                className={cn(
-                  'relative flex flex-col rounded-2xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800/80 dark:backdrop-blur-xl dark:shadow-2xl transition-all duration-300 overflow-hidden group',
-                  locked
-                    ? 'opacity-60 bg-slate-50 border-slate-200 dark:opacity-50 dark:bg-slate-900/40 dark:border-slate-800/60'
-                    : 'ht-card-hover',
-                )}
-              >
-                <Link
-                  to={game.href}
-                  className="flex flex-col items-center text-center gap-2 p-4 sm:p-5 no-underline text-slate-900 dark:text-white h-full justify-between"
-                >
-                  <div className="w-full flex items-center justify-between min-h-[24px]">
-                    {game.minBand > 1 ? (
-                      <div className="flex items-center gap-1.5">
-                        <BandBadge band={game.minBand} />
-                        {locked && (
-                          <span
-                            title="נדרשת רמה גבוהה יותר"
-                            className="p-1 rounded-md bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20 text-xs"
-                          >
-                            <Lock className="w-3 h-3" />
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-500/20 px-2 py-0.5 rounded-full">
-                        זמין לכולם
-                      </span>
-                    )}
-                  </div>
+        {ZONES.map((band) => {
+          const zoneLocked = !placementLoading && band > unlockedBand;
 
-                  <div className="my-2 transition-transform duration-300 group-hover:scale-110">
-                    <span className="text-4xl sm:text-5xl filter drop-shadow-sm">
-                      {game.icon}
-                    </span>
-                  </div>
-
-                  <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-tight">
-                    {game.title}
-                  </span>
-                </Link>
-
-                <button
-                  type="button"
-                  title={game.desc}
-                  aria-label={
-                    locked ? 'מידע על המשחק ועל הנעילה' : 'מידע על המשחק'
-                  }
-                  aria-expanded={isExpanded}
-                  aria-controls={descId}
-                  onClick={() =>
-                    setExpandedGameHref(isExpanded ? null : game.href)
-                  }
-                  className="absolute top-2.5 left-2.5 p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-200 dark:hover:bg-slate-800/80 transition-colors z-20"
-                >
-                  <Info className="w-4 h-4" />
-                </button>
-
-                {isExpanded && (
-                  <div
-                    id={descId}
-                    className="text-xs text-slate-600 dark:text-slate-400 text-center px-4 pb-4 pt-2 bg-slate-50 border-t border-slate-200 dark:bg-slate-950/40 dark:border-slate-800/60"
-                  >
-                    {locked && (
-                      <span className="font-bold text-rose-600 dark:text-rose-400 mb-1 flex items-center justify-center gap-1">
-                        <Lock className="w-3 h-3" /> נדרשת רמה גבוהה יותר
-                      </span>
-                    )}
-                    {game.desc}
-                  </div>
-                )}
+          return (
+            <section key={band} aria-labelledby={`zone-${band}`}>
+              <div className="mb-3 flex items-baseline justify-between gap-2">
+                <h2 id={`zone-${band}`} className="text-xl font-black">
+                  {getBandLabel(band)}
+                </h2>
+                <span className="text-sm text-muted-foreground">
+                  {band === 1 ? 'פתוח לכולם' : zoneLocked ? '🔒 נעול' : 'פתוח'}
+                </span>
               </div>
-            );
-          })}
-        </main>
+
+              <ul className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
+                {GAMES.filter((game) => game.minBand === band).map((game) => {
+                  const isExpanded = expandedGameHref === game.href;
+                  const descId = `game-desc-${game.href}`;
+
+                  return (
+                    <li
+                      key={game.href}
+                      className={cn(
+                        'flight-card relative overflow-hidden transition-transform',
+                        zoneLocked ? 'opacity-60' : 'hover:-translate-y-0.5',
+                      )}
+                    >
+                      <Link
+                        to={game.href}
+                        className="flex min-h-36 flex-col items-center justify-center gap-2 px-3 pt-8 pb-4 text-center"
+                      >
+                        <span className="text-4xl" aria-hidden="true">
+                          {game.icon}
+                        </span>
+                        <span className="text-sm leading-tight font-bold">
+                          {game.title}
+                        </span>
+                      </Link>
+
+                      {zoneLocked && (
+                        <span
+                          title="נדרשת רמה גבוהה יותר"
+                          className="absolute top-3 right-3"
+                        >
+                          <Lock className="size-4" aria-hidden="true" />
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        title={game.desc}
+                        aria-label={
+                          zoneLocked
+                            ? 'מידע על המשחק ועל הנעילה'
+                            : 'מידע על המשחק'
+                        }
+                        aria-expanded={isExpanded}
+                        aria-controls={descId}
+                        onClick={() =>
+                          setExpandedGameHref(isExpanded ? null : game.href)
+                        }
+                        className="absolute top-1 left-1 rounded-xl p-2 text-muted-foreground hover:bg-accent"
+                      >
+                        <Info className="size-4" />
+                      </button>
+
+                      {isExpanded && (
+                        <div
+                          id={descId}
+                          className="border-t bg-accent px-3 py-3 text-center text-xs"
+                        >
+                          {zoneLocked && (
+                            <span className="mb-1 flex items-center justify-center gap-1 font-bold">
+                              <Lock className="size-3" aria-hidden="true" />{' '}
+                              נדרשת רמה גבוהה יותר
+                            </span>
+                          )}
+                          {game.desc}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
 
         {/* =====================================================
             USER ACHIEVEMENTS DASHBOARD
         ====================================================== */}
         {loggedIn && (
-          <section className="mt-4 ht-card p-6">
+          <section className="flight-card p-5">
             <div className="text-center mb-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-400 text-xs font-bold mb-2">
-                <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-secondary text-xs font-bold mb-2">
+                <Trophy className="w-3.5 h-3.5" />
                 <span>הישגים וניקוד</span>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+              <h2 className="text-lg sm:text-xl font-black">
                 {placementLoading
                   ? 'טוען הישגים...'
                   : `ניקוד מצטבר בחשבון: ${stats?.totalScore ?? 0}`}
               </h2>
-
-              {!placementLoading && (stats?.bestStreak ?? 0) > 0 && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-center gap-1">
-                  <Flame className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-                  שיא תשובות נכונות ברצף:{' '}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {stats?.bestStreak}
-                  </strong>
-                </p>
-              )}
             </div>
 
             <div className="flex flex-wrap justify-center gap-2.5">
@@ -282,9 +258,9 @@ export function GamesListPage() {
                       className={cn(
                         'text-xs font-bold px-3.5 py-2 rounded-xl border transition-all flex items-center gap-1.5',
                         unlocked
-                          ? 'bg-amber-50 border-amber-200 text-amber-800 shadow-xs dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300'
-                          : 'bg-slate-50 border-slate-200 text-slate-400 dark:bg-slate-800/40 dark:border-slate-700/60 dark:text-slate-500 opacity-70 hover:opacity-100',
-                        isExpanded && 'ring-2 ring-rose-500 border-transparent',
+                          ? 'bg-sun border-sun text-sun-foreground'
+                          : 'bg-muted text-muted-foreground',
+                        isExpanded && 'ring-2 ring-ring',
                       )}
                     >
                       <span>{ach.icon}</span>
@@ -294,18 +270,16 @@ export function GamesListPage() {
                     {isExpanded && (
                       <div
                         id={descId}
-                        className="text-[11px] text-slate-600 dark:text-slate-400 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 shadow-sm dark:bg-slate-800/60 dark:border-slate-700/60"
+                        className="text-[11px] text-center bg-accent p-2.5 rounded-xl border"
                       >
-                        <p className="text-slate-700 dark:text-slate-300">
-                          {ach.descHe}
-                        </p>
+                        <p>{ach.descHe}</p>
                         {!unlocked &&
                           stats != null &&
                           ach.progress &&
                           (() => {
                             const { current, target } = ach.progress(stats);
                             return (
-                              <span className="block mt-1 font-semibold text-rose-600 dark:text-rose-400">
+                              <span className="block mt-1 font-semibold text-teal-path">
                                 התקדמות: {Math.min(current, target)} / {target}
                               </span>
                             );
@@ -318,7 +292,7 @@ export function GamesListPage() {
             </div>
           </section>
         )}
-      </div>
+      </main>
     </div>
   );
 }

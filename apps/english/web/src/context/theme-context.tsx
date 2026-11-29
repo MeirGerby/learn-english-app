@@ -16,7 +16,7 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getInitialTheme(): Theme {
-  if (typeof document === 'undefined') return 'dark';
+  if (typeof document === 'undefined') return 'light';
   // index.html's inline script already applied the right class before paint - just read it back.
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
@@ -27,7 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     try {
-      localStorage.setItem('theme', theme);
+      localStorage.setItem('hightalk-theme', theme);
     } catch {
       // ignore (private browsing / storage disabled)
     }

@@ -4,6 +4,7 @@ import { Toaster } from '@learn-english/ui/components/ui/sonner';
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { Direction } from 'radix-ui';
+import { BottomNav } from '../components/bottom-nav';
 import { NotFoundPage } from '../components/not-found-page';
 import type { RouterContext } from '../router-context';
 
@@ -18,6 +19,7 @@ function RootLayout() {
     // Radix reads the direction from context, not from <html dir="rtl">.
     <Direction.Provider dir="rtl">
       <Outlet />
+      <BottomNav />
       <Toaster dir="rtl" position="top-center" />
       {import.meta.env.DEV && <TanStackRouterDevtools />}
     </Direction.Provider>

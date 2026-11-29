@@ -13,8 +13,8 @@
       // Apply the saved/system theme before first paint, to avoid a flash of the wrong theme.
       (function () {
         try {
-          var saved = localStorage.getItem('theme');
-          document.documentElement.classList.toggle('dark', saved !== 'light');
+          var saved = localStorage.getItem('hightalk-theme');
+          document.documentElement.classList.toggle('dark', saved === 'dark');
         } catch (e) {}
       })();
     </script>
