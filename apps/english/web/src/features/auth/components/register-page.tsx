@@ -10,7 +10,7 @@ import { PasswordInput } from '../../../components/password-input';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useAsyncSubmit } from '../../../hooks/use-async-submit';
 import { UserPlus } from 'lucide-react';
-import hightalkLogo from '../../../assets/hightalk-logo.png';
+import { Logo } from '../../../components/logo';
 
 const ERROR_MESSAGES: Record<string, string> = {
   CONFLICT: 'כתובת האימייל כבר רשומה במערכת.',
@@ -73,15 +73,8 @@ export function RegisterPage() {
         <main className="max-w-md w-full mx-auto mt-2">
           {/* Dominant Form Header Logo */}
           <div className="flex flex-col items-center mb-8">
-            <Link to="/" className="relative group mb-5">
-              <div className="absolute -inset-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 blur-md opacity-40 group-hover:opacity-70 transition-opacity" />
-              <div className="relative bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 px-6 py-4 rounded-2xl">
-                <img
-                  src={hightalkLogo}
-                  alt="Hightalk Logo"
-                  className="h-16 sm:h-20 w-auto object-contain filter drop-shadow-[0_0_15px_rgba(244,63,94,0.35)]"
-                />
-              </div>
+            <Link to="/" className="mb-5">
+              <Logo className="h-16 sm:h-20 w-auto object-contain" />
             </Link>
 
             <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">

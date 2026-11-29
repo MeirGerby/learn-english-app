@@ -12,7 +12,7 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
-import hightalkLogo from '../assets/hightalk-logo.png';
+import { Logo } from './logo';
 
 interface TopBarProps {
   backTo?: { href: string; label: string };
@@ -37,11 +37,7 @@ export function TopBar({ backTo }: TopBarProps) {
         </Link>
       ) : (
         <Link to="/" className="flex items-center gap-2 group">
-          <img
-            src={hightalkLogo}
-            alt="Hightalk Logo"
-            className="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105 filter drop-shadow-[0_0_12px_rgba(244,63,94,0.35)]"
-          />
+          <Logo className="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105" />
         </Link>
       )}
 
