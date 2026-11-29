@@ -19,6 +19,7 @@ import { Route as MaterialsRouteImport } from './routes/materials'
 import { Route as PlacementTestRouteImport } from './routes/placement-test'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesFillBlankRouteImport } from './routes/games/fill-blank'
 import { Route as GamesFlashcardsRouteImport } from './routes/games/flashcards'
@@ -79,6 +80,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesRoute = StoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/placement-test': typeof PlacementTestRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/stories': typeof StoriesRoute
   '/games/fill-blank': typeof GamesFillBlankRoute
   '/games/flashcards': typeof GamesFlashcardsRoute
   '/games/listening': typeof GamesListeningRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/placement-test': typeof PlacementTestRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/stories': typeof StoriesRoute
   '/games/fill-blank': typeof GamesFillBlankRoute
   '/games/flashcards': typeof GamesFlashcardsRoute
   '/games/listening': typeof GamesListeningRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/placement-test': typeof PlacementTestRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/stories': typeof StoriesRoute
   '/games/fill-blank': typeof GamesFillBlankRoute
   '/games/flashcards': typeof GamesFlashcardsRoute
   '/games/listening': typeof GamesListeningRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/placement-test'
     | '/register'
     | '/reset-password'
+    | '/stories'
     | '/games/fill-blank'
     | '/games/flashcards'
     | '/games/listening'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/placement-test'
     | '/register'
     | '/reset-password'
+    | '/stories'
     | '/games/fill-blank'
     | '/games/flashcards'
     | '/games/listening'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/placement-test'
     | '/register'
     | '/reset-password'
+    | '/stories'
     | '/games/fill-blank'
     | '/games/flashcards'
     | '/games/listening'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   PlacementTestRoute: typeof PlacementTestRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  StoriesRoute: typeof StoriesRoute
   LessonsLessonIdRoute: typeof LessonsLessonIdRoute
   LessonsIndexRoute: typeof LessonsIndexRoute
 }
@@ -362,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories': {
+      id: '/stories'
+      path: '/stories'
+      fullPath: '/stories'
+      preLoaderRoute: typeof StoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/': {
@@ -483,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlacementTestRoute: PlacementTestRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  StoriesRoute: StoriesRoute,
   LessonsLessonIdRoute: LessonsLessonIdRoute,
   LessonsIndexRoute: LessonsIndexRoute,
 }
