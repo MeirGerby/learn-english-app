@@ -39,7 +39,7 @@ export function WordListDialog({ category }: WordListDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         type="button"
-        className="inline-flex items-center gap-1.5 h-11 px-3 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white text-xs sm:text-sm font-medium whitespace-nowrap transition-colors"
+        className="inline-flex items-center gap-1.5 h-11 px-3 rounded-lg border-2 border-input bg-card hover:bg-accent text-xs sm:text-sm font-medium whitespace-nowrap transition-colors"
       >
         <ListTree className="w-4 h-4 shrink-0" />
         <span>כל המילים</span>
@@ -47,7 +47,7 @@ export function WordListDialog({ category }: WordListDialogProps) {
 
       <DialogContent>
         <div className="flex items-center gap-2 mb-1">
-          <BookOpen className="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0" />
+          <BookOpen className="w-5 h-5 text-teal-path shrink-0" />
           <DialogTitle>כל המילים · {getCategoryLabel(category)}</DialogTitle>
         </div>
         <DialogDescription className="mb-4">
@@ -57,11 +57,11 @@ export function WordListDialog({ category }: WordListDialogProps) {
 
         <div className="overflow-y-auto -mx-2 px-2">
           {words === null ? (
-            <p className="text-center text-sm text-slate-400 dark:text-slate-500 py-8">
+            <p className="text-center text-sm text-muted-foreground py-8">
               טוען מילים...
             </p>
           ) : words.length === 0 ? (
-            <p className="text-center text-sm text-slate-400 dark:text-slate-500 py-8">
+            <p className="text-center text-sm text-muted-foreground py-8">
               לא נמצאו מילים בקטגוריה זו.
             </p>
           ) : (
@@ -69,16 +69,16 @@ export function WordListDialog({ category }: WordListDialogProps) {
               {words.map((w, i) => (
                 <li
                   key={`${w.word}-${i}`}
-                  className="flex items-center justify-between gap-3 text-sm py-1.5 px-2 rounded-lg odd:bg-slate-50 dark:odd:bg-slate-800/40"
+                  className="flex items-center justify-between gap-3 text-sm py-1.5 px-2 rounded-lg odd:bg-accent"
                 >
                   <span
                     dir="ltr"
                     lang="en"
-                    className="font-medium text-slate-900 dark:text-white"
+                    className="font-medium text-foreground"
                   >
                     {w.word}
                   </span>
-                  <span className="text-slate-500 dark:text-slate-400 text-end">
+                  <span className="text-muted-foreground text-end">
                     {w.translation}
                   </span>
                 </li>

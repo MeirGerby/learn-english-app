@@ -64,9 +64,7 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#08090a] dark:text-slate-100 font-sans pb-24 selection:bg-rose-500 selection:text-white">
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-rose-500/10 dark:from-rose-500/15 via-purple-500/5 to-transparent blur-3xl pointer-events-none" />
-
+    <div className="font-sans pb-8">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-4 flex flex-col gap-6">
         <TopBar />
 
@@ -77,22 +75,20 @@ export function RegisterPage() {
               <Logo className="h-16 sm:h-20 w-auto object-contain" />
             </Link>
 
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-black tracking-tight text-foreground">
               יצירת חשבון חדש
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+            <p className="text-muted-foreground text-xs mt-1">
               הרשמו כדי להתחיל לתרגל ולעקוב אחר ההתקדמות
             </p>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800/80 dark:backdrop-blur-xl dark:shadow-2xl p-6 sm:p-8">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-rose-500 via-amber-500 to-teal-500" />
-
+          <div className="flight-card p-6 sm:p-8">
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
                 <Label
                   htmlFor="reg-email"
-                  className="text-slate-600 dark:text-slate-300 text-xs font-medium mb-1.5 block"
+                  className="text-foreground text-xs font-medium mb-1.5 block"
                 >
                   דואר אלקטרוני
                 </Label>
@@ -102,7 +98,7 @@ export function RegisterPage() {
                   required
                   autoComplete="email"
                   dir="ltr"
-                  className="h-11 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-slate-950/60 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500 focus:border-rose-500 focus:ring-rose-500/20"
+                  className="h-11"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -112,7 +108,7 @@ export function RegisterPage() {
               <div>
                 <Label
                   htmlFor="reg-password"
-                  className="text-slate-600 dark:text-slate-300 text-xs font-medium mb-1.5 block"
+                  className="text-foreground text-xs font-medium mb-1.5 block"
                 >
                   סיסמה
                 </Label>
@@ -121,7 +117,7 @@ export function RegisterPage() {
                   required
                   minLength={MIN_PASSWORD_LENGTH}
                   autoComplete="new-password"
-                  className="h-11 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-slate-950/60 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500 focus:border-rose-500 focus:ring-rose-500/20"
+                  className="h-11"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -130,7 +126,7 @@ export function RegisterPage() {
               <div>
                 <Label
                   htmlFor="reg-confirm"
-                  className="text-slate-600 dark:text-slate-300 text-xs font-medium mb-1.5 block"
+                  className="text-foreground text-xs font-medium mb-1.5 block"
                 >
                   אימות סיסמה
                 </Label>
@@ -139,7 +135,7 @@ export function RegisterPage() {
                   required
                   minLength={MIN_PASSWORD_LENGTH}
                   autoComplete="new-password"
-                  className="h-11 bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-slate-950/60 dark:border-slate-800 dark:text-white dark:placeholder:text-slate-500 focus:border-rose-500 focus:ring-rose-500/20"
+                  className="h-11"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                 />
@@ -148,7 +144,7 @@ export function RegisterPage() {
               {form.error && (
                 <p
                   aria-live="polite"
-                  className="text-rose-600 dark:text-rose-400 text-xs mt-0.5 font-medium"
+                  className="text-destructive text-xs mt-0.5 font-medium"
                 >
                   {form.error}
                 </p>
@@ -156,7 +152,7 @@ export function RegisterPage() {
 
               <Button
                 type="submit"
-                className="mt-2 h-11 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl shadow-lg shadow-rose-950/40 transition-all duration-200"
+                className="mt-2 h-11"
                 disabled={form.isSubmitting}
               >
                 <UserPlus className="w-4 h-4 me-2" />
@@ -165,12 +161,12 @@ export function RegisterPage() {
             </form>
           </div>
 
-          <p className="text-center mt-6 text-slate-500 dark:text-slate-400 text-xs">
+          <p className="text-center mt-6 text-muted-foreground text-xs">
             כבר יש לכם חשבון?{' '}
             <Link
               to="/login"
               search={search}
-              className="text-rose-600 dark:text-rose-400 font-bold hover:underline"
+              className="text-primary font-bold hover:underline"
             >
               התחברות
             </Link>

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/rubik": "^5.3.0",
     "@learn-english/english-bff": "workspace:*",
     "@learn-english/english-contract": "workspace:*",
     "@learn-english/ui": "workspace:*",

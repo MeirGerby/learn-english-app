@@ -252,7 +252,7 @@ function QuestionView({
               disabled={isAnswered}
               onClick={() => onAnswer(opt)}
               className={cn(
-                'rounded-lg border px-4 py-3.5 text-start text-sm transition-colors',
+                'rounded-2xl border-[3px] bg-card px-4 py-3.5 text-center text-lg transition-colors',
                 !isAnswered && 'hover:bg-accent cursor-pointer',
                 isAnswered &&
                   isThisCorrect &&
