@@ -1,0 +1,14 @@
+# Secrets must never end up in an image.
+**/.env
+**/.env.*
+!**/.env.example
+
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+.git
+.nx
+.claude
+.vscode
+.idea
