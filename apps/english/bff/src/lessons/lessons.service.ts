@@ -5,12 +5,22 @@ import {
 } from '@learn-english/english-contract';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
+import type { ActivityService } from '../activity/activity.service.js';
 
 export class LessonsService {
   private readonly db: Db;
 
-  constructor({ db }: { db: Db }) {
+  private readonly activityService: ActivityService;
+
+  constructor({
+    db,
+    activityService,
+  }: {
+    db: Db;
+    activityService: ActivityService;
+  }) {
     this.db = db;
+    this.activityService = activityService;
   }
 
   async getCompleted(userId: string): Promise<string[]> {
@@ -41,6 +51,9 @@ export class LessonsService {
       .insert(lessonProgress)
       .values({ userId, lessonId })
       .onConflictDoNothing();
+
+    // Practicing a finished lesson again still counts as practice.
+    await this.activityService.record(userId);
 
     return this.getCompleted(userId);
   }

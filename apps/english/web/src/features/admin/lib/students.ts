@@ -24,8 +24,8 @@ export function daysSince(timestamp: number, now = Date.now()): number {
 
 export function getStatus(user: UserListItem): StudentStatus {
   if (user.lastActiveAt === undefined) {
-    // An answer to a word from the bundled list is counted but not dated,
-    // so answers without a date do not mean "never practiced".
+    // Older accounts can have answers that were never dated, so those do
+    // not mean "never practiced".
     return user.totalCorrect + user.totalIncorrect > 0 ? 'undated' : 'new';
   }
 

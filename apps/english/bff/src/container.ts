@@ -4,6 +4,7 @@ import {
   createBffContainer,
 } from '@learn-english/bff';
 import { asClass, type AwilixContainer } from 'awilix';
+import { ActivityService } from './activity/activity.service.js';
 import { AuthService } from './auth/auth.service.js';
 import { EmailService } from './auth/email.service.js';
 import { CourseContentService } from './course-content/course-content.service.js';
@@ -17,6 +18,7 @@ import { UserStatsService } from './user-stats/user-stats.service.js';
 import { WordsService } from './words/words.service.js';
 
 export interface Cradle extends BaseCradle<ServerEnv> {
+  activityService: ActivityService;
   authService: AuthService;
   emailService: EmailService;
   wordsService: WordsService;
@@ -37,6 +39,7 @@ export function createAppContainer(
   container.register({
     ...createBaseBffRegistrations(config, 'english-bff'),
 
+    activityService: asClass(ActivityService).singleton(),
     authService: asClass(AuthService).singleton(),
     emailService: asClass(EmailService).singleton(),
     wordsService: asClass(WordsService).singleton(),

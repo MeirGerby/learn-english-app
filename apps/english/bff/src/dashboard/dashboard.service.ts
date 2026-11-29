@@ -1,11 +1,4 @@
-import {
-  type Db,
-  lessonProgress,
-  practiceSessions,
-  userWordProgress,
-  users,
-  userStats,
-} from '@learn-english/db';
+import { activityDays, type Db, users, userStats } from '@learn-english/db';
 import type {
   ProgressSummaryOutput,
   UserListItem,
@@ -44,20 +37,11 @@ export class DashboardService {
         totalIncorrect: userStats.totalIncorrect,
         bestStreak: userStats.bestStreak,
         placementBand: userStats.placementBand,
-        // Not every practice saves a round (Speed Round and the lessons do
-        // not), so word answers and finished lessons count too. GREATEST
-        // skips nulls. The subqueries keep the joins from multiplying rows.
-        lastActiveAt: sql<string | null>`greatest(
-          max(${practiceSessions.completedAt}),
-          (select max(${userWordProgress.lastSeenAt}) from ${userWordProgress}
-            where ${userWordProgress.userId} = ${users.id}),
-          (select max(${lessonProgress.completedAt}) from ${lessonProgress}
-            where ${lessonProgress.userId} = ${users.id})
-        )`,
+        lastActiveAt: sql<string | null>`max(${activityDays.lastAt})`,
       })
       .from(users)
       .leftJoin(userStats, eq(userStats.userId, users.id))
-      .leftJoin(practiceSessions, eq(practiceSessions.userId, users.id))
+      .leftJoin(activityDays, eq(activityDays.userId, users.id))
       .groupBy(users.id, userStats.userId)
       .orderBy(users.email);
 

@@ -1,6 +1,5 @@
 import {
   type Db,
-  lessonProgress,
   practiceSessions,
   userWordProgress,
   words,
@@ -11,6 +10,7 @@ import {
   type ProgressSummaryOutput,
 } from '@learn-english/english-contract';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import type { ActivityService } from '../activity/activity.service.js';
 
 type SessionInput = {
   category?: string;
@@ -33,8 +33,17 @@ function isGameKey(value: string): value is GameKey {
 export class ProgressService {
   private readonly db: Db;
 
-  constructor({ db }: { db: Db }) {
+  private readonly activityService: ActivityService;
+
+  constructor({
+    db,
+    activityService,
+  }: {
+    db: Db;
+    activityService: ActivityService;
+  }) {
     this.db = db;
+    this.activityService = activityService;
   }
 
   async recordWordAnswer(userId: string, wordId: string, correct: boolean) {
@@ -78,7 +87,7 @@ export class ProgressService {
         this.countWordsPracticed(userId),
         this.findWeakWords(userId),
         this.recentSessions(userId),
-        this.practiceDays(userId),
+        this.activityService.countDays(userId, STREAK_WINDOW_DAYS),
       ]);
 
     return {
@@ -142,49 +151,5 @@ export class ProgressService {
       .where(eq(practiceSessions.userId, userId))
       .orderBy(desc(practiceSessions.completedAt))
       .limit(RECENT_SESSIONS_LIMIT);
-  }
-
-  // Days are counted in Israel time, so a late-night session lands on the
-  // right day. Saved rounds, word answers and finished lessons all count. A
-  // word keeps only its latest answer, so an earlier day can still be missed.
-  private async practiceDays(userId: string): Promise<number> {
-    const sources = [
-      {
-        table: practiceSessions,
-        user: practiceSessions.userId,
-        at: practiceSessions.completedAt,
-      },
-      {
-        table: userWordProgress,
-        user: userWordProgress.userId,
-        at: userWordProgress.lastSeenAt,
-      },
-      {
-        table: lessonProgress,
-        user: lessonProgress.userId,
-        at: lessonProgress.completedAt,
-      },
-    ];
-
-    const results = await Promise.all(
-      sources.map(({ table, user, at }) =>
-        this.db
-          .selectDistinct({
-            day: sql<string>`(${at} AT TIME ZONE 'Asia/Jerusalem')::date`,
-          })
-          .from(table)
-          .where(
-            and(
-              eq(user, userId),
-              gte(
-                at,
-                sql`now() - ${STREAK_WINDOW_DAYS}::int * interval '1 day'`,
-              ),
-            ),
-          ),
-      ),
-    );
-
-    return new Set(results.flat().map((row) => String(row.day))).size;
   }
 }

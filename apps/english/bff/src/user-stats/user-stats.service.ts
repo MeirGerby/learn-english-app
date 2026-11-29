@@ -9,6 +9,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import type { ActivityService } from '../activity/activity.service.js';
 import type { ProgressService } from '../progress/progress.service.js';
 
 type StatsWithUnlocks = { stats: UserStatsOutput; newlyUnlocked: string[] };
@@ -42,14 +43,19 @@ export class UserStatsService {
   private readonly db: Db;
   private readonly progressService: ProgressService;
 
+  private readonly activityService: ActivityService;
+
   constructor({
     db,
     progressService,
+    activityService,
   }: {
     db: Db;
     progressService: ProgressService;
+    activityService: ActivityService;
   }) {
     this.db = db;
+    this.activityService = activityService;
     this.progressService = progressService;
   }
 
@@ -88,6 +94,9 @@ export class UserStatsService {
       await this.progressService.recordWordAnswer(userId, wordId, correct);
     }
 
+    // With or without a word id, so every answer is dated.
+    await this.activityService.record(userId);
+
     return this.withAchievementCheck(userId);
   }
 
@@ -122,6 +131,8 @@ export class UserStatsService {
         durationSeconds: session.durationSeconds,
       });
     }
+
+    await this.activityService.record(userId);
 
     return this.withAchievementCheck(userId);
   }

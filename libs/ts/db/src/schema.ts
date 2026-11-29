@@ -1,6 +1,7 @@
 import { desc, sql } from 'drizzle-orm';
 import {
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -247,4 +248,21 @@ export const lessonProgress = pgTable(
       .notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
+);
+
+// One row per user per day with any practice: an answer, a finished round or
+// a finished lesson. It is the only source for "last practiced" and for
+// practice days, because the tables above cannot date every answer (a word
+// from the bundled list has no id) and keep only a word's latest date.
+export const activityDays = pgTable(
+  'activity_days',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // The calendar day in Israel, so a late-night session lands correctly.
+    day: date('day').notNull(),
+    lastAt: timestamp('last_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
 );
