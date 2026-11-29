@@ -53,7 +53,8 @@ function sayLetter(letter: string) {
 
 export function StoriesPage() {
   useDocumentTitle('סיפורי האותיות');
-  const { letter = 'A' } = routeApi.useSearch();
+  const { letter } = routeApi.useSearch();
+  // No letter, or one with no story yet, opens the first story.
   const index = Math.max(
     STORIES.findIndex((story) => story.letter === letter),
     0,
