@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול 4 · שולחן המורה</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.wrap{max-width:560px;margin:auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 26px}
+.actions button{border:0;border-radius:20px;background:var(--navy);color:#fff;min-height:104px;font-weight:700;box-shadow:0 5px 0 #0b1b36;padding:8px}
+.actions b{display:block;font-size:30px;margin-bottom:4px}
+details{margin-bottom:14px}
+summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:700;font-size:17px;min-height:30px}
+summary::-webkit-details-marker{display:none}
+summary .n{margin-inline-start:auto;background:var(--soft);border-radius:99px;padding:1px 11px;font-size:14px}
+summary::after{content:"▾"}details[open] summary::after{content:"▴"}
+.todo{display:flex;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;text-align:right}
+.todo span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.icon{font-size:24px}
+dialog{border:0;color:var(--navy);width:min(560px,100vw);max-width:100vw;max-height:88vh;margin:auto auto 0;border-radius:26px 26px 0 0;padding:20px}
+dialog::backdrop{background:#0d1a3099}
+.close{background:var(--soft);border:0;border-radius:12px;min-height:44px;width:100%;font-weight:700;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img class="logo" src="../app-logo/logo.png" alt="HighTalk"><span class="sample">נתונים לדוגמה</span></header>
+  <h1 style="margin-top:18px">שולחן המורה</h1>
+  <p class="mute">הפעולות הנפוצות, בלחיצה אחת מהטלפון.</p>
+  <div class="actions">
+    <button data-sheet="pdf"><b>📄</b>העלאת דף עבודה</button><button data-sheet="video"><b>🎬</b>הוספת סרטון</button><button data-sheet="note"><b>📝</b>רשימה לעצמי</button>
+  </div>
+  <details class="card" open><summary>למי כדאי לשלוח הודעה <span class="n" id="nQuiet"></span></summary><div id="quietList"></div></details>
+  <details class="card"><summary>כל התלמידים <span class="n" id="nAll"></span></summary><input type="search" id="search" placeholder="חיפוש לפי אימייל" aria-label="חיפוש" style="margin-top:12px"><div id="allList"></div></details>
+  <details class="card"><summary>התוכן שלי <span class="n">4</span></summary><ul class="rows" id="items" style="margin-top:8px"></ul></details>
+  <details class="card"><summary>יומן שיפורים <span class="n">2</span></summary><ul class="rows" id="noteList" style="margin-top:8px"></ul></details>
+</div>
+<dialog id="dlg"><div id="sheet"></div><button class="close" onclick="this.closest('dialog').close()">סגירה</button></dialog>
+<script src="shared.js"></script>
+<script>
+const SHEETS={
+pdf:'<h2>העלאת דף עבודה</h2><form><label>קובץ PDF, עד 8MB<input type="file" accept="application/pdf" required></label><label>כיתוב<input></label><button class="btn">העלאה</button></form>',
+video:'<h2>הוספת סרטון או תמונה</h2><form><label>קישור<input type="url" dir="ltr" required></label><label>כיתוב<input></label><button class="btn">הוספה לקורס</button></form>',
+note:'<h2>רשימה לעצמי</h2><form><textarea required aria-label="הערה"></textarea><button class="btn">שמירה</button></form>'};
+const dlg=$('#dlg');
+const show=html=>{$('#sheet').innerHTML=html;dlg.showModal()};
+const row=(s,i)=>`<button class="todo" data-i="${i}"><span class="icon">${!s.band?'🌱':quiet(s)?'💤':'🙂'}</span><span>${mail(s)}<br><span class="mute">${band(s)} · ${last(s)}</span></span>${pill(s)}</button>`;
+const need=STUDENTS.map((s,i)=>[s,i]).filter(([s])=>quiet(s)||!s.band);
+$('#nQuiet').textContent=need.length;$('#quietList').innerHTML=need.map(([s,i])=>row(s,i)).join('');
+$('#nAll').textContent=STUDENTS.length;
+function draw(){const t=$('#search').value.toLowerCase();$('#allList').innerHTML=STUDENTS.map((s,i)=>s.email.includes(t)?row(s,i):'').join('')||'<p>לא נמצאו תלמידים.</p>'}
+$('#search').oninput=draw;draw();
+document.addEventListener('click',e=>{
+const a=e.target.closest('[data-sheet]');if(a)show(SHEETS[a.dataset.sheet]);
+const p=e.target.closest('[data-i]');if(p){const s=STUDENTS[p.dataset.i];show(profile(s)+`<p style="margin-top:16px"><a class="btn" style="display:inline-grid;place-items:center;text-decoration:none;color:inherit" href="mailto:${s.email}">שליחת אימייל</a></p>`)}});
+$('#items').innerHTML=contentRows('video')+contentRows('pdf');$('#noteList').innerHTML=noteRows();
+</script>
+</body>
+</html>

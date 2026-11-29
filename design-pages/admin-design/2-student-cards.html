@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול 2 · תיקי תלמידים</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px}
+header nav{display:flex;gap:6px;margin-inline-start:auto}
+header nav button{border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font-weight:700}
+header nav [aria-pressed=true]{background:var(--navy);color:#fff}
+main{max-width:1160px;margin:auto;padding:0 18px 30px}
+.split{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.chips{display:flex;gap:6px;margin:10px 0}.chips button{flex:1;min-height:36px;border:2px solid var(--line);background:#fff;border-radius:99px;font-size:13px}
+.chips [aria-pressed=true]{border-color:var(--navy);background:var(--soft);font-weight:700}
+.person{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;border-radius:14px;padding:10px;text-align:right}
+.person[aria-current=true]{background:var(--navy);color:#fff}.person[aria-current=true] .mute{color:#a9d3f7}
+.avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:var(--navy);font-weight:900;text-transform:uppercase}
+.person .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.back{display:none;background:none;border:0;font-weight:700;min-height:44px}
+.narrow{max-width:640px;margin:auto}
+@media(max-width:780px){.split{grid-template-columns:1fr}#detail{display:none}.split.open #detail{display:block}.split.open #master{display:none}.back{display:block}header nav{margin:0;width:100%}header nav button{flex:1;padding:0 8px}}
+</style>
+</head>
+<body>
+<header><img class="logo" src="../app-logo/logo.png" alt="HighTalk"><span class="sample">נתונים לדוגמה</span>
+  <nav><button data-view="students" aria-pressed="true">תלמידים</button><button data-view="content" aria-pressed="false">תוכן</button><button data-view="notes" aria-pressed="false">יומן</button></nav>
+</header>
+<main>
+  <section class="view" id="students">
+    <div class="split" id="split">
+      <div class="card" id="master">
+        <input type="search" id="search" placeholder="חיפוש לפי אימייל" aria-label="חיפוש">
+        <div class="chips"><button data-f="all" aria-pressed="true">הכול</button><button data-f="quiet" aria-pressed="false">לא פעילים</button><button data-f="new" aria-pressed="false">חדשים</button></div>
+        <ul class="rows" id="list"></ul>
+      </div>
+      <article class="card" id="detail"><button class="back" id="back">→ לרשימת התלמידים</button><div id="profile"></div></article>
+    </div>
+  </section>
+  <section class="view narrow" id="content" hidden>
+    <div class="card"><h2>סרטונים ותמונות</h2><form><label>קישור<input type="url" dir="ltr" required></label><button class="btn">הוספה לקורס</button></form><ul class="rows" id="videos"></ul></div>
+    <div class="card" style="margin-top:18px"><h2>חומרים להורדה</h2><form><label>קובץ PDF, עד 8MB<input type="file" accept="application/pdf" required></label><button class="btn">העלאה</button></form><ul class="rows" id="pdfs"></ul></div>
+  </section>
+  <section class="view narrow card" id="notes" hidden><h2>מה כדאי לשפר?</h2><form><textarea required aria-label="הערה חדשה"></textarea><button class="btn">שמירה</button></form><ul class="rows" id="noteList"></ul></section>
+</main>
+<script src="shared.js"></script>
+<script>
+tabs('header nav button');
+let filter='all',current=0;
+function draw(){const t=$('#search').value.toLowerCase();
+$('#list').innerHTML=STUDENTS.map((s,i)=>s.email.includes(t)&&(filter==='all'||status(s)[0]===filter)?`<li><button class="person" data-i="${i}" aria-current="${i===current}"><span class="avatar">${s.email[0]}</span><span class="who">${mail(s)}<br><span class="mute">${band(s)} · ${last(s)}</span></span>${pill(s)}</button></li>`:'').join('')||'<li>לא נמצאו תלמידים.</li>';
+$('#profile').innerHTML=profile(STUDENTS[current])}
+$('#list').onclick=e=>{const b=e.target.closest('[data-i]');if(b){current=+b.dataset.i;draw();$('#split').classList.add('open');scrollTo(0,0)}};
+$('#back').onclick=()=>$('#split').classList.remove('open');
+$$('.chips button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('#search').oninput=draw;draw();
+$('#videos').innerHTML=contentRows('video');$('#pdfs').innerHTML=contentRows('pdf');$('#noteList').innerHTML=noteRows();
+</script>
+</body>
+</html>

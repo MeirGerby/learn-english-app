@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>אופציה 3 · קוביות צבע</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Secular+One&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #17315a;
+        --teal: #2bab9e;
+        --yellow: #f6b52e;
+        --coral: #f4745f;
+        --blue: #72a9e0;
+        --paper: #fff;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: 'Varela Round', sans-serif;
+        background: var(--paper);
+        color: var(--navy);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: auto;
+        padding: 14px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header img {
+        height: 46px;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+      }
+      nav button {
+        border: 3px solid var(--navy);
+        background: #fff;
+        border-radius: 99px;
+        padding: 9px 18px;
+        font: 700 15px 'Varela Round';
+        color: var(--navy);
+        cursor: pointer;
+      }
+      nav button.on {
+        background: var(--navy);
+        color: #fff;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.on {
+        display: block;
+      }
+      h1,
+      h2,
+      .tile b {
+        font-family: 'Secular One', sans-serif;
+        font-weight: 400;
+      }
+      .bento {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: 158px;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .tile {
+        border: 3px solid var(--navy);
+        border-radius: 26px;
+        padding: 18px;
+        text-align: right;
+        font-family: inherit;
+        color: var(--navy);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+        cursor: pointer;
+        box-shadow: 0 6px 0 var(--navy);
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+        background: #fff;
+      }
+      button.tile:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 0 var(--navy);
+      }
+      button.tile:active {
+        transform: translateY(5px);
+        box-shadow: 0 1px 0 var(--navy);
+      }
+      .tile i {
+        font-style: normal;
+        font-size: 38px;
+        line-height: 1;
+      }
+      .tile b {
+        font-size: 22px;
+        line-height: 1.15;
+        display: block;
+      }
+      .tile small {
+        font-size: 14px;
+      }
+      .y {
+        background: var(--yellow);
+      }
+      .t {
+        background: var(--teal);
+      }
+      .c {
+        background: var(--coral);
+      }
+      .b {
+        background: var(--blue);
+      }
+      .n {
+        background: var(--navy);
+        color: #fff !important;
+      }
+      .big {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+      .wide {
+        grid-column: span 2;
+      }
+      .big i {
+        font-size: 76px;
+      }
+      .big b {
+        font-size: 38px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 28px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .tag {
+        font: 700 13px 'Varela Round';
+        border: 2px solid var(--navy);
+        border-radius: 99px;
+        padding: 3px 10px;
+      }
+      .games {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .games .tile {
+        min-height: 150px;
+        align-items: center;
+        text-align: center;
+        justify-content: center;
+      }
+      .tile:disabled {
+        background: repeating-linear-gradient(
+          45deg,
+          #fff 0 10px,
+          #e7ecf3 10px 20px
+        );
+        cursor: not-allowed;
+      }
+      .stage {
+        max-width: 620px;
+        margin: 20px auto;
+      }
+      .dots {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .dots span {
+        flex: 1;
+        height: 16px;
+        border: 3px solid var(--navy);
+        border-radius: 99px;
+      }
+      .dots span.on {
+        background: var(--teal);
+      }
+      .word {
+        text-align: center;
+        background: var(--navy);
+        color: #fff;
+        border-radius: 30px;
+        padding: 44px 12px;
+      }
+      .word strong {
+        display: block;
+        font: 400 54px 'Secular One';
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .opt {
+        min-height: 108px;
+        font: 400 23px 'Secular One';
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+      .opts .tile.dim {
+        opacity: 0.35;
+      }
+      .opts .tile.right {
+        outline: 6px solid #14806f;
+        outline-offset: 3px;
+      }
+      .say {
+        text-align: center;
+        font: 400 24px 'Secular One';
+        min-height: 36px;
+        margin-top: 20px;
+      }
+      @media (max-width: 700px) {
+        .bento {
+          grid-template-columns: 1fr 1fr;
+          grid-auto-rows: 146px;
+        }
+        .games {
+          grid-template-columns: 1fr 1fr;
+        }
+        .big b {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <img src="logo.png" alt="HighTalk" />
+        <nav>
+          <button class="on" data-go="home">בית</button
+          ><button data-go="games">משחקים</button
+          ><button data-go="play">תרגול</button>
+        </nav>
+      </header>
+
+      <section class="screen on" id="home">
+        <div class="bento">
+          <button class="tile y big" data-go="games">
+            <i>🎮</i
+            ><span
+              ><b>יאללה משחקים!</b><small>8 משחקים לפי הרמה שלכם</small></span
+            >
+          </button>
+          <button class="tile t wide" data-go="play">
+            <i>💬</i
+            ><span><b>שיעורי שיחה</b><small>מפתיחת שיחה ועד פרידה</small></span>
+          </button>
+          <button class="tile c"><i>🔤</i><b>סיפורי האותיות</b></button>
+          <button class="tile b"><i>🎬</i><b>הקורס של הודיה</b></button>
+          <div class="tile n wide">
+            <b>הרצף שלכם 🔥 5</b
+            ><span><small>עוד 10 תשובות נכונות להישג הבא</small></span>
+          </div>
+          <button class="tile"><i>📄</i><b>חומרי לימוד</b></button>
+          <button class="tile t"><i>🎯</i><b>מבחן רמה</b></button>
+        </div>
+      </section>
+
+      <section class="screen" id="games">
+        <h2>רמה 1 <span class="tag">פתוח לכולם</span></h2>
+        <div class="games">
+          <button class="tile y" data-go="play">
+            <i>🗂️</i><b>כרטיסיות וחידון</b>
+          </button>
+          <button class="tile y" data-go="play">
+            <i>🔤</i><b>ערבוב מילים</b>
+          </button>
+          <button class="tile y" data-go="play">
+            <i>⏱️</i><b>סבב מהיר</b>
+          </button>
+        </div>
+        <h2>רמה 2 <span class="tag">פתוח</span></h2>
+        <div class="games">
+          <button class="tile t" data-go="play">
+            <i>🧩</i><b>התאמת מילים</b>
+          </button>
+          <button class="tile t" data-go="play">
+            <i>⌨️</i><b>כתבו את המילה</b>
+          </button>
+          <button class="tile t" data-go="play">
+            <i>🧱</i><b>בניית משפטים</b>
+          </button>
+        </div>
+        <h2>רמה 3 <span class="tag">🔒 נעול</span></h2>
+        <div class="games">
+          <button class="tile" disabled><i>✏️</i><b>השלמת משפטים</b></button>
+          <button class="tile" disabled><i>🎧</i><b>אתגר האזנה</b></button>
+        </div>
+      </section>
+
+      <section class="screen" id="play">
+        <div class="stage">
+          <div class="dots" id="dots"></div>
+          <div class="word">
+            מה התרגום?<strong id="q" lang="en" dir="ltr"></strong>
+          </div>
+          <div class="opts" id="opts"></div>
+          <p class="say" id="say" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const go = (id) => {
+        document
+          .querySelectorAll('.screen')
+          .forEach((s) => s.classList.toggle('on', s.id === id));
+        document
+          .querySelectorAll('nav button')
+          .forEach((b) => b.classList.toggle('on', b.dataset.go === id));
+        scrollTo(0, 0);
+      };
+      document
+        .querySelectorAll('[data-go]')
+        .forEach((b) => (b.onclick = () => go(b.dataset.go)));
+      const Q = [
+        ['journey', 'מסע', ['חלון', 'מסע', 'שאלה', 'חבר']],
+        ['brave', 'אמיץ', ['אמיץ', 'עייף', 'שקט', 'רעב']],
+        ['borrow', 'לשאול (חפץ)', ['למכור', 'לשבור', 'לשאול (חפץ)', 'לשכוח']],
+      ];
+      let i = 0;
+      function show() {
+        const [w, a, o] = Q[i];
+        q.textContent = w;
+        say.textContent = '';
+        dots.innerHTML = Q.map(
+          (_, n) => `<span class="${n <= i ? 'on' : ''}"></span>`,
+        ).join('');
+        opts.innerHTML = '';
+        o.forEach((t, n) => {
+          const b = document.createElement('button');
+          b.className = 'tile opt ' + 'ytcb'[n];
+          b.textContent = t;
+          b.onclick = () => {
+            [...opts.children].forEach((c) => {
+              c.style.pointerEvents = 'none';
+              c.classList.add(c.textContent === a ? 'right' : 'dim');
+            });
+            say.textContent = t === a ? 'בול! 🎉' : 'לא הפעם. התשובה: ' + a;
+            setTimeout(() => {
+              i = (i + 1) % Q.length;
+              show();
+            }, 1300);
+          };
+          opts.append(b);
+        });
+      }
+      show();
+    </script>
+  </body>
+</html>

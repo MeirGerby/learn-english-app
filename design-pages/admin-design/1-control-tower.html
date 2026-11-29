@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול 1 · מגדל פיקוח</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.wrap{max-width:1000px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tabs{display:flex;gap:6px;background:#fff;border-radius:18px;padding:6px;margin:18px 0;box-shadow:0 5px 0 var(--lift);overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;border:0;background:none;border-radius:13px;min-height:44px;padding:0 14px;font-weight:700;color:var(--mute)}
+.tabs [aria-pressed=true]{background:var(--navy);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpis .card{text-align:center}.kpis b{display:block;font-size:34px;font-weight:900}
+.hero{background:var(--navy);color:#fff}.hero .mute{color:#a9d3f7}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;align-items:start}
+.bar{display:flex;align-items:center;gap:10px;margin-top:12px}.bar i{height:16px;border-radius:99px;background:var(--teal);display:block}
+.bar span{width:64px;flex:none;font-size:13px}
+.link{background:none;border:0;text-align:right;text-decoration:underline;overflow-wrap:anywhere}
+dialog{margin:auto;border:0;border-radius:22px;padding:20px;width:min(520px,94vw);max-height:88vh;color:var(--navy)}
+dialog::backdrop{background:#0d1a3099}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img class="logo" src="../app-logo/logo.png" alt="HighTalk"><span class="sample">נתונים לדוגמה</span></header>
+  <h1 style="margin-top:14px">מגדל הפיקוח</h1>
+  <p class="mute">מה קורה עכשיו, ולמי כדאי לשים לב.</p>
+  <nav class="tabs">
+    <button data-view="overview" aria-pressed="true">סקירה</button><button data-view="students" aria-pressed="false">תלמידים</button>
+    <button data-view="content" aria-pressed="false">תוכן</button><button data-view="notes" aria-pressed="false">יומן שיפורים</button>
+  </nav>
+
+  <section class="view" id="overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div class="card"><h2>דורש תשומת לב</h2><ul class="rows" id="attention"></ul></div>
+      <div class="card"><h2>התפלגות רמות</h2><div id="bands"></div></div>
+    </div>
+  </section>
+
+  <section class="view card" id="students" hidden>
+    <input type="search" id="search" placeholder="חיפוש לפי אימייל" aria-label="חיפוש">
+    <ul class="rows" id="list"></ul>
+  </section>
+
+  <section class="view" id="content" hidden>
+    <div class="two" style="margin-top:0">
+      <div class="card"><h2>סרטונים ותמונות</h2><form><label>קישור<input type="url" dir="ltr" required></label><label>כיתוב<input></label><button class="btn">הוספה לקורס</button></form><ul class="rows" id="videos"></ul></div>
+      <div class="card"><h2>חומרים להורדה</h2><form><label>קובץ PDF, עד 8MB<input type="file" accept="application/pdf" required></label><label>כיתוב<input></label><button class="btn">העלאה</button></form><ul class="rows" id="pdfs"></ul></div>
+    </div>
+  </section>
+
+  <section class="view card" id="notes" hidden>
+    <h2>מה כדאי לשפר?</h2><form><textarea required aria-label="הערה חדשה"></textarea><button class="btn">שמירה</button></form><ul class="rows" id="noteList"></ul>
+  </section>
+</div>
+<dialog id="dlg"><div id="body"></div><form method="dialog" onsubmit="event.stopPropagation();dlg.close();return false"><button type="button" class="btn" onclick="dlg.close()">סגירה</button></form></dialog>
+<script src="shared.js"></script>
+<script>
+tabs('.tabs button');
+const dlg=$('#dlg');
+const openStudent=i=>{$('#body').innerHTML=profile(STUDENTS[i]);dlg.showModal()};
+const active=STUDENTS.filter(s=>s.ago!==null&&s.ago<7).length;
+$('#kpis').innerHTML=[[STUDENTS.length,'תלמידים רשומים','hero'],[active,'תרגלו ב-7 הימים האחרונים',''],[STUDENTS.filter(quiet).length,'לא פעילים שבוע ומעלה',''],[STUDENTS.filter(s=>!s.band).length,'ממתינים למבחן רמה','']]
+  .map(([v,l,c])=>`<div class="card ${c}"><b>${v}</b><span class="mute">${l}</span></div>`).join('');
+$('#attention').innerHTML=STUDENTS.map((s,i)=>quiet(s)||!s.band?`<li><button class="link" data-i="${i}">${mail(s)}</button><span class="mute">${last(s)}</span>${pill(s)}</li>`:'').join('');
+$('#bands').innerHTML=[1,2,3,null].map(b=>{const n=STUDENTS.filter(s=>s.band===b).length;return `<div class="bar"><span>${b?'רמה '+b:'לא נבחן'}</span><i style="width:${n*60}px;max-width:60%"></i><b>${n}</b></div>`}).join('');
+function draw(){const t=$('#search').value.toLowerCase();$('#list').innerHTML=STUDENTS.map((s,i)=>s.email.includes(t)?`<li><span><button class="link" data-i="${i}">${mail(s)}</button><br><span class="mute">${band(s)} · ${s.score} נק׳ · ${last(s)}</span></span>${pill(s)}</li>`:'').join('')||'<li>לא נמצאו תלמידים.</li>'}
+$('#search').oninput=draw;draw();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openStudent(b.dataset.i)});
+$('#videos').innerHTML=contentRows('video');$('#pdfs').innerHTML=contentRows('pdf');$('#noteList').innerHTML=noteRows();
+</script>
+</body>
+</html>

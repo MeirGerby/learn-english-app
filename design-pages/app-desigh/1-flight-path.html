@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>אופציה 1 · מסלול טיסה</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #17315a;
+        --teal: #1f9d91;
+        --yellow: #f2aa1f;
+        --coral: #f15f4a;
+        --blue: #5893d1;
+        --sky: #e8f3fc;
+        --ink: #17315a;
+        --mute: #54698a;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Rubik, sans-serif;
+        background: linear-gradient(#cfe6fa, #f4faff 60%, #fff);
+        min-height: 100vh;
+        color: var(--ink);
+        padding-bottom: 104px;
+      }
+      .wrap {
+        max-width: 560px;
+        margin: auto;
+        padding: 16px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      header img {
+        height: 42px;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+      }
+      .chip {
+        background: #fff;
+        border-radius: 99px;
+        padding: 8px 13px;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 2px 0 #c3dbef;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.on {
+        display: block;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 900;
+        margin: 22px 0 4px;
+      }
+      .sub {
+        color: var(--mute);
+      }
+      .next {
+        margin-top: 18px;
+        background: var(--navy);
+        color: #fff;
+        border-radius: 24px;
+        padding: 20px;
+      }
+      .next small {
+        color: #a9d3f7;
+        font-weight: 500;
+      }
+      .next h2 {
+        margin: 6px 0 14px;
+        font-size: 21px;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        border: 0;
+        border-radius: 16px;
+        padding: 15px;
+        font: 700 17px Rubik;
+        cursor: pointer;
+        background: var(--yellow);
+        color: var(--navy);
+        box-shadow: 0 4px 0 #bd8210;
+      }
+      .btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #bd8210;
+      }
+      .path {
+        position: relative;
+        margin-top: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+      .path::before {
+        content: '';
+        position: absolute;
+        inset-block: 36px;
+        right: calc(50% - 2px);
+        border-right: 4px dashed #9cc4e6;
+      }
+      .stop {
+        position: relative;
+        align-self: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        font-family: inherit;
+        color: inherit;
+      }
+      .stop:nth-child(odd) {
+        transform: translateX(-70px);
+      }
+      .stop:nth-child(even) {
+        transform: translateX(70px);
+      }
+      .dot {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        background: #fff;
+        border: 6px solid #fff;
+        box-shadow: 0 6px 0 #b7d3ea;
+      }
+      .done .dot {
+        background: var(--teal);
+      }
+      .now .dot {
+        background: var(--yellow);
+        outline: 5px solid #f2aa1f55;
+        outline-offset: 6px;
+      }
+      .lock .dot {
+        background: #dbe7f2;
+        filter: grayscale(1);
+        opacity: 0.75;
+      }
+      .label {
+        background: #fff;
+        border-radius: 12px;
+        padding: 6px 12px;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 2px 8px #17315a14;
+      }
+      .zone {
+        margin-top: 26px;
+        font-size: 20px;
+        font-weight: 900;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .zone span {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--mute);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .game {
+        background: #fff;
+        border: 0;
+        border-radius: 20px;
+        padding: 18px 10px;
+        font: 700 15px Rubik;
+        color: var(--ink);
+        box-shadow: 0 5px 0 #c3dbef;
+        cursor: pointer;
+      }
+      .game b {
+        display: block;
+        font-size: 34px;
+        margin-bottom: 6px;
+      }
+      .game.lock {
+        opacity: 0.5;
+      }
+      .bar {
+        height: 14px;
+        background: #d3e6f7;
+        border-radius: 99px;
+        overflow: hidden;
+        margin: 20px 0;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 20%;
+        background: var(--teal);
+        transition: width 0.3s;
+      }
+      .word {
+        background: #fff;
+        border-radius: 28px;
+        text-align: center;
+        padding: 40px 16px;
+        box-shadow: 0 6px 0 #c3dbef;
+        margin-bottom: 20px;
+      }
+      .word strong {
+        display: block;
+        font-size: 42px;
+        font-weight: 900;
+      }
+      .opt {
+        display: block;
+        width: 100%;
+        background: #fff;
+        border: 3px solid #d3e6f7;
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 10px;
+        font: 500 18px Rubik;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .opt.right {
+        border-color: var(--teal);
+        background: #dff5f1;
+      }
+      .opt.wrong {
+        border-color: var(--coral);
+        background: #ffe6e1;
+      }
+      .say {
+        min-height: 26px;
+        text-align: center;
+        font-weight: 700;
+      }
+      nav {
+        position: fixed;
+        bottom: 12px;
+        inset-inline: 12px;
+        max-width: 536px;
+        margin: auto;
+        background: #fff;
+        border-radius: 22px;
+        display: flex;
+        padding: 8px;
+        box-shadow: 0 8px 30px #17315a30;
+      }
+      nav button {
+        flex: 1;
+        border: 0;
+        background: none;
+        border-radius: 15px;
+        padding: 12px;
+        font: 700 15px Rubik;
+        color: var(--mute);
+        cursor: pointer;
+      }
+      nav button.on {
+        background: var(--navy);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <img src="logo.png" alt="HighTalk" />
+        <div class="chips">
+          <span class="chip">🔥 5</span><span class="chip">⭐ 340</span>
+        </div>
+      </header>
+
+      <section class="screen on" id="home">
+        <h1>ממשיכים לטוס ✈️</h1>
+        <p class="sub">התחנה הבאה במסלול שלכם מחכה.</p>
+        <div class="next">
+          <small>שיעור שיחה · תחנה 3</small>
+          <h2>איך מציגים את עצמנו</h2>
+          <button class="btn" data-go="play">ממשיכים מכאן</button>
+        </div>
+        <div class="path">
+          <button class="stop done">
+            <span class="dot">📋</span><span class="label">מבחן רמה ✓</span>
+          </button>
+          <button class="stop done">
+            <span class="dot">🔤</span
+            ><span class="label">סיפורי האותיות ✓</span>
+          </button>
+          <button class="stop now" data-go="play">
+            <span class="dot">💬</span><span class="label">שיעורי שיחה</span>
+          </button>
+          <button class="stop" data-go="games">
+            <span class="dot">🎮</span><span class="label">משחקי תרגול</span>
+          </button>
+          <button class="stop">
+            <span class="dot">📚</span><span class="label">הקורס של הודיה</span>
+          </button>
+          <button class="stop">
+            <span class="dot">📄</span><span class="label">חומרי לימוד</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen" id="games">
+        <h1>משחקים</h1>
+        <p class="sub">כל רמה פותחת גובה חדש.</p>
+        <div class="zone">רמה 1 <span>פתוח לכולם</span></div>
+        <div class="row">
+          <button class="game" data-go="play"><b>🗂️</b>כרטיסיות וחידון</button>
+          <button class="game" data-go="play"><b>🔤</b>ערבוב מילים</button>
+          <button class="game" data-go="play"><b>⏱️</b>סבב מהיר</button>
+        </div>
+        <div class="zone">רמה 2 <span>פתוח</span></div>
+        <div class="row">
+          <button class="game" data-go="play"><b>🧩</b>התאמת מילים</button>
+          <button class="game" data-go="play"><b>⌨️</b>כתבו את המילה</button>
+          <button class="game" data-go="play"><b>🧱</b>בניית משפטים</button>
+        </div>
+        <div class="zone">רמה 3 <span>🔒 נפתח במבחן רמה</span></div>
+        <div class="row">
+          <button class="game lock" disabled><b>✏️</b>השלמת משפטים</button>
+          <button class="game lock" disabled><b>🎧</b>אתגר האזנה</button>
+        </div>
+      </section>
+
+      <section class="screen" id="play">
+        <div class="bar"><i id="fill"></i></div>
+        <div class="word">
+          <span class="sub">מה התרגום?</span
+          ><strong id="q" lang="en" dir="ltr"></strong>
+        </div>
+        <div id="opts"></div>
+        <p class="say" id="say" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <nav>
+      <button class="on" data-go="home">המסלול</button>
+      <button data-go="games">משחקים</button>
+      <button data-go="play">תרגול</button>
+    </nav>
+
+    <script>
+      const go = (id) => {
+        document
+          .querySelectorAll('.screen')
+          .forEach((s) => s.classList.toggle('on', s.id === id));
+        document
+          .querySelectorAll('nav button')
+          .forEach((b) => b.classList.toggle('on', b.dataset.go === id));
+        scrollTo(0, 0);
+      };
+      document
+        .querySelectorAll('[data-go]')
+        .forEach((b) => (b.onclick = () => go(b.dataset.go)));
+      const Q = [
+        ['journey', 'מסע', ['חלון', 'מסע', 'שאלה', 'חבר']],
+        ['brave', 'אמיץ', ['אמיץ', 'עייף', 'שקט', 'רעב']],
+        ['borrow', 'לשאול (חפץ)', ['למכור', 'לשבור', 'לשאול (חפץ)', 'לשכוח']],
+      ];
+      let i = 0;
+      function show() {
+        const [w, a, o] = Q[i];
+        q.textContent = w;
+        say.textContent = '';
+        fill.style.width = ((i + 1) / Q.length) * 100 + '%';
+        opts.innerHTML = '';
+        o.forEach((t) => {
+          const b = document.createElement('button');
+          b.className = 'opt';
+          b.textContent = t;
+          b.onclick = () => {
+            [...opts.children].forEach((c) => {
+              c.disabled = true;
+              if (c.textContent === a) c.classList.add('right');
+            });
+            if (t !== a) b.classList.add('wrong');
+            say.textContent = t === a ? 'מעולה! ✓' : 'כמעט. התשובה: ' + a;
+            setTimeout(() => {
+              i = (i + 1) % Q.length;
+              show();
+            }, 1300);
+          };
+          opts.append(b);
+        });
+      }
+      show();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול 3 · גיליון כיתה</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+body{display:grid;grid-template-columns:200px minmax(0,1fr);align-content:stretch}
+aside{background:var(--navy);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:6px;min-height:100vh}
+aside img{height:42px;align-self:center;margin-bottom:18px}
+aside button{border:0;background:none;color:#cfe4fa;text-align:right;border-radius:12px;min-height:44px;padding:0 12px;font-weight:500}
+aside [aria-pressed=true]{background:var(--sun);color:var(--navy);font-weight:700}
+main{padding:22px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.top h1{margin-inline-end:auto}
+.tools{display:grid;grid-template-columns:1fr 170px 150px;gap:10px;margin-bottom:12px}
+.tablewrap{background:#fff;border-radius:16px;box-shadow:0 5px 0 var(--lift);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px;text-align:right;white-space:nowrap;border-top:1px solid var(--line)}
+thead th{border:0;background:var(--soft);padding:0}
+th button{width:100%;min-height:44px;background:none;border:0;text-align:right;padding:0 12px;font-weight:700;font-size:13px}
+tbody tr.main{cursor:pointer}tbody tr.main:hover{background:var(--soft)}
+td>button{background:none;border:0;min-height:32px;text-decoration:underline}
+.more td{white-space:normal;background:#f7fbff;padding:18px}.more .inner{max-width:620px}
+@media(max-width:780px){body{display:block}aside{min-height:0;flex-direction:row;overflow-x:auto;padding:8px}aside img{display:none}aside button{flex:1;text-align:center;white-space:nowrap}main{padding:14px}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}.more .inner{max-width:86vw;position:sticky;right:18px}}
+</style>
+</head>
+<body>
+<aside><img src="../app-logo/logo-dark.png" alt="HighTalk">
+  <button data-view="students" aria-pressed="true">תלמידים</button><button data-view="videos-view" aria-pressed="false">קורס</button><button data-view="pdf-view" aria-pressed="false">חומרים</button><button data-view="notes" aria-pressed="false">יומן שיפורים</button>
+</aside>
+<main>
+  <section class="view" id="students">
+    <div class="top"><h1>גיליון כיתה</h1><span class="sample">נתונים לדוגמה</span><button class="btn" id="csv">ייצוא לקובץ CSV</button></div>
+    <div class="tools"><input type="search" id="search" placeholder="חיפוש לפי אימייל" aria-label="חיפוש">
+      <select id="level" aria-label="סינון לפי רמה"><option value="">כל הרמות</option><option value="1">רמה 1</option><option value="2">רמה 2</option><option value="3">רמה 3</option></select>
+      <select id="state" aria-label="סינון לפי פעילות"><option value="">כל המצבים</option><option value="ok">פעיל</option><option value="quiet">לא פעיל</option><option value="new">חדש</option></select></div>
+    <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+    <p class="mute" id="count" style="margin-top:12px"></p>
+  </section>
+  <section class="view card" id="videos-view" hidden><h1>תוכן הקורס</h1><form><label>קישור<input type="url" dir="ltr" required></label><label>כיתוב<input></label><button class="btn">הוספה</button></form><ul class="rows" id="videos"></ul></section>
+  <section class="view card" id="pdf-view" hidden><h1>חומרים להורדה</h1><form><label>קובץ PDF, עד 8MB<input type="file" accept="application/pdf" required></label><label>כיתוב<input></label><button class="btn">העלאה</button></form><ul class="rows" id="pdfs"></ul></section>
+  <section class="view card" id="notes" hidden><h1>יומן שיפורים</h1><form><textarea required aria-label="הערה חדשה"></textarea><button class="btn">שמירה</button></form><ul class="rows" id="noteList"></ul></section>
+</main>
+<script src="shared.js"></script>
+<script>
+tabs('aside button');
+const COLS=[['תלמיד/ה',s=>s.email,mail],['מצב',s=>status(s)[1],pill],['רמה',s=>s.band||0,band],['ניקוד',s=>s.score],['דיוק',s=>s.total?s.ok/s.total:-1,accuracy],['שיא רצף',s=>s.streak],['תרגול אחרון',s=>s.ago??999,last]];
+let sort=0,dir=1,open=null,shown=[];
+function draw(){
+$('#head').innerHTML=COLS.map(([l],i)=>`<th aria-sort="${i===sort?(dir>0?'ascending':'descending'):'none'}"><button data-c="${i}">${l}${i===sort?(dir>0?' ▲':' ▼'):''}</button></th>`).join('');
+const t=$('#search').value.toLowerCase(),lv=$('#level').value,st=$('#state').value,key=COLS[sort][1];
+shown=STUDENTS.filter(s=>s.email.includes(t)&&(!lv||s.band==lv)&&(!st||status(s)[0]===st)).sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:0)*dir});
+$('#body').innerHTML=shown.map(s=>`<tr class="main" data-e="${s.email}">${COLS.map(([,v,f],i)=>`<td>${i===0?`<button aria-expanded="${open===s.email}">${mail(s)}</button>`:(f||v)(s)}</td>`).join('')}</tr>${open===s.email?`<tr class="more"><td colspan="${COLS.length}"><div class="inner">${profile(s)}</div></td></tr>`:''}`).join('');
+$('#count').textContent=`מוצגים ${shown.length} מתוך ${STUDENTS.length}`}
+$('#head').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c;dir=c===sort?-dir:1;sort=c;draw()};
+$('#body').onclick=e=>{const r=e.target.closest('[data-e]');if(r){open=open===r.dataset.e?null:r.dataset.e;draw()}};
+['search','level','state'].forEach(id=>$('#'+id).oninput=draw);draw();
+$('#csv').onclick=()=>{const rows=[COLS.map(c=>c[0]),...shown.map(s=>[s.email,status(s)[1],band(s),s.score,accuracy(s),s.streak,last(s)])];
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='class.csv';a.click()};
+$('#videos').innerHTML=contentRows('video');$('#pdfs').innerHTML=contentRows('pdf');$('#noteList').innerHTML=noteRows();
+</script>
+</body>
+</html>

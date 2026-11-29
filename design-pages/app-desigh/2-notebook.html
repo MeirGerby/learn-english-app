@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>אופציה 2 · המחברת</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Gveret+Levin&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #17315a;
+        --blue: #5893d1;
+        --teal: #1f9d91;
+        --mark: #ffd866;
+        --coral: #f15f4a;
+        --mute: #586a85;
+        --rule: #d6e4f3;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Assistant, sans-serif;
+        color: var(--ink);
+        background: #1f3f70;
+        min-height: 100vh;
+        padding: 14px;
+        font-size: 17px;
+      }
+      .book {
+        max-width: 860px;
+        margin: auto;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding-inline-start: 24px;
+      }
+      .tabs button {
+        border: 0;
+        border-radius: 12px 12px 0 0;
+        padding: 10px 22px 8px;
+        font: 800 16px Assistant;
+        color: var(--ink);
+        cursor: pointer;
+        background: #9fc2e8;
+      }
+      .tabs button:nth-child(2) {
+        background: #8fd3ca;
+      }
+      .tabs button:nth-child(3) {
+        background: #ffd866;
+      }
+      .tabs button.on {
+        background: #fff;
+      }
+      .page {
+        background: #fff
+          repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
+        border-radius: 6px 6px 6px 6px;
+        padding: 24px 56px 40px 24px;
+        position: relative;
+        box-shadow: 0 18px 40px #0005;
+        min-height: 80vh;
+      }
+      .page::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        right: 38px;
+        width: 2px;
+        background: #f15f4a88;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header img {
+        height: 48px;
+      }
+      .hand {
+        font-family: 'Gveret Levin', cursive;
+        font-weight: 400;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.on {
+        display: block;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.25;
+        margin-top: 30px;
+      }
+      .mark {
+        background: linear-gradient(
+          transparent 52%,
+          var(--mark) 52% 90%,
+          transparent 90%
+        );
+        padding: 0 4px;
+      }
+      .sticky {
+        background: #ffe99a;
+        padding: 18px;
+        transform: rotate(-1.2deg);
+        box-shadow: 3px 6px 12px #0002;
+        margin: 26px 0;
+        max-width: 420px;
+      }
+      .sticky .hand {
+        font-size: 23px;
+        line-height: 1.3;
+      }
+      .btn {
+        display: inline-block;
+        margin-top: 12px;
+        background: var(--ink);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font: 800 17px Assistant;
+        cursor: pointer;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 30px 0 4px;
+      }
+      .list {
+        list-style: none;
+      }
+      .list button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        background: none;
+        border: 0;
+        border-bottom: 2px solid #b7cde6;
+        padding: 13px 2px;
+        font: 600 18px Assistant;
+        color: var(--ink);
+        text-align: right;
+        cursor: pointer;
+      }
+      .list button:hover {
+        background: #fff6cf;
+      }
+      .list small {
+        margin-inline-start: auto;
+        color: var(--mute);
+        font-size: 14px;
+        font-weight: 400;
+      }
+      .box {
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        color: var(--teal);
+        font-weight: 800;
+        flex: none;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0 36px;
+      }
+      .stamp {
+        display: inline-block;
+        border: 2px solid var(--coral);
+        color: #c33d29;
+        border-radius: 6px;
+        padding: 0 8px;
+        font-size: 13px;
+        font-weight: 800;
+        transform: rotate(-3deg);
+      }
+      .card {
+        max-width: 440px;
+        margin: 34px auto 20px;
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        box-shadow: 8px 8px 0 #5893d155;
+        padding: 36px 16px;
+        text-align: center;
+      }
+      .card strong {
+        display: block;
+        font-size: 46px;
+        font-weight: 800;
+      }
+      .opts {
+        max-width: 440px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .opt {
+        background: #fff;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        padding: 14px 8px;
+        font: 600 18px Assistant;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .opt.right {
+        background: #bfeee7;
+      }
+      .opt.wrong {
+        background: #ffd3cb;
+        text-decoration: line-through;
+      }
+      .say {
+        text-align: center;
+        font-family: 'Gveret Levin', cursive;
+        font-size: 26px;
+        min-height: 40px;
+        margin-top: 14px;
+        color: #c33d29;
+      }
+      @media (max-width: 520px) {
+        body {
+          padding: 8px;
+        }
+        .page {
+          padding: 18px 40px 30px 14px;
+        }
+        .page::before {
+          right: 26px;
+        }
+        .tabs {
+          padding-inline-start: 8px;
+        }
+        .tabs button {
+          padding-inline: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="book">
+      <div class="tabs">
+        <button class="on" data-go="home">היום</button>
+        <button data-go="games">משחקים</button>
+        <button data-go="play">תרגול</button>
+      </div>
+      <div class="page">
+        <header>
+          <img src="logo.png" alt="HighTalk" /><span
+            >רצף: <b>5 ימים</b> · ניקוד: <b>340</b></span
+          >
+        </header>
+
+        <section class="screen on" id="home">
+          <h1>ללמוד אנגלית <span class="mark">אחרת</span></h1>
+          <p>עם הודיה ג'רבי · תואר בהוראת אנגלית · 5 שנות הוראה לילדים</p>
+          <div class="sticky">
+            <p class="hand">המשימה להיום: שיעור שיחה אחד ועשר מילים לחזרה.</p>
+            <button class="btn" data-go="play">מתחילים</button>
+          </div>
+          <h2>תוכן העניינים</h2>
+          <ul class="list">
+            <li>
+              <button>
+                <span class="box">✓</span>מבחן רמה<small>רמה 2</small>
+              </button>
+            </li>
+            <li>
+              <button>
+                <span class="box"></span>שיעורי שיחה<small
+                  >מפתיחת שיחה ועד פרידה</small
+                >
+              </button>
+            </li>
+            <li>
+              <button>
+                <span class="box"></span>סיפורי האותיות<small
+                  >סיפור, צורה וצליל</small
+                >
+              </button>
+            </li>
+            <li>
+              <button data-go="games">
+                <span class="box"></span>משחקי תרגול<small>8 משחקים</small>
+              </button>
+            </li>
+            <li>
+              <button>
+                <span class="box"></span>הקורס של הודיה<small
+                  >סרטונים ותמונות</small
+                >
+              </button>
+            </li>
+            <li>
+              <button>
+                <span class="box"></span>חומרי לימוד<small>דפי עבודה</small>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="screen" id="games">
+          <h1><span class="mark">דפי תרגול</span></h1>
+          <div class="cols">
+            <div>
+              <h2>רמה 1</h2>
+              <ul class="list">
+                <li><button data-go="play">🗂️ כרטיסיות וחידון</button></li>
+                <li><button data-go="play">🔤 ערבוב מילים</button></li>
+                <li><button data-go="play">⏱️ סבב מהיר</button></li>
+              </ul>
+            </div>
+            <div>
+              <h2>רמה 2</h2>
+              <ul class="list">
+                <li><button data-go="play">🧩 התאמת מילים</button></li>
+                <li><button data-go="play">⌨️ כתבו את המילה</button></li>
+                <li><button data-go="play">🧱 בניית משפטים</button></li>
+              </ul>
+            </div>
+            <div>
+              <h2>רמה 3</h2>
+              <ul class="list">
+                <li>
+                  <button disabled>
+                    ✏️ השלמת משפטים<small class="stamp">נעול</small>
+                  </button>
+                </li>
+                <li>
+                  <button disabled>
+                    🎧 אתגר האזנה<small class="stamp">נעול</small>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="play">
+          <div class="card">
+            <span id="count"></span><strong id="q" lang="en" dir="ltr"></strong
+            ><span>מה התרגום?</span>
+          </div>
+          <div class="opts" id="opts"></div>
+          <p class="say" id="say" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const go = (id) => {
+        document
+          .querySelectorAll('.screen')
+          .forEach((s) => s.classList.toggle('on', s.id === id));
+        document
+          .querySelectorAll('.tabs button')
+          .forEach((b) => b.classList.toggle('on', b.dataset.go === id));
+        scrollTo(0, 0);
+      };
+      document
+        .querySelectorAll('[data-go]')
+        .forEach((b) => (b.onclick = () => go(b.dataset.go)));
+      const Q = [
+        ['journey', 'מסע', ['חלון', 'מסע', 'שאלה', 'חבר']],
+        ['brave', 'אמיץ', ['אמיץ', 'עייף', 'שקט', 'רעב']],
+        ['borrow', 'לשאול (חפץ)', ['למכור', 'לשבור', 'לשאול (חפץ)', 'לשכוח']],
+      ];
+      let i = 0;
+      function show() {
+        const [w, a, o] = Q[i];
+        q.textContent = w;
+        say.textContent = '';
+        count.textContent = `מילה ${i + 1} מתוך ${Q.length}`;
+        opts.innerHTML = '';
+        o.forEach((t) => {
+          const b = document.createElement('button');
+          b.className = 'opt';
+          b.textContent = t;
+          b.onclick = () => {
+            [...opts.children].forEach((c) => {
+              c.disabled = true;
+              if (c.textContent === a) c.classList.add('right');
+            });
+            if (t !== a) b.classList.add('wrong');
+            say.textContent = t === a ? 'כל הכבוד!' : 'נתרגל את זה שוב';
+            setTimeout(() => {
+              i = (i + 1) % Q.length;
+              show();
+            }, 1300);
+          };
+          opts.append(b);
+        });
+      }
+      show();
+    </script>
+  </body>
+</html>

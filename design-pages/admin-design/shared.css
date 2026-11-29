@@ -1,0 +1,29 @@
+/* The colors and surfaces of the applied flight path design. */
+:root{--navy:#17315a;--sun:#f2aa1f;--sun-shadow:#bd8210;--teal:#14796f;--mute:#4d6285;--line:#cfe2f5;--soft:#eaf4fd;--lift:#c3dbef}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Rubik,sans-serif;color:var(--navy);background:linear-gradient(#cfe6fa,#f4faff 22rem,#fff) no-repeat #fff;min-height:100vh;font-size:15px}
+h1{font-size:26px;font-weight:900}h2{font-size:18px;font-weight:700;overflow-wrap:anywhere}h3{font-size:15px;margin:20px 0 4px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.mute{color:var(--mute);font-size:13px}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 5px 0 var(--lift)}
+.btn{background:var(--sun);border:0;border-radius:14px;box-shadow:0 4px 0 var(--sun-shadow);font-weight:700;min-height:44px;padding:0 20px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sun-shadow)}
+input,textarea,select{width:100%;background:#fff;border:2px solid #bcd6ee;border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+form{display:grid;gap:10px;margin-top:10px}
+label{font-size:13px;font-weight:500;display:grid;gap:4px}
+.rows{list-style:none}
+.rows li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.rows li>:first-child{flex:1;min-width:0}
+.del{background:none;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 12px;font-size:13px;color:#a52c17}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#d9f2ee;color:#0d5a52}.pill.quiet{background:#ffe2dc;color:#972a15}.pill.new{background:var(--soft);color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.facts div{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.facts b{display:block;font-size:20px;font-weight:900}.facts span{font-size:12px;color:var(--mute)}
+.sample{display:inline-block;background:#fff3cf;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:500}
+.logo{height:40px}
+#toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--navy);color:#fff;border-radius:12px;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
