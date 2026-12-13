@@ -3,7 +3,6 @@ import {
   LetterUnitLetterInput,
   LetterUnitOutput,
   LetterUnitProgressOutput,
-  LetterUnitProgressOutput,
 } from '@learn-english/english-contract';
 import { adminProcedure, authedProcedure, publicProcedure, router } from '../trpc.js';
 
