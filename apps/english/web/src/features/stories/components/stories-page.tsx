@@ -70,6 +70,7 @@ export function StoriesPage() {
     0,
   );
   const story = STORIES[index]!;
+  const publishedUnit = publishedUnits.data?.find((unit) => unit.letter === story.letter);
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
 
@@ -130,12 +131,22 @@ export function StoriesPage() {
           ))}
         </nav>
 
-        <Story
-          key={story.letter}
-          story={story}
-          previous={STORIES[index - 1]}
-          next={STORIES[index + 1]}
-        />
+        {publishedUnit ? (
+          <PublishedLetterUnit
+            unit={publishedUnit}
+            signedIn={Boolean(user)}
+            completed={Boolean(letterProgress.data?.completed.includes(`letter-unit:${story.letter}`))}
+            saving={completeUnit.isPending}
+            onComplete={() => completeUnit.mutate({ letter: story.letter })}
+          />
+        ) : (
+          <Story
+            key={story.letter}
+            story={story}
+            previous={STORIES[index - 1]}
+            next={STORIES[index + 1]}
+          />
+        )}
       </main>
     </div>
   );
