@@ -1,5 +1,8 @@
 import { letterUnits, lessonProgress, type Db } from '@learn-english/db';
-import type { LetterUnitInput, LetterUnitOutput } from '@learn-english/english-contract';
+import type {
+  LetterUnitInput,
+  LetterUnitOutput,
+} from '@learn-english/english-contract';
 import { and, desc, eq } from 'drizzle-orm';
 import { TRPCError } from '@trpc/server';
 
@@ -67,6 +70,7 @@ export class LetterUnitsService {
       .select({ lessonId: lessonProgress.lessonId })
       .from(lessonProgress)
       .where(eq(lessonProgress.userId, userId));
+
     return rows.map((row) => row.lessonId);
   }
 
@@ -74,18 +78,25 @@ export class LetterUnitsService {
     const [unit] = await this.db
       .select({ id: letterUnits.id })
       .from(letterUnits)
-      .where(and(eq(letterUnits.letter, letter), eq(letterUnits.published, true)));
+      .where(
+        and(
+          eq(letterUnits.letter, letter),
+          eq(letterUnits.published, true),
+        ),
+      );
 
-    if (!unit) throw new TRPCError({ code: 'NOT_FOUND', message: 'Published letter unit not found' });
+    if (!unit) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Published letter unit not found',
+      });
+    }
+
     await this.db
       .insert(lessonProgress)
       .values({ userId, lessonId: `letter-unit:${letter}` })
       .onConflictDoNothing();
 
-    const rows = await this.db
-      .select({ lessonId: lessonProgress.lessonId })
-      .from(lessonProgress)
-      .where(eq(lessonProgress.userId, userId));
-    return rows.map((row) => row.lessonId);
+    return this.getCompleted(userId);
   }
 }
