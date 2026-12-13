@@ -45,7 +45,7 @@ export default defineConfig(({ command }) => ({
     // @nx/vite/plugin infers a `build` target only when it finds an input
     // here, so the entry stays in rolldownOptions.
     rolldownOptions: {
-      input: 'src/server.ts',
+      input: 'src/node.ts',
       output: { entryFileNames: 'main.js' },
     },
   },
