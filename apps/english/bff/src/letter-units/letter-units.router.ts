@@ -4,7 +4,12 @@ import {
   LetterUnitOutput,
   LetterUnitProgressOutput,
 } from '@learn-english/english-contract';
-import { adminProcedure, authedProcedure, publicProcedure, router } from '../trpc.js';
+import {
+  adminProcedure,
+  authedProcedure,
+  publicProcedure,
+  router,
+} from '../trpc.js';
 
 export const letterUnitsRouter = router({
   listPublished: publicProcedure
@@ -22,12 +27,17 @@ export const letterUnitsRouter = router({
 
   getProgress: authedProcedure
     .output(LetterUnitProgressOutput)
-    .query(async ({ ctx }) => ({ completed: await ctx.cradle.letterUnitsService.getCompleted(ctx.user.id) })),
+    .query(async ({ ctx }) => ({
+      completed: await ctx.cradle.letterUnitsService.getCompleted(ctx.user.id),
+    })),
 
   complete: authedProcedure
     .input(LetterUnitLetterInput)
     .output(LetterUnitProgressOutput)
     .mutation(async ({ input, ctx }) => ({
-      completed: await ctx.cradle.letterUnitsService.complete(ctx.user.id, input.letter),
+      completed: await ctx.cradle.letterUnitsService.complete(
+        ctx.user.id,
+        input.letter,
+      ),
     })),
 });
