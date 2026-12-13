@@ -10,6 +10,7 @@ import { CourseContentService } from './course-content/course-content.service.js
 import { DashboardService } from './dashboard/dashboard.service.js';
 import { FeedbackService } from './feedback/feedback.service.js';
 import { LessonsService } from './lessons/lessons.service.js';
+import { LetterUnitsService } from './letter-units/letter-units.service.js';
 import { MaterialsService } from './materials/materials.service.js';
 import { ProgressService } from './progress/progress.service.js';
 import { loadServerEnv, type ServerEnv } from './server-env.js';
@@ -27,6 +28,7 @@ export interface Cradle extends BaseCradle<ServerEnv> {
   feedbackService: FeedbackService;
   materialsService: MaterialsService;
   lessonsService: LessonsService;
+  letterUnitsService: LetterUnitsService;
 }
 
 export function createAppContainer(
@@ -47,6 +49,7 @@ export function createAppContainer(
     feedbackService: asClass(FeedbackService).singleton(),
     materialsService: asClass(MaterialsService).singleton(),
     lessonsService: asClass(LessonsService).singleton(),
+    letterUnitsService: asClass(LetterUnitsService).singleton(),
   });
 
   return container;
