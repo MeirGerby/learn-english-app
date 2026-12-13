@@ -207,14 +207,14 @@ function PublishedLetterUnit({
       )}
       <div className="whitespace-pre-wrap leading-relaxed">{unit.story}</div>
       {unit.audioUrl && (
-        <audio
-          controls
-          preload="none"
-          src={unit.audioUrl}
-          className="mt-4 w-full"
+        <a
+          href={unit.audioUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold underline-offset-4 hover:underline"
         >
-          הדפדפן אינו תומך בהשמעת שמע.
-        </audio>
+          האזנה להקלטה
+        </a>
       )}
       <section className="mt-5 rounded-xl bg-muted p-4">
         <h3 className="font-bold">מילת העוגן</h3>
