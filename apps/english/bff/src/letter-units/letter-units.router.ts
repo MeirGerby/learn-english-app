@@ -3,6 +3,7 @@ import {
   LetterUnitLetterInput,
   LetterUnitOutput,
   LetterUnitProgressOutput,
+  LetterUnitProgressOutput,
 } from '@learn-english/english-contract';
 import { adminProcedure, authedProcedure, publicProcedure, router } from '../trpc.js';
 
@@ -19,6 +20,10 @@ export const letterUnitsRouter = router({
     .input(LetterUnitInput)
     .output(LetterUnitOutput)
     .mutation(({ input, ctx }) => ctx.cradle.letterUnitsService.save(input)),
+
+  getProgress: authedProcedure
+    .output(LetterUnitProgressOutput)
+    .query(async ({ ctx }) => ({ completed: await ctx.cradle.letterUnitsService.getCompleted(ctx.user.id) })),
 
   complete: authedProcedure
     .input(LetterUnitLetterInput)
