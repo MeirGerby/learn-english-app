@@ -248,3 +248,23 @@ export const lessonProgress = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
 );
+
+
+// Teacher-authored letter units. Drafts are admin-only; students see published units.
+export const letterUnits = pgTable(
+  'letter_units',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    letter: text('letter').notNull().unique(),
+    title: text('title').notNull(),
+    story: text('story').notNull(),
+    word: text('word').notNull(),
+    translation: text('translation').notNull(),
+    practicePrompt: text('practice_prompt').notNull(),
+    imageUrl: text('image_url'),
+    audioUrl: text('audio_url'),
+    published: boolean('published').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+);
