@@ -60,8 +60,9 @@ export function StoriesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const publishedUnits = useQuery(trpc.letterUnits.listPublished.queryOptions());
+  const letterProgress = useQuery(trpc.letterUnits.getProgress.queryOptions(undefined, { enabled: Boolean(user) }));
   const completeUnit = useMutation(trpc.letterUnits.complete.mutationOptions({
-    onSuccess: (data) => queryClient.setQueryData(trpc.letterUnits.complete.queryKey(), data),
+    onSuccess: (data) => queryClient.setQueryData(trpc.letterUnits.getProgress.queryKey(), data),
   }));
   // No letter, or one with no story yet, opens the first story.
   const index = Math.max(
