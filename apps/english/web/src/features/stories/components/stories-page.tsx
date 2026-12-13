@@ -1,12 +1,12 @@
 import { Button } from '@learn-english/ui/components/ui/button';
 import { cn } from '@learn-english/ui/lib/utils';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TopBar } from '../../../components/top-bar';
-import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useAuth } from '../../../context/auth-context';
+import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useTRPC } from '../../../lib/trpc';
 import { STORIES, type LetterStory } from '../lib/stories';
 import { Inline, Notes } from './story-text';
@@ -60,17 +60,27 @@ export function StoriesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const publishedUnits = useQuery(trpc.letterUnits.listPublished.queryOptions());
-  const letterProgress = useQuery(trpc.letterUnits.getProgress.queryOptions(undefined, { enabled: Boolean(user) }));
-  const completeUnit = useMutation(trpc.letterUnits.complete.mutationOptions({
-    onSuccess: (data) => queryClient.setQueryData(trpc.letterUnits.getProgress.queryKey(), data),
-  }));
+  const letterProgress = useQuery(
+    trpc.letterUnits.getProgress.queryOptions(undefined, {
+      enabled: Boolean(user),
+    }),
+  );
+  const completeUnit = useMutation(
+    trpc.letterUnits.complete.mutationOptions({
+      onSuccess: (data) =>
+        queryClient.setQueryData(trpc.letterUnits.getProgress.queryKey(), data),
+    }),
+  );
+
   // No letter, or one with no story yet, opens the first story.
   const index = Math.max(
     STORIES.findIndex((story) => story.letter === letter),
     0,
   );
   const story = STORIES[index]!;
-  const publishedUnit = publishedUnits.data?.find((unit) => unit.letter === story.letter);
+  const publishedUnit = publishedUnits.data?.find(
+    (unit) => unit.letter === story.letter,
+  );
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
 
@@ -135,7 +145,11 @@ export function StoriesPage() {
           <PublishedLetterUnit
             unit={publishedUnit}
             signedIn={Boolean(user)}
-            completed={Boolean(letterProgress.data?.completed.includes(`letter-unit:${story.letter}`))}
+            completed={Boolean(
+              letterProgress.data?.completed.includes(
+                `letter-unit:${story.letter}`,
+              ),
+            )}
             saving={completeUnit.isPending}
             onComplete={() => completeUnit.mutate({ letter: story.letter })}
           />
@@ -152,18 +166,6 @@ export function StoriesPage() {
   );
 }
 
-
-type PublishedUnit = {
-  letter: string;
-  title: string;
-  story: string;
-  word: string;
-  translation: string;
-  practicePrompt: string;
-  imageUrl?: string;
-  audioUrl?: string;
-};
-
 function PublishedLetterUnit({
   unit,
   signedIn,
@@ -171,7 +173,16 @@ function PublishedLetterUnit({
   saving,
   onComplete,
 }: {
-  unit: PublishedUnit;
+  unit: {
+    letter: string;
+    title: string;
+    story: string;
+    word: string;
+    translation: string;
+    practicePrompt: string;
+    imageUrl?: string;
+    audioUrl?: string;
+  };
   signedIn: boolean;
   completed: boolean;
   saving: boolean;
@@ -180,15 +191,34 @@ function PublishedLetterUnit({
   return (
     <article className="rounded-2xl border bg-card p-5">
       <header className="mb-4 flex items-center gap-3">
-        <bdi dir="ltr" className="text-3xl font-black text-primary">{unit.letter} {unit.letter.toLowerCase()}</bdi>
+        <bdi dir="ltr" className="text-3xl font-black text-primary">
+          {unit.letter} {unit.letter.toLowerCase()}
+        </bdi>
         <h2 className="text-xl font-bold">{unit.title}</h2>
       </header>
-      {unit.imageUrl && <img src={unit.imageUrl} alt={`איור לסיפור האות ${unit.letter}`} className="mb-4 max-h-64 w-full rounded-xl object-contain" />}
+      {unit.imageUrl && (
+        <img
+          src={unit.imageUrl}
+          alt={`איור לסיפור האות ${unit.letter}`}
+          className="mb-4 max-h-64 w-full rounded-xl object-contain"
+        />
+      )}
       <div className="whitespace-pre-wrap leading-relaxed">{unit.story}</div>
-      {unit.audioUrl && <audio controls preload="none" src={unit.audioUrl} className="mt-4 w-full">הדפדפן אינו תומך בהשמעת שמע.</audio>}
+      {unit.audioUrl && (
+        <audio
+          controls
+          preload="none"
+          src={unit.audioUrl}
+          className="mt-4 w-full"
+        >
+          הדפדפן אינו תומך בהשמעת שמע.
+        </audio>
+      )}
       <section className="mt-5 rounded-xl bg-muted p-4">
         <h3 className="font-bold">מילת העוגן</h3>
-        <p dir="ltr" className="text-xl font-bold">{unit.word}</p>
+        <p dir="ltr" className="text-xl font-bold">
+          {unit.word}
+        </p>
         <p>{unit.translation}</p>
       </section>
       <section className="mt-4 rounded-xl border p-4">
@@ -197,11 +227,21 @@ function PublishedLetterUnit({
       </section>
       <div className="mt-5">
         {completed ? (
-          <p role="status" className="font-semibold text-primary">ההתקדמות נשמרה. כל הכבוד! ✓</p>
+          <p role="status" className="font-semibold text-primary">
+            ההתקדמות נשמרה. כל הכבוד! ✓
+          </p>
         ) : signedIn ? (
-          <Button className="h-11" disabled={saving} onClick={onComplete}>{saving ? 'שומרים...' : 'סיימתי את היחידה'}</Button>
+          <Button
+            className="h-11"
+            disabled={saving}
+            onClick={onComplete}
+          >
+            {saving ? 'שומרים...' : 'סיימתי את היחידה'}
+          </Button>
         ) : (
-          <p className="text-sm text-muted-foreground">התחברו כדי לשמור את ההתקדמות שלכם.</p>
+          <p className="text-sm text-muted-foreground">
+            התחברו כדי לשמור את ההתקדמות שלכם.
+          </p>
         )}
       </div>
     </article>
