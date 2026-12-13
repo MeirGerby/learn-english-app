@@ -1,4 +1,4 @@
-import { serveBff } from '@learn-english/bff';
-import app, { container } from './main.js';
+import { handle } from 'hono/vercel';
+import app from './main.js';
 
-serveBff(app, 'english-bff', () => container.dispose());
+export default handle(app);
