@@ -7,6 +7,7 @@ import { useAuth } from '../../../context/auth-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useTRPC } from '../../../lib/trpc';
 import { ContentTab } from './content-tab';
+import { LetterUnitsTab } from './letter-units-tab';
 import { LoadState } from './load-state';
 import { NotesTab } from './notes-tab';
 import { OverviewTab } from './overview-tab';
@@ -17,6 +18,7 @@ const TABS = [
   ['overview', 'סקירה'],
   ['students', 'תלמידים'],
   ['content', 'תוכן'],
+  ['letters', 'יחידות אותיות'],
   ['notes', 'יומן שיפורים'],
 ] as const;
 
@@ -97,6 +99,7 @@ function ControlTower() {
             usersState
           ))}
         {tab === 'content' && <ContentTab />}
+        {tab === 'letters' && <LetterUnitsTab />}
         {tab === 'notes' && <NotesTab />}
       </main>
 
