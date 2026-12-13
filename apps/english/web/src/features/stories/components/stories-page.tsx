@@ -3,8 +3,11 @@ import { cn } from '@learn-english/ui/lib/utils';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TopBar } from '../../../components/top-bar';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
+import { useAuth } from '../../../context/auth-context';
+import { useTRPC } from '../../../lib/trpc';
 import { STORIES, type LetterStory } from '../lib/stories';
 import { Inline, Notes } from './story-text';
 
@@ -53,6 +56,13 @@ function speak(name: string | undefined) {
 export function StoriesPage() {
   useDocumentTitle('סיפורי האותיות');
   const { letter } = routeApi.useSearch();
+  const trpc = useTRPC();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const publishedUnits = useQuery(trpc.letterUnits.listPublished.queryOptions());
+  const completeUnit = useMutation(trpc.letterUnits.complete.mutationOptions({
+    onSuccess: (data) => queryClient.setQueryData(trpc.letterUnits.complete.queryKey(), data),
+  }));
   // No letter, or one with no story yet, opens the first story.
   const index = Math.max(
     STORIES.findIndex((story) => story.letter === letter),
@@ -127,6 +137,62 @@ export function StoriesPage() {
         />
       </main>
     </div>
+  );
+}
+
+
+type PublishedUnit = {
+  letter: string;
+  title: string;
+  story: string;
+  word: string;
+  translation: string;
+  practicePrompt: string;
+  imageUrl?: string;
+  audioUrl?: string;
+};
+
+function PublishedLetterUnit({
+  unit,
+  signedIn,
+  completed,
+  saving,
+  onComplete,
+}: {
+  unit: PublishedUnit;
+  signedIn: boolean;
+  completed: boolean;
+  saving: boolean;
+  onComplete: () => void;
+}) {
+  return (
+    <article className="rounded-2xl border bg-card p-5">
+      <header className="mb-4 flex items-center gap-3">
+        <bdi dir="ltr" className="text-3xl font-black text-primary">{unit.letter} {unit.letter.toLowerCase()}</bdi>
+        <h2 className="text-xl font-bold">{unit.title}</h2>
+      </header>
+      {unit.imageUrl && <img src={unit.imageUrl} alt={`איור לסיפור האות ${unit.letter}`} className="mb-4 max-h-64 w-full rounded-xl object-contain" />}
+      <div className="whitespace-pre-wrap leading-relaxed">{unit.story}</div>
+      {unit.audioUrl && <audio controls preload="none" src={unit.audioUrl} className="mt-4 w-full">הדפדפן אינו תומך בהשמעת שמע.</audio>}
+      <section className="mt-5 rounded-xl bg-muted p-4">
+        <h3 className="font-bold">מילת העוגן</h3>
+        <p dir="ltr" className="text-xl font-bold">{unit.word}</p>
+        <p>{unit.translation}</p>
+      </section>
+      <section className="mt-4 rounded-xl border p-4">
+        <h3 className="font-bold">תרגול קצר</h3>
+        <p className="mt-1">{unit.practicePrompt}</p>
+      </section>
+      <div className="mt-5">
+        {completed ? (
+          <p role="status" className="font-semibold text-primary">ההתקדמות נשמרה. כל הכבוד! ✓</p>
+        ) : signedIn ? (
+          <Button className="h-11" disabled={saving} onClick={onComplete}>{saving ? 'שומרים...' : 'סיימתי את היחידה'}</Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">התחברו כדי לשמור את ההתקדמות שלכם.</p>
+        )}
+      </div>
+    </article>
   );
 }
 
