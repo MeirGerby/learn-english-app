@@ -62,13 +62,6 @@ export function StoriesPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(
-    () => () => {
-      if (canSpeak) window.speechSynthesis.cancel();
-    },
-    [story.letter],
-  );
-
   return (
     <div className="app mx-auto max-w-2xl w-full px-4 py-6">
       <TopBar backTo={{ href: '/', label: '🏠 חזרה לדף הבית' }} />
@@ -146,6 +139,28 @@ function Story({
   previous: LetterStory | undefined;
   next: LetterStory | undefined;
 }) {
+  const activeClip = useRef<HTMLAudioElement | null>(null);
+  useEffect(
+    () => () => {
+      activeClip.current?.pause();
+      activeClip.current = null;
+      if (canSpeak) window.speechSynthesis.cancel();
+    },
+    [],
+  );
+
+  function playClip(file: string, fallback: string | undefined) {
+    activeClip.current?.pause();
+    if (canSpeak) window.speechSynthesis.cancel();
+    const clip = new Audio(
+      `${import.meta.env.BASE_URL}story-audio/${file}.wav`,
+    );
+    activeClip.current = clip;
+    void clip.play().catch(() => {
+      if (activeClip.current === clip) speak(fallback);
+    });
+  }
+
   const notesButton = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState<'story' | 'notes'>('story');
   const [picture, setPicture] = useState(0);
@@ -191,26 +206,29 @@ function Story({
           החלפת איור
         </Button>
       )}
-      {canSpeak && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            className="h-11"
-            onClick={() => speak(LETTER_NAMES[story.letter.charCodeAt(0) - 65])}
-          >
-            <Volume2 aria-hidden="true" />
-            שמעו את שם האות
-          </Button>
-          <Button
-            variant="outline"
-            className="h-11"
-            onClick={() => speak(story.word)}
-          >
-            <Volume2 aria-hidden="true" />
-            שמעו את המילה <bdi lang="en">{story.word}</bdi>
-          </Button>
-        </div>
-      )}
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          className="h-11"
+          onClick={() =>
+            playClip(
+              `letter-${story.letter}`,
+              LETTER_NAMES[story.letter.charCodeAt(0) - 65],
+            )
+          }
+        >
+          <Volume2 aria-hidden="true" />
+          שמעו את שם האות
+        </Button>
+        <Button
+          variant="outline"
+          className="h-11"
+          onClick={() => playClip(`word-${story.word}`, story.word)}
+        >
+          <Volume2 aria-hidden="true" />
+          שמעו את המילה <bdi lang="en">{story.word}</bdi>
+        </Button>
+      </div>
       {story.body.length > 0 && (
         <div className="flex gap-2 mb-4">
           {(['story', 'notes'] as const).map((value) => (
