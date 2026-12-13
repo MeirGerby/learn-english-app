@@ -59,7 +59,9 @@ export function StoriesPage() {
   const trpc = useTRPC();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const publishedUnits = useQuery(trpc.letterUnits.listPublished.queryOptions());
+  const publishedUnits = useQuery(
+    trpc.letterUnits.listPublished.queryOptions(),
+  );
   const letterProgress = useQuery(
     trpc.letterUnits.getProgress.queryOptions(undefined, {
       enabled: Boolean(user),
@@ -231,11 +233,7 @@ function PublishedLetterUnit({
             ההתקדמות נשמרה. כל הכבוד! ✓
           </p>
         ) : signedIn ? (
-          <Button
-            className="h-11"
-            disabled={saving}
-            onClick={onComplete}
-          >
+          <Button className="h-11" disabled={saving} onClick={onComplete}>
             {saving ? 'שומרים...' : 'סיימתי את היחידה'}
           </Button>
         ) : (

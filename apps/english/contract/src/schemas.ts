@@ -224,7 +224,6 @@ export const LessonProgressOutput = z.object({
 
 export const CompleteLessonInput = z.object({ lessonId: z.enum(LESSON_IDS) });
 
-
 // --- teacher-authored letter units -----------------------------------------
 
 const Letter = z.string().regex(/^[A-Z]$/);

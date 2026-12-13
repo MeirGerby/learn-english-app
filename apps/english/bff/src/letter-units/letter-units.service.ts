@@ -79,10 +79,7 @@ export class LetterUnitsService {
       .select({ id: letterUnits.id })
       .from(letterUnits)
       .where(
-        and(
-          eq(letterUnits.letter, letter),
-          eq(letterUnits.published, true),
-        ),
+        and(eq(letterUnits.letter, letter), eq(letterUnits.published, true)),
       );
 
     if (!unit) {
