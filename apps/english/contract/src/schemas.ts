@@ -226,8 +226,10 @@ export const CompleteLessonInput = z.object({ lessonId: z.enum(LESSON_IDS) });
 
 
 // --- teacher-authored letter units -----------------------------------------
+
 const Letter = z.string().regex(/^[A-Z]$/);
 const OptionalAssetUrl = z.url().optional();
+
 export const LetterUnitInput = z.object({
   letter: Letter,
   title: z.string().trim().min(1).max(160),
@@ -239,12 +241,17 @@ export const LetterUnitInput = z.object({
   audioUrl: OptionalAssetUrl,
   published: z.boolean(),
 });
+
 export const LetterUnitOutput = LetterUnitInput.extend({
   id: z.uuid(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
+
 export const LetterUnitLetterInput = z.object({ letter: Letter });
-export const LetterUnitProgressOutput = z.object({ completed: z.array(z.string()) });
+export const LetterUnitProgressOutput = z.object({
+  completed: z.array(z.string()),
+});
+
 export type LetterUnitInput = z.infer<typeof LetterUnitInput>;
 export type LetterUnitOutput = z.infer<typeof LetterUnitOutput>;
