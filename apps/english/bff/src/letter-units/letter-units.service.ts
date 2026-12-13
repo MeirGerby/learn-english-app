@@ -1,6 +1,7 @@
 import { letterUnits, lessonProgress, type Db } from '@learn-english/db';
 import type { LetterUnitInput, LetterUnitOutput } from '@learn-english/english-contract';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
 
 type LetterUnitRow = typeof letterUnits.$inferSelect;
 
@@ -61,13 +62,17 @@ export class LetterUnitsService {
     return toOutput(row);
   }
 
+  async getCompleted(userId: string): Promise<string[]> {
+    return this.getCompleted(userId);
+  }
+
   async complete(userId: string, letter: string): Promise<string[]> {
     const [unit] = await this.db
       .select({ id: letterUnits.id })
       .from(letterUnits)
-      .where(eq(letterUnits.letter, letter));
+      .where(and(eq(letterUnits.letter, letter), eq(letterUnits.published, true)));
 
-    if (!unit) throw new Error('Letter unit not found');
+    if (!unit) throw new TRPCError({ code: 'NOT_FOUND', message: 'Published letter unit not found' });
     await this.db
       .insert(lessonProgress)
       .values({ userId, lessonId: `letter-unit:${letter}` })
