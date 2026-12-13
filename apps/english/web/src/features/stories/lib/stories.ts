@@ -1,6 +1,7 @@
 // סיפורי האותיות והעוגנים לזיהוי הצורה והצליל של כל אות.
 export interface LetterStory {
   letter: string;
+  word: string;
   title: string;
   // The story's paragraphs. Empty when only the notes were written.
   body: string[];
@@ -13,6 +14,7 @@ export interface LetterStory {
 export const STORIES: LetterStory[] = [
   {
     letter: 'A',
+    word: 'apple',
     title: 'הקרש הקטן שחיבר את הגשר',
     body: [
       'בקצה עמק ירוק צמח עץ תפוחים גבוה. בכל סתיו נשאו הילדים סלים אל העץ וחזרו הביתה עם תפוחים אדומים.',
@@ -39,6 +41,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'B',
+    word: 'balloon',
     title: 'שני הבלונים שלא ויתרו',
     body: [
       'בעמק רחב, בין הרים גבוהים, התקיים מדי שנה פסטיבל בלונים.',
@@ -86,6 +89,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'C',
+    word: 'cat',
     title: 'מה שחסר בך יכול להיות הכוח שלך',
     body: [
       'בעולם רחוק חיו יצורים עגולים. חלקם היו גדולים, חלקם קטנים, חלקם צבעוניים, אבל כולם היו גאים בצורה העגולה והמושלמת שלהם.',
@@ -119,6 +123,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'D',
+    word: 'door',
     title: 'הדלת שאיש לא הצליח לפתוח',
     body: [
       'בקצה עמק רחב עמדה דלת ענקית.',
@@ -169,6 +174,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'E',
+    word: 'egg',
     title: 'הגשר שאיש לא האמין שיחזיק',
     body: [
       'בקצהו של יער גדול זרם נהר רחב.',
@@ -243,6 +249,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'F',
+    word: 'fly',
     title: 'הרוח ששינתה את הדרך',
     body: [
       'על חוף הים התקיימה תחרות גדולה של העפת עפיפונים.',
@@ -281,6 +288,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'G',
+    word: 'gate',
     title: 'השער שלא נועד לעצור אותך',
     body: [
       'בעמק ירוק ויפה חיו שלושה חלזונות קטנים, שחלמו להגיע לפסגת הר שממנה אפשר לראות את העולם כולו.',
@@ -315,6 +323,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'H',
+    word: 'hill',
     title: 'המכשול שהפך לגשר',
     body: [
       'בעולם אחד, בין שני הרים גבוהים, הפרידה תהום עמוקה בין שני כפרים.',
@@ -352,6 +361,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'I',
+    word: 'itch',
     title: 'האור שלא ידע כמה הוא גבוה',
     body: [
       'בעמק רחוק עמדו שלושה עמודי אור קטנים.',
@@ -392,6 +402,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'J',
+    word: 'jump',
     title: 'הקפיצה ששינתה הכול',
     body: [
       'ביער גדול התקיימה תחרות קפיצה בין בעלי החיים.',
@@ -427,6 +438,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'K',
+    word: 'key',
     title: 'השער שלא נועד להיפתח',
     body: [
       'בין שני הרים גבוהים שכן כפר קטן. יום אחד, סערה גדולה הרסה את הגשר שחיבר בין הכפר לעמק הירוק שמעבר לו.',
@@ -459,6 +471,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'L',
+    word: 'light',
     title: 'האור שלא ידע כמה הוא גדול',
     body: [
       'בקצהו של כפר קטן ניצב פנס בצורת האות **L** גדולה: עמוד זקוף שבבסיסו זרוע אופקית המאירה את הדרך.',
@@ -494,6 +507,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'M',
+    word: 'mountain',
     title: 'שני ההרים וההד',
     body: [
       'בארץ רחוקה ניצבו שני הרים גבוהים, צמודים זה לזה, שפסגותיהם יצרו את צורת האות **M**.',
@@ -537,6 +551,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'N',
+    word: 'no',
     title: 'הגשר שלא היה שם',
     body: [
       'ביער גדול וירוק חיה קבוצה של נמלים קטנות.',
@@ -575,6 +590,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'O',
+    word: 'octopus',
     title: 'החור שכולם פחדו ממנו',
     body: [
       'בקצה יער גדול היה אגם יפהפה.',
@@ -649,6 +665,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'P',
+    word: 'pole',
     title: 'הדגל שלא חיכה לרוח',
     body: [
       'על גבעה גבוהה עמדו שלושה דגלים.',
@@ -681,6 +698,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'Q',
+    word: 'quake',
     title: 'הגלגל השבור שהציל את כולם',
     body: [
       'בכפר קטן בין ההרים התגוררו שני גלגלים.',
@@ -715,6 +733,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'R',
+    word: 'robot',
     title: 'הרובוט שחשב שהוא מקולקל',
     body: [
       'בעולם רחוק הייתה עיר של רובוטים.',
@@ -751,6 +770,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'S',
+    word: 'snake',
     title: 'הסיפור על הנחש שלא הפסיק לטפס 🐍',
     body: [
       'בעמק ירוק, בין עצים גבוהים ופרחים צבעוניים, חי נחש קטן שאהב לגלות מקומות חדשים.',
@@ -807,6 +827,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'T',
+    word: 'tea',
     title: 'המחסום שהפך לגשר',
     body: [
       'בעמק יפהפה חיו בעלי חיים רבים. באמצע העמק זרם נהר רחב, ומעבר לנהר גדלו עצים מלאים בפירות.',
@@ -854,6 +875,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'U',
+    word: 'up',
     title: 'העמק שהפך לגשר',
     body: [
       'בעמק רחב ויפה חיו שלושה חברים.',
@@ -897,6 +919,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'V',
+    word: 'valley',
     title: 'הציפור שלא ידעה שהיא מובילה',
     body: [
       'להקת ציפורים יצאה למסע ארוך אל מעבר להרים.',
@@ -929,6 +952,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'W',
+    word: 'wave',
     title: 'הגלים שלא הפסיקו להגיע',
     body: [
       'על שפת ים גדול עמדו שני גולשים צעירים שחלמו להגיע לאי יפהפה שנמצא מעבר לגלים.',
@@ -964,6 +988,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'X',
+    word: 'box',
     title: 'המקום שבו הכול התחיל מחדש',
     body: [
       'לפני שנים רבות יצאו שלושה חברים למסע בעקבות מפה עתיקה שהובילה לאוצר.',
@@ -1000,6 +1025,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'Y',
+    word: 'yes',
     title: 'העץ שחשב שהוא שבור',
     body: [
       'ביער גדול צמחו זה לצד זה עצים גבוהים וזקופים.',
@@ -1034,6 +1060,7 @@ export const STORIES: LetterStory[] = [
   },
   {
     letter: 'Z',
+    word: 'zigzag',
     title: 'הדבורה שלא ידעה לעוף ישר',
     body: [
       'ביער גדול חיה קבוצת דבורים.',

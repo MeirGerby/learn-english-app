@@ -2,7 +2,7 @@ import { Button } from '@learn-english/ui/components/ui/button';
 import { cn } from '@learn-english/ui/lib/utils';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { Volume2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TopBar } from '../../../components/top-bar';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { STORIES, type LetterStory } from '../lib/stories';
@@ -42,8 +42,7 @@ const LETTER_NAMES = [
   'zee',
 ];
 
-function sayLetter(letter: string) {
-  const name = LETTER_NAMES[letter.charCodeAt(0) - 'A'.charCodeAt(0)];
+function speak(name: string | undefined) {
   if (!canSpeak || !name) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(name);
@@ -60,12 +59,14 @@ export function StoriesPage() {
     0,
   );
   const story = STORIES[index]!;
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerButton = useRef<HTMLButtonElement>(null);
 
   useEffect(
     () => () => {
       if (canSpeak) window.speechSynthesis.cancel();
     },
-    [],
+    [story.letter],
   );
 
   return (
@@ -79,14 +80,37 @@ export function StoriesPage() {
           </p>
         </header>
 
+        <Button
+          ref={pickerButton}
+          aria-expanded={pickerOpen}
+          aria-controls="letter-grid"
+          variant="outline"
+          className="mb-3 h-11 w-full justify-between sm:hidden"
+          onClick={() => setPickerOpen(!pickerOpen)}
+        >
+          <span>בחירת אות</span>
+          <bdi>
+            {story.letter} {story.letter.toLowerCase()}
+          </bdi>
+        </Button>
         <nav
+          id="letter-grid"
           aria-label="בחירת אות באנגלית"
           dir="ltr"
-          className="grid grid-cols-7 sm:grid-cols-9 gap-1.5 mb-6"
+          className={cn(
+            'grid-cols-6 sm:grid sm:grid-cols-9 gap-1.5 mb-4',
+            pickerOpen ? 'grid' : 'hidden',
+          )}
         >
           {STORIES.map((item) => (
             <Link
               key={item.letter}
+              onClick={() => {
+                if (pickerOpen) {
+                  setPickerOpen(false);
+                  pickerButton.current?.focus();
+                }
+              }}
               to="/stories"
               search={{ letter: item.letter }}
               aria-current={item.letter === story.letter ? 'page' : undefined}
@@ -102,43 +126,27 @@ export function StoriesPage() {
           ))}
         </nav>
 
-        {/* The key starts every letter on its story tab and first picture. */}
-        <Story key={story.letter} story={story} />
-
-        <div className="flex gap-2.5 mt-6">
-          {[
-            { to: STORIES[index - 1], label: '→ הקודמת' },
-            { to: STORIES[index + 1], label: 'הבאה ←' },
-          ].map(({ to, label }) =>
-            to ? (
-              <Button
-                key={label}
-                asChild
-                variant="outline"
-                className="flex-1 h-11"
-              >
-                <Link to="/stories" search={{ letter: to.letter }}>
-                  {label}
-                </Link>
-              </Button>
-            ) : (
-              <Button
-                key={label}
-                variant="outline"
-                className="flex-1 h-11"
-                disabled
-              >
-                {label}
-              </Button>
-            ),
-          )}
-        </div>
+        <Story
+          key={story.letter}
+          story={story}
+          previous={STORIES[index - 1]}
+          next={STORIES[index + 1]}
+        />
       </main>
     </div>
   );
 }
 
-function Story({ story }: { story: LetterStory }) {
+function Story({
+  story,
+  previous,
+  next,
+}: {
+  story: LetterStory;
+  previous: LetterStory | undefined;
+  next: LetterStory | undefined;
+}) {
+  const notesButton = useRef<HTMLButtonElement>(null);
   const [tab, setTab] = useState<'story' | 'notes'>('story');
   const [picture, setPicture] = useState(0);
   const svg = story.art[picture];
@@ -150,58 +158,64 @@ function Story({ story }: { story: LetterStory }) {
 
   return (
     <article className="bg-card border rounded-2xl p-5">
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <div>
-          <p className="text-xs font-bold text-primary mb-1">
-            האות {story.letter}
-          </p>
-          <h2 className="text-xl font-bold">{story.title}</h2>
-        </div>
-        {canSpeak && (
-          <Button
-            variant="outline"
-            className="h-11 shrink-0"
-            onClick={() => sayLetter(story.letter)}
-          >
-            <Volume2 className="w-4 h-4 me-1.5" />
-            שם האות
-          </Button>
-        )}
-      </div>
-
-      {svg ? (
-        <div className="mb-4">
-          {/* As an image, the SVG cannot run anything. */}
+      <header className="mb-4 flex items-center gap-3">
+        <bdi lang="en" className="shrink-0 text-3xl font-black text-primary">
+          {story.letter} {story.letter.toLowerCase()}
+        </bdi>
+        <h2 className="grow text-xl font-bold">{story.title}</h2>
+        {svg && (
           <img
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
             alt={`איור לסיפור האות ${story.letter}`}
-            className="w-full max-w-xs mx-auto rounded-xl"
+            className="size-16 object-contain sm:size-24"
           />
-          {story.art.length > 1 && (
-            <Button
-              variant="outline"
-              className="block mx-auto mt-2 h-11"
-              onClick={() => setPicture((picture + 1) % story.art.length)}
-            >
-              החלפת איור
-            </Button>
-          )}
-        </div>
-      ) : (
-        <p
-          dir="ltr"
-          lang="en"
-          className="text-center text-7xl font-black text-primary mb-4"
+        )}
+        {story.letter === 'A' && (
+          <span
+            role="img"
+            aria-label="שני קרשים משופעים וקרש רוחבי יוצרים את האות A"
+            className="relative h-14 w-14 shrink-0 rounded-xl bg-amber-50"
+          >
+            <span className="absolute left-5 top-2 h-10 w-1.5 rotate-[20deg] rounded bg-amber-800" />
+            <span className="absolute right-5 top-2 h-10 w-1.5 -rotate-[20deg] rounded bg-amber-800" />
+            <span className="absolute left-5 top-8 h-1.5 w-4 rounded bg-amber-600" />
+          </span>
+        )}
+      </header>
+      {story.art.length > 1 && (
+        <Button
+          variant="outline"
+          className="mb-3"
+          onClick={() => setPicture((picture + 1) % story.art.length)}
         >
-          {story.letter}
-          {story.letter.toLowerCase()}
-        </p>
+          החלפת איור
+        </Button>
       )}
-
+      {canSpeak && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => speak(LETTER_NAMES[story.letter.charCodeAt(0) - 65])}
+          >
+            <Volume2 aria-hidden="true" />
+            שמעו את שם האות
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => speak(story.word)}
+          >
+            <Volume2 aria-hidden="true" />
+            שמעו את המילה <bdi lang="en">{story.word}</bdi>
+          </Button>
+        </div>
+      )}
       {story.body.length > 0 && (
         <div className="flex gap-2 mb-4">
           {(['story', 'notes'] as const).map((value) => (
             <Button
+              ref={value === 'notes' ? notesButton : undefined}
               key={value}
               variant={tab === value ? 'default' : 'outline'}
               aria-pressed={tab === value}
@@ -232,6 +246,35 @@ function Story({ story }: { story: LetterStory }) {
           <Notes text={story.notes} />
         )}
       </div>
+      <footer className="mt-6 flex flex-wrap gap-2 border-t pt-4">
+        {showStory && (
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => {
+              setTab('notes');
+              notesButton.current?.focus();
+              notesButton.current?.scrollIntoView({ block: 'center' });
+            }}
+          >
+            מה למדנו על {story.letter}?
+          </Button>
+        )}
+        {next && (
+          <Button asChild className="h-11">
+            <Link to="/stories" search={{ letter: next.letter }}>
+              לסיפור של {next.letter}
+            </Link>
+          </Button>
+        )}
+        {previous && (
+          <Button asChild variant="ghost" className="h-11">
+            <Link to="/stories" search={{ letter: previous.letter }}>
+              חזרה לסיפור של {previous.letter}
+            </Link>
+          </Button>
+        )}
+      </footer>
     </article>
   );
 }
