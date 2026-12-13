@@ -63,7 +63,11 @@ export class LetterUnitsService {
   }
 
   async getCompleted(userId: string): Promise<string[]> {
-    return this.getCompleted(userId);
+    const rows = await this.db
+      .select({ lessonId: lessonProgress.lessonId })
+      .from(lessonProgress)
+      .where(eq(lessonProgress.userId, userId));
+    return rows.map((row) => row.lessonId);
   }
 
   async complete(userId: string, letter: string): Promise<string[]> {
