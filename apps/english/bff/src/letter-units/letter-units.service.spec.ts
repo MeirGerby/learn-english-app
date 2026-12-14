@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '@learn-english/db';
 import { LetterUnitsService } from './letter-units.service.js';
 
 function setup(unitRows: { word: string }[]) {
   let selectCount = 0;
-  const progressRows = [{ lessonId: 'letter-unit:B' }];
+  const progressRows: { lessonId: string }[] = [];
   const where = vi.fn(async () => {
     const rows = selectCount++ === 0 ? unitRows : progressRows;
     return rows;
@@ -12,7 +12,10 @@ function setup(unitRows: { word: string }[]) {
   const from = vi.fn(() => ({ where }));
   const select = vi.fn(() => ({ from }));
   const onConflictDoNothing = vi.fn().mockResolvedValue([]);
-  const values = vi.fn(() => ({ onConflictDoNothing }));
+  const values = vi.fn((value: { lessonId: string }) => {
+    progressRows.push({ lessonId: value.lessonId });
+    return { onConflictDoNothing };
+  });
   const insert = vi.fn(() => ({ values }));
   const db = { select, insert } as unknown as Db;
 
@@ -44,7 +47,7 @@ describe('LetterUnitsService.submitPractice', () => {
 
     expect(result).toEqual({
       isCorrect: false,
-      completed: ['letter-unit:B'],
+      completed: [],
     });
     expect(insert).not.toHaveBeenCalled();
   });

@@ -95,7 +95,7 @@ export class LetterUnitsService {
     }
 
     const normalize = (value: string) =>
-      value.trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-US');
+      value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
     const isCorrect = normalize(answer) === normalize(unit.word);
 
     if (isCorrect) {

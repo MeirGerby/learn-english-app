@@ -3,7 +3,7 @@ import { cn } from '@learn-english/ui/lib/utils';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { Volume2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { TopBar } from '../../../components/top-bar';
 import { useAuth } from '../../../context/auth-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
@@ -148,6 +148,7 @@ export function StoriesPage() {
 
         {publishedUnit ? (
           <PublishedLetterUnit
+            key={publishedUnit.id}
             unit={publishedUnit}
             signedIn={Boolean(user)}
             completed={Boolean(
@@ -244,13 +245,15 @@ function PublishedLetterUnit({
           הדפדפן אינו תומך בהשמעת שמע.
         </audio>
       )}
-      <section className="mt-5 rounded-xl bg-muted p-4">
-        <h3 className="font-bold">מילת העוגן</h3>
-        <p dir="ltr" className="text-xl font-bold">
+      <details className="mt-5 rounded-xl bg-muted p-4">
+        <summary className="cursor-pointer font-bold">
+          רמז: חשיפת מילת העוגן
+        </summary>
+        <p dir="ltr" className="mt-2 text-xl font-bold">
           {unit.word}
         </p>
         <p>{unit.translation}</p>
-      </section>
+      </details>
       <form onSubmit={checkAnswer} className="mt-4 rounded-xl border p-4">
         <h3 className="font-bold">תרגול קצר</h3>
         <p className="mt-1">{unit.practicePrompt}</p>
