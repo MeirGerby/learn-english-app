@@ -70,10 +70,9 @@ export function StoriesPage() {
   const submitPractice = useMutation(
     trpc.letterUnits.submitPractice.mutationOptions({
       onSuccess: (data) =>
-        queryClient.setQueryData(
-          trpc.letterUnits.getProgress.queryKey(),
-          { completed: data.completed },
-        ),
+        queryClient.setQueryData(trpc.letterUnits.getProgress.queryKey(), {
+          completed: data.completed,
+        }),
     }),
   );
 
