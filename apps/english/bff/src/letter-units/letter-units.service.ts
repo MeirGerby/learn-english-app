@@ -108,26 +108,4 @@ export class LetterUnitsService {
     return { isCorrect, completed: await this.getCompleted(userId) };
   }
 
-  async complete(userId: string, letter: string): Promise<string[]> {
-    const [unit] = await this.db
-      .select({ id: letterUnits.id })
-      .from(letterUnits)
-      .where(
-        and(eq(letterUnits.letter, letter), eq(letterUnits.published, true)),
-      );
-
-    if (!unit) {
-      throw new TRPCError({
-        code: 'NOT_FOUND',
-        message: 'Published letter unit not found',
-      });
-    }
-
-    await this.db
-      .insert(lessonProgress)
-      .values({ userId, lessonId: `letter-unit:${letter}` })
-      .onConflictDoNothing();
-
-    return this.getCompleted(userId);
-  }
 }

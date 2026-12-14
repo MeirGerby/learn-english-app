@@ -257,7 +257,10 @@ function PublishedLetterUnit({
       <form onSubmit={checkAnswer} className="mt-4 rounded-xl border p-4">
         <h3 className="font-bold">תרגול קצר</h3>
         <p className="mt-1">{unit.practicePrompt}</p>
-        <label htmlFor="letter-practice-answer" className="mt-3 block text-sm font-semibold">
+        <label
+          htmlFor="letter-practice-answer"
+          className="mt-3 block text-sm font-semibold"
+        >
           כתבו באנגלית את מילת העוגן
         </label>
         <input

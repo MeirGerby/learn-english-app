@@ -201,6 +201,9 @@ export function LetterUnitsTab() {
               setDraft({ ...draft, practicePrompt: event.target.value })
             }
           />
+          <p className="mt-1 text-xs text-muted-foreground">
+            התשובה הנכונה לתרגול נבדקת מול מילת העוגן שהוגדרה למעלה.
+          </p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">

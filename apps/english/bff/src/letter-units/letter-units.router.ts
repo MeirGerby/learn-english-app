@@ -1,6 +1,5 @@
 import {
   LetterUnitInput,
-  LetterUnitLetterInput,
   LetterUnitOutput,
   LetterUnitProgressOutput,
   LetterUnitPracticeInput,
@@ -44,13 +43,4 @@ export const letterUnitsRouter = router({
       ),
     ),
 
-  complete: authedProcedure
-    .input(LetterUnitLetterInput)
-    .output(LetterUnitProgressOutput)
-    .mutation(async ({ input, ctx }) => ({
-      completed: await ctx.cradle.letterUnitsService.complete(
-        ctx.user.id,
-        input.letter,
-      ),
-    })),
 });
