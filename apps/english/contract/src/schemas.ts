@@ -248,7 +248,15 @@ export const LetterUnitOutput = LetterUnitInput.extend({
 });
 
 export const LetterUnitLetterInput = z.object({ letter: Letter });
+export const LetterUnitPracticeInput = z.object({
+  letter: Letter,
+  answer: z.string().trim().min(1).max(80),
+});
 export const LetterUnitProgressOutput = z.object({
+  completed: z.array(z.string()),
+});
+export const LetterUnitPracticeOutput = z.object({
+  isCorrect: z.boolean(),
   completed: z.array(z.string()),
 });
 

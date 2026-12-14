@@ -74,9 +74,13 @@ export class LetterUnitsService {
     return rows.map((row) => row.lessonId);
   }
 
-  async complete(userId: string, letter: string): Promise<string[]> {
+  async submitPractice(
+    userId: string,
+    letter: string,
+    answer: string,
+  ): Promise<{ isCorrect: boolean; completed: string[] }> {
     const [unit] = await this.db
-      .select({ id: letterUnits.id })
+      .select({ word: letterUnits.word })
       .from(letterUnits)
       .where(
         and(eq(letterUnits.letter, letter), eq(letterUnits.published, true)),
@@ -89,11 +93,17 @@ export class LetterUnitsService {
       });
     }
 
-    await this.db
-      .insert(lessonProgress)
-      .values({ userId, lessonId: `letter-unit:${letter}` })
-      .onConflictDoNothing();
+    const normalize = (value: string) =>
+      value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
+    const isCorrect = normalize(answer) === normalize(unit.word);
 
-    return this.getCompleted(userId);
+    if (isCorrect) {
+      await this.db
+        .insert(lessonProgress)
+        .values({ userId, lessonId: `letter-unit:${letter}` })
+        .onConflictDoNothing();
+    }
+
+    return { isCorrect, completed: await this.getCompleted(userId) };
   }
 }

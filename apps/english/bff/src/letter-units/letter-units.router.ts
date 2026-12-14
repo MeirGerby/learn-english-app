@@ -1,8 +1,9 @@
 import {
   LetterUnitInput,
-  LetterUnitLetterInput,
   LetterUnitOutput,
   LetterUnitProgressOutput,
+  LetterUnitPracticeInput,
+  LetterUnitPracticeOutput,
 } from '@learn-english/english-contract';
 import {
   adminProcedure,
@@ -31,13 +32,14 @@ export const letterUnitsRouter = router({
       completed: await ctx.cradle.letterUnitsService.getCompleted(ctx.user.id),
     })),
 
-  complete: authedProcedure
-    .input(LetterUnitLetterInput)
-    .output(LetterUnitProgressOutput)
-    .mutation(async ({ input, ctx }) => ({
-      completed: await ctx.cradle.letterUnitsService.complete(
+  submitPractice: authedProcedure
+    .input(LetterUnitPracticeInput)
+    .output(LetterUnitPracticeOutput)
+    .mutation(({ input, ctx }) =>
+      ctx.cradle.letterUnitsService.submitPractice(
         ctx.user.id,
         input.letter,
+        input.answer,
       ),
-    })),
+    ),
 });
