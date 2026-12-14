@@ -5,18 +5,26 @@ import { LetterUnitsService } from './letter-units.service.js';
 function setup(unitRows: { word: string }[]) {
   let selectCount = 0;
   const progressRows: { lessonId: string }[] = [];
-  const where = vi.fn(async () => {
-    const rows = selectCount++ === 0 ? unitRows : progressRows;
-    return rows;
+  type SelectRow = { word: string } | { lessonId: string };
+  const where = vi.fn<() => Promise<SelectRow[]>>(() => {
+    const rows: SelectRow[] =
+      selectCount++ === 0 ? unitRows : progressRows;
+    return Promise.resolve(rows);
   });
-  const from = vi.fn(() => ({ where }));
-  const select = vi.fn(() => ({ from }));
-  const onConflictDoNothing = vi.fn().mockResolvedValue([]);
-  const values = vi.fn((value: { lessonId: string }) => {
+  const from = vi.fn<() => { where: typeof where }>(() => ({ where }));
+  const select = vi.fn<() => { from: typeof from }>(() => ({ from }));
+  const onConflictDoNothing = vi.fn<() => Promise<never[]>>(() =>
+    Promise.resolve([]),
+  );
+  const values = vi.fn<
+    (value: { userId: string; lessonId: string }) => {
+      onConflictDoNothing: typeof onConflictDoNothing;
+    }
+  >((value) => {
     progressRows.push({ lessonId: value.lessonId });
     return { onConflictDoNothing };
   });
-  const insert = vi.fn(() => ({ values }));
+  const insert = vi.fn<() => { values: typeof values }>(() => ({ values }));
   const db = { select, insert } as unknown as Db;
 
   return {

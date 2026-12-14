@@ -234,15 +234,14 @@ function PublishedLetterUnit({
       )}
       <div className="whitespace-pre-wrap leading-relaxed">{unit.story}</div>
       {unit.audioUrl && (
-        <audio
-          controls
-          preload="none"
-          src={unit.audioUrl}
-          className="mt-4 w-full"
-          aria-label={`הקלטת הסיפור של האות ${unit.letter}`}
+        <a
+          href={unit.audioUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold underline-offset-4 hover:underline"
         >
-          הדפדפן אינו תומך בהשמעת שמע.
-        </audio>
+          האזנה להקלטה
+        </a>
       )}
       <details className="mt-5 rounded-xl bg-muted p-4">
         <summary className="cursor-pointer font-bold">
@@ -253,7 +252,10 @@ function PublishedLetterUnit({
         </p>
         <p>{unit.translation}</p>
       </details>
-      <form onSubmit={checkAnswer} className="mt-4 rounded-xl border p-4">
+      <form
+        onSubmit={(event) => void checkAnswer(event)}
+        className="mt-4 rounded-xl border p-4"
+      >
         <h3 className="font-bold">תרגול קצר</h3>
         <p className="mt-1">{unit.practicePrompt}</p>
         <label
@@ -318,7 +320,7 @@ function PublishedLetterUnit({
       </form>
       <footer className="mt-4">
         <Link
-          to="/games/"
+          to="/games"
           className={cn(
             'inline-flex min-h-11 items-center font-semibold underline',
             'underline-offset-4',
