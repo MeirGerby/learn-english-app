@@ -1,0 +1,27 @@
+name: Temporary Oxfmt
+on:
+  push:
+    branches: [tmp/format-issue-12-ui-2]
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec oxfmt apps/english/web/src/features/stories/components/stories-page.tsx apps/english/bff/src/letter-units/letter-units.service.spec.ts
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps/english/web/src/features/stories/components/stories-page.tsx apps/english/bff/src/letter-units/letter-units.service.spec.ts
+            git commit -m "style: apply oxfmt to letter practice files"
+            git push
+          fi
