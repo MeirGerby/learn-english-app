@@ -276,6 +276,7 @@ function PublishedLetterUnit({
           }}
           disabled={!signedIn || saving}
           className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 text-left"
+
           placeholder="Type the word"
         />
         <Button
@@ -318,6 +319,7 @@ function PublishedLetterUnit({
         <Link
           to="/games/"
           className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+
         >
           מעבר למשחקי התרגול
         </Link>

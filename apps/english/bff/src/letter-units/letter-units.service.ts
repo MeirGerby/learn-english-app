@@ -74,7 +74,6 @@ export class LetterUnitsService {
     return rows.map((row) => row.lessonId);
   }
 
-
   async submitPractice(
     userId: string,
     letter: string,
@@ -107,5 +106,4 @@ export class LetterUnitsService {
 
     return { isCorrect, completed: await this.getCompleted(userId) };
   }
-
 }
