@@ -7,8 +7,7 @@ function setup(unitRows: { word: string }[]) {
   const progressRows: { lessonId: string }[] = [];
   type SelectRow = { word: string } | { lessonId: string };
   const where = vi.fn<() => Promise<SelectRow[]>>(() => {
-    const rows: SelectRow[] =
-      selectCount++ === 0 ? unitRows : progressRows;
+    const rows: SelectRow[] = selectCount++ === 0 ? unitRows : progressRows;
     return Promise.resolve(rows);
   });
   const from = vi.fn<() => { where: typeof where }>(() => ({ where }));
