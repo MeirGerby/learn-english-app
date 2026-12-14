@@ -67,10 +67,13 @@ export function StoriesPage() {
       enabled: Boolean(user),
     }),
   );
-  const completeUnit = useMutation(
-    trpc.letterUnits.complete.mutationOptions({
+  const submitPractice = useMutation(
+    trpc.letterUnits.submitPractice.mutationOptions({
       onSuccess: (data) =>
-        queryClient.setQueryData(trpc.letterUnits.getProgress.queryKey(), data),
+        queryClient.setQueryData(
+          trpc.letterUnits.getProgress.queryKey(),
+          { completed: data.completed },
+        ),
     }),
   );
 
@@ -152,8 +155,10 @@ export function StoriesPage() {
                 `letter-unit:${story.letter}`,
               ),
             )}
-            saving={completeUnit.isPending}
-            onComplete={() => completeUnit.mutate({ letter: story.letter })}
+            saving={submitPractice.isPending}
+            onSubmit={(answer) =>
+              submitPractice.mutateAsync({ letter: story.letter, answer })
+            }
           />
         ) : (
           <Story
@@ -173,7 +178,7 @@ function PublishedLetterUnit({
   signedIn,
   completed,
   saving,
-  onComplete,
+  onSubmit,
 }: {
   unit: {
     letter: string;
@@ -188,8 +193,30 @@ function PublishedLetterUnit({
   signedIn: boolean;
   completed: boolean;
   saving: boolean;
-  onComplete: () => void;
+  onSubmit: (answer: string) => Promise<{
+    isCorrect: boolean;
+    completed: string[];
+  }>;
 }) {
+  const [answer, setAnswer] = useState('');
+  const [feedback, setFeedback] = useState<
+    'correct' | 'incorrect' | 'error' | null
+  >(null);
+
+  async function checkAnswer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!signedIn || saving || !answer.trim()) return;
+
+    setFeedback(null);
+    try {
+      const result = await onSubmit(answer);
+      setFeedback(result.isCorrect ? 'correct' : 'incorrect');
+      if (result.isCorrect) setAnswer('');
+    } catch {
+      setFeedback('error');
+    }
+  }
+
   return (
     <article className="rounded-2xl border bg-card p-5">
       <header className="mb-4 flex items-center gap-3">
@@ -207,14 +234,15 @@ function PublishedLetterUnit({
       )}
       <div className="whitespace-pre-wrap leading-relaxed">{unit.story}</div>
       {unit.audioUrl && (
-        <a
-          href={unit.audioUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold underline-offset-4 hover:underline"
+        <audio
+          controls
+          preload="none"
+          src={unit.audioUrl}
+          className="mt-4 w-full"
+          aria-label={`הקלטת הסיפור של האות ${unit.letter}`}
         >
-          האזנה להקלטה
-        </a>
+          הדפדפן אינו תומך בהשמעת שמע.
+        </audio>
       )}
       <section className="mt-5 rounded-xl bg-muted p-4">
         <h3 className="font-bold">מילת העוגן</h3>
@@ -223,25 +251,71 @@ function PublishedLetterUnit({
         </p>
         <p>{unit.translation}</p>
       </section>
-      <section className="mt-4 rounded-xl border p-4">
+      <form onSubmit={checkAnswer} className="mt-4 rounded-xl border p-4">
         <h3 className="font-bold">תרגול קצר</h3>
         <p className="mt-1">{unit.practicePrompt}</p>
-      </section>
-      <div className="mt-5">
-        {completed ? (
-          <p role="status" className="font-semibold text-primary">
-            ההתקדמות נשמרה. כל הכבוד! ✓
-          </p>
-        ) : signedIn ? (
-          <Button className="h-11" disabled={saving} onClick={onComplete}>
-            {saving ? 'שומרים...' : 'סיימתי את היחידה'}
-          </Button>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            התחברו כדי לשמור את ההתקדמות שלכם.
+        <label htmlFor="letter-practice-answer" className="mt-3 block text-sm font-semibold">
+          כתבו באנגלית את מילת העוגן
+        </label>
+        <input
+          id="letter-practice-answer"
+          type="text"
+          dir="ltr"
+          autoComplete="off"
+          spellCheck={false}
+          value={answer}
+          onChange={(event) => {
+            setAnswer(event.target.value);
+            setFeedback(null);
+          }}
+          disabled={!signedIn || saving}
+          className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 text-left"
+          placeholder="Type the word"
+        />
+        <Button
+          type="submit"
+          className="mt-3 h-11"
+          disabled={!signedIn || saving || !answer.trim()}
+        >
+          {saving ? 'בודקים ושומרים...' : 'בדיקת תשובה'}
+        </Button>
+        {feedback === 'correct' && (
+          <p role="status" className="mt-3 font-semibold text-primary">
+            תשובה נכונה! כל הכבוד. ההתקדמות נשמרה. ✓
           </p>
         )}
-      </div>
+        {feedback === 'incorrect' && (
+          <p role="status" className="mt-3 text-sm text-destructive">
+            עדיין לא. נסו שוב ושימו לב לאיות של מילת העוגן.
+          </p>
+        )}
+        {feedback === 'error' && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            לא הצלחנו לבדוק ולשמור את התשובה. נסו שוב.
+          </p>
+        )}
+        {!signedIn && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            <Link to="/login" className="font-semibold underline">
+              התחברו
+            </Link>{' '}
+            כדי לתרגל ולשמור את ההתקדמות.
+          </p>
+        )}
+        {completed && (
+          <p className="mt-3 text-sm font-semibold text-primary">
+            היחידה הושלמה בעבר. אפשר לתרגל שוב!
+          </p>
+        )}
+      </form>
+      <footer className="mt-4">
+        <Link
+          to="/games/"
+          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+        >
+          מעבר למשחקי התרגול
+        </Link>
+      </footer>
     </article>
   );
 }

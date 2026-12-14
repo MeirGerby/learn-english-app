@@ -74,6 +74,40 @@ export class LetterUnitsService {
     return rows.map((row) => row.lessonId);
   }
 
+
+  async submitPractice(
+    userId: string,
+    letter: string,
+    answer: string,
+  ): Promise<{ isCorrect: boolean; completed: string[] }> {
+    const [unit] = await this.db
+      .select({ word: letterUnits.word })
+      .from(letterUnits)
+      .where(
+        and(eq(letterUnits.letter, letter), eq(letterUnits.published, true)),
+      );
+
+    if (!unit) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Published letter unit not found',
+      });
+    }
+
+    const normalize = (value: string) =>
+      value.trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-US');
+    const isCorrect = normalize(answer) === normalize(unit.word);
+
+    if (isCorrect) {
+      await this.db
+        .insert(lessonProgress)
+        .values({ userId, lessonId: `letter-unit:${letter}` })
+        .onConflictDoNothing();
+    }
+
+    return { isCorrect, completed: await this.getCompleted(userId) };
+  }
+
   async complete(userId: string, letter: string): Promise<string[]> {
     const [unit] = await this.db
       .select({ id: letterUnits.id })
