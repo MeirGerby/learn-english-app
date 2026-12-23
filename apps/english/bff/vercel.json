@@ -1,0 +1,3 @@
+{
+  "buildCommand": "pnpm -w exec tsc --build libs/ts/bff/tsconfig.lib.json apps/english/contract/tsconfig.lib.json --force"
+}
