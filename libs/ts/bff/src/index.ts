@@ -1,3 +1,4 @@
+export { getRequestListener } from '@hono/node-server';
 export { createBffApp } from './server/app.js';
 
 export {
