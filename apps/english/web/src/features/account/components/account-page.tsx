@@ -1,7 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { trpcClient, getTRPCErrorCode } from '../../../lib/trpc';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Input } from '@learn-english/ui/components/ui/input';
 import { Label } from '@learn-english/ui/components/ui/label';
@@ -66,7 +65,6 @@ export function AccountPage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/', label: '🏠 חזרה לדף הבית' }} />
       <main className="max-w-sm mx-auto mt-10">
         <h1 className="text-center font-bold text-2xl mb-5">שינוי סיסמה</h1>
         <form

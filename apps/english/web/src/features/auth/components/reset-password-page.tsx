@@ -8,12 +8,10 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { trpcClient, getTRPCErrorCode } from '../../../lib/trpc';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Input } from '@learn-english/ui/components/ui/input';
 import { Label } from '@learn-english/ui/components/ui/label';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { Logo } from '../../../components/logo';
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -62,15 +60,8 @@ export function ResetPasswordPage() {
   return (
     <div className="font-sans pb-8">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-4 flex flex-col gap-6">
-        <TopBar />
-
         <main className="max-w-md w-full mx-auto mt-2">
-          {/* Dominant Form Header Logo */}
           <div className="flex flex-col items-center mb-8">
-            <Link to="/" className="mb-5">
-              <Logo className="h-16 sm:h-20 w-auto object-contain" />
-            </Link>
-
             <h1 className="text-2xl font-black tracking-tight text-foreground">
               איפוס סיסמה
             </h1>
@@ -82,7 +73,7 @@ export function ResetPasswordPage() {
               <h2 className="font-bold text-lg text-foreground mb-2">
                 קישור לא תקין
               </h2>
-              <p className="text-muted-foreground text-xs mb-6">
+              <p className="text-muted-foreground text-sm mb-6">
                 הקישור לאיפוס הסיסמה חסר או שגוי. בקשו קישור חדש מדף ההתחברות.
               </p>
               <Link to="/login">
@@ -97,7 +88,7 @@ export function ResetPasswordPage() {
               <h2 className="font-bold text-lg text-foreground mb-2">
                 הסיסמה עודכנה בהצלחה! 🎉
               </h2>
-              <p className="text-muted-foreground text-xs mb-6">
+              <p className="text-muted-foreground text-sm mb-6">
                 אפשר להתחבר עכשיו עם הסיסמה החדשה.
               </p>
               <Link to="/login">
@@ -113,7 +104,7 @@ export function ResetPasswordPage() {
                 <div>
                   <Label
                     htmlFor="reset-new-password"
-                    className="text-foreground text-xs font-medium mb-1.5 block"
+                    className="text-foreground text-sm font-medium mb-1.5 block"
                   >
                     סיסמה חדשה
                   </Label>
@@ -146,7 +137,7 @@ export function ResetPasswordPage() {
                 <div>
                   <Label
                     htmlFor="reset-confirm-password"
-                    className="text-foreground text-xs font-medium mb-1.5 block"
+                    className="text-foreground text-sm font-medium mb-1.5 block"
                   >
                     אימות סיסמה
                   </Label>
@@ -166,7 +157,7 @@ export function ResetPasswordPage() {
                 {error && (
                   <p
                     aria-live="polite"
-                    className="text-destructive text-xs mt-0.5 font-medium"
+                    className="text-destructive text-sm mt-0.5 font-medium"
                   >
                     {error}
                   </p>

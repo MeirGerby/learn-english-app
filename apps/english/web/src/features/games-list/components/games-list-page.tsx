@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { TopBar } from '../../../components/top-bar';
 import { StatChips } from '../../../components/stat-chips';
 import { usePlacement } from '../../../context/placement-context';
 import { useAuth } from '../../../context/auth-context';
@@ -8,13 +7,27 @@ import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { cn } from '@learn-english/ui/lib/utils';
 import { getBandLabel, ACHIEVEMENTS } from '@learn-english/english-contract';
 import type { Band } from '@learn-english/english-contract';
-import { Lock, Info, RefreshCw, Trophy } from 'lucide-react';
+import {
+  Lock,
+  Info,
+  RefreshCw,
+  Trophy,
+  type LucideIcon,
+  Layers,
+  Shuffle,
+  Timer,
+  Puzzle,
+  Keyboard,
+  Blocks,
+  PencilLine,
+  Headphones,
+} from 'lucide-react';
 
 const ZONES: Band[] = [1, 2, 3];
 
 const GAMES: {
   href: string;
-  icon: string;
+  icon: LucideIcon;
   title: string;
   desc: string;
   minBand: Band;
@@ -22,43 +35,43 @@ const GAMES: {
   // Band 1
   {
     href: '/games/flashcards',
-    icon: '🗂️',
+    icon: Layers,
     title: 'כרטיסיות וחידון',
     desc: 'הפכו כרטיסיות כדי ללמוד מילים חדשות, ואז התאמנו עם חידון אמריקאי.',
     minBand: 1,
   },
   {
     href: '/games/scramble',
-    icon: '🔤',
+    icon: Shuffle,
     title: 'ערבוב מילים',
     desc: 'סדרו מחדש את האותיות המעורבבות כדי לגלות את המילה לפני שנגמרים הרמזים.',
     minBand: 1,
   },
   {
     href: '/games/speed-round',
-    icon: '⏱️',
+    icon: Timer,
     title: 'סבב מהיר',
-    desc: 'ענו נכון כמה שיותר מהר לפני שהזמן נגמר - חידון קצב, נעל קטגוריות לפי הרמה שלכם.',
+    desc: 'ענו נכון כמה שיותר מהר לפני שהזמן נגמר - חידון מהיר עם מילים ברמה שלכם.',
     minBand: 1,
   },
   // Band 2
   {
     href: '/games/word-match',
-    icon: '🧩',
+    icon: Puzzle,
     title: 'התאמת מילים',
     desc: 'התאימו כל מילה באנגלית לתרגום שלה בעברית - תרגול זיכרון והכרה.',
     minBand: 2,
   },
   {
     href: '/games/type-word',
-    icon: '⌨️',
+    icon: Keyboard,
     title: 'כתבו את המילה',
     desc: 'קבלו את התרגום ואת המשפט, וכתבו את המילה באנגלית מהזיכרון.',
     minBand: 2,
   },
   {
     href: '/games/sentence-builder',
-    icon: '🧱',
+    icon: Blocks,
     title: 'בניית משפטים',
     desc: 'סדרו מילים מעורבבות כדי לבנות משפט נכון - תרגול תחביר והקשר.',
     minBand: 2,
@@ -66,14 +79,14 @@ const GAMES: {
   // Band 3
   {
     href: '/games/fill-blank',
-    icon: '✏️',
+    icon: PencilLine,
     title: 'השלמת משפטים',
     desc: 'השלימו את המילה החסרה במשפט - ניבים, פעלים דו-מיליים ואוצר מילים מתקדם.',
     minBand: 3,
   },
   {
     href: '/games/listening',
-    icon: '🎧',
+    icon: Headphones,
     title: 'אתגר האזנה',
     desc: 'הקשיבו למילה או לניב וכתבו את מה ששמעתם - תרגול הבנת הנשמע.',
     minBand: 3,
@@ -91,13 +104,13 @@ export function GamesListPage() {
   const [expandedGameHref, setExpandedGameHref] = useState<string | null>(null);
 
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/', label: 'חזרה לדף הבית' }} />
-
+    <div className="app mx-auto max-w-4xl w-full px-4 py-6">
       <main className="mt-6 flex flex-col gap-6">
         <header className="text-center">
-          <h1 className="text-3xl font-black">משחקים</h1>
-          <p className="mt-1 text-muted-foreground">כל רמה פותחת גובה חדש.</p>
+          <h1 className="text-4xl font-bold">משחקים</h1>
+          <p className="mt-1 text-muted-foreground">
+            בחרו משחק לתרגול המילים ברמה שלכם.
+          </p>
 
           {user && !admin && !placementLoading && (
             <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 text-sm">
@@ -140,7 +153,7 @@ export function GamesListPage() {
                   {getBandLabel(band)}
                 </h2>
                 <span className="text-sm text-muted-foreground">
-                  {band === 1 ? 'פתוח לכולם' : zoneLocked ? '🔒 נעול' : 'פתוח'}
+                  {band === 1 ? 'פתוח לכולם' : zoneLocked ? 'נעול' : 'פתוח'}
                 </span>
               </div>
 
@@ -153,18 +166,20 @@ export function GamesListPage() {
                     <li
                       key={game.href}
                       className={cn(
-                        'flight-card relative overflow-hidden transition-transform',
-                        zoneLocked ? 'opacity-60' : 'hover:-translate-y-0.5',
+                        'game-tile flight-card relative overflow-hidden transition-transform',
+                        zoneLocked
+                          ? 'text-muted-foreground'
+                          : 'hover:-translate-y-0.5',
                       )}
                     >
                       <Link
                         to={game.href}
                         className="flex min-h-36 flex-col items-center justify-center gap-2 px-3 pt-8 pb-4 text-center"
                       >
-                        <span className="text-4xl" aria-hidden="true">
-                          {game.icon}
+                        <span className="topic-icon" aria-hidden="true">
+                          <game.icon />
                         </span>
-                        <span className="text-sm leading-tight font-bold">
+                        <span className="text-base leading-tight font-bold">
                           {game.title}
                         </span>
                       </Link>

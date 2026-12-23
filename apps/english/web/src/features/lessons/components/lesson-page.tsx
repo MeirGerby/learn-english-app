@@ -1,3 +1,4 @@
+import { BackLink } from '../../../components/top-bar';
 import {
   isLessonUnlocked,
   LESSONS,
@@ -8,7 +9,6 @@ import { Progress } from '@learn-english/ui/components/ui/progress';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { TopBar } from '../../../components/top-bar';
 import { useAuth } from '../../../context/auth-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useTRPC } from '../../../lib/trpc';
@@ -56,7 +56,7 @@ export function LessonPage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/lessons', label: 'חזרה לשיעורים' }} />
+      <BackLink backTo={{ href: '/lessons', label: 'חזרה לשיעורים' }} />
       <main className="mt-6">
         {lesson && (
           <header className="mb-5">

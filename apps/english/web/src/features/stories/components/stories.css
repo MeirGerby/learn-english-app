@@ -1,0 +1,313 @@
+.story-intro,
+.alphabet-grid,
+.reading-layout,
+.reader,
+.letter-panel {
+  min-width: 0;
+}
+.story-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 2.2rem 1.6rem;
+}
+.story-intro h1 {
+  font-size: clamp(2.4rem, 5.2vw, 4.65rem);
+  letter-spacing: -0.055em;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.story-intro h1 span,
+.alphabet-mark span {
+  color: var(--mark);
+}
+.story-intro p {
+  color: var(--dim);
+  font-size: 1.12rem;
+  margin-top: 0.65rem;
+}
+.alphabet-mark {
+  font:
+    italic clamp(3rem, 6vw, 5.6rem)/1 Georgia,
+    serif;
+  white-space: nowrap;
+}
+.alphabet-mark span {
+  vertical-align: middle;
+  font: normal 0.4em system-ui;
+  margin-inline: 0.3em;
+}
+.alphabet-grid,
+.reader,
+.letter-panel {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 1.45rem;
+  box-shadow: 0 4px 16px #1b302905;
+}
+.alphabet-grid {
+  padding: 0.45rem;
+  border-radius: 1.1rem;
+  gap: 0.18rem;
+  margin-bottom: 1.25rem;
+}
+.alphabet-letter {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+  font-weight: 650;
+  font-size: 1.05rem;
+  transition: background 0.15s;
+}
+.alphabet-letter:hover {
+  background: var(--wash);
+}
+.alphabet-letter[aria-current='page'] {
+  background: var(--forest);
+  color: var(--lime);
+}
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.85fr);
+  align-items: start;
+  gap: 1.3rem;
+}
+.letter-panel {
+  position: sticky;
+  top: 1.2rem;
+  overflow: hidden;
+}
+.story-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.12;
+  overflow: hidden;
+  background: var(--forest);
+  color: var(--lime);
+}
+.story-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.unit-picture .story-picture img {
+  object-fit: contain;
+}
+.story-picture img[src^='data:'] {
+  object-fit: contain;
+  padding: 1.15rem 1.15rem 3.7rem;
+}
+.art-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  position: absolute;
+  bottom: 0.7rem;
+  left: 0.8rem;
+  padding: 0.5rem 0.9rem;
+  min-height: 2.5rem;
+  border-radius: 2rem;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 2px 10px #0002;
+}
+.letter-audio {
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.letter-pair,
+.unit-glyph {
+  font:
+    italic clamp(3rem, 5vw, 4.3rem)/1 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+}
+.letter-audio > div {
+  display: grid;
+  gap: 0.4rem;
+}
+.letter-audio button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.94rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+}
+.letter-audio button:hover,
+.art-toggle:hover {
+  background: var(--wash);
+}
+.letter-audio svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.reader {
+  padding: clamp(1.3rem, 3vw, 2.6rem);
+}
+.letter-label {
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 650;
+  border-radius: 2rem;
+  background: var(--lime);
+  color: var(--forest);
+  padding: 0.22rem 0.85rem;
+}
+.reader h2 {
+  font-size: clamp(1.65rem, 3vw, 2.55rem);
+  line-height: 1.17;
+  font-weight: 750;
+  margin: 0.7rem 0 0.95rem;
+}
+.reader-tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.reader-tabs button {
+  padding: 0.65rem 0;
+  border-bottom: 3px solid transparent;
+  color: var(--dim);
+  font-size: 1.03rem;
+}
+.reader-tabs [aria-pressed='true'] {
+  font-weight: 650;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.reader-text {
+  margin-top: 1.25rem;
+  line-height: 1.85;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.reader-text table {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.reader-text blockquote {
+  padding: 1rem 1.2rem;
+  background: var(--wash);
+  border-radius: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .alphabet-grid {
+    grid-template-columns: repeat(13, 1fr);
+  }
+}
+@media (min-width: 67rem) {
+  .alphabet-grid {
+    grid-template-columns: repeat(26, 1fr);
+  }
+}
+@media (max-height: 42rem) {
+  .letter-panel {
+    position: static;
+  }
+}
+@media (max-width: 50rem) {
+  .reading-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .letter-panel {
+    position: static;
+    display: flex;
+  }
+  .story-picture {
+    width: 44%;
+    aspect-ratio: auto;
+    min-height: 10rem;
+  }
+  .unit-picture .story-picture {
+    width: 100%;
+    min-height: 12rem;
+  }
+  .letter-audio {
+    flex: 1;
+    padding: 0.75rem;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .letter-pair {
+    font-size: 2.45rem;
+  }
+  .letter-audio button {
+    font-size: 0.9rem;
+    padding: 0.4rem 0.7rem;
+  }
+  .art-toggle {
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    gap: 0.25rem;
+    padding: 0.35rem 0.55rem;
+    white-space: nowrap;
+  }
+  .story-intro {
+    padding-block: 1.35rem 1.1rem;
+  }
+  .story-intro p {
+    font-size: 1rem;
+  }
+  .alphabet-mark {
+    display: none;
+  }
+  .reader-text {
+    font-size: 1.08rem;
+    line-height: 1.78;
+  }
+}
+@media (max-width: 31rem) {
+  .story-picture {
+    width: 39%;
+  }
+  .letter-audio {
+    padding: 0.65rem 0.35rem;
+  }
+  .letter-audio button {
+    font-size: 0.85rem;
+    padding-inline: 0.45rem;
+  }
+  .art-toggle bdi {
+    display: none;
+  }
+  .letter-audio button svg {
+    flex-shrink: 0;
+  }
+  .reader {
+    padding: 1.1rem;
+  }
+  .reader h2 {
+    font-size: 1.55rem;
+  }
+}
+@media (max-width: 22rem) {
+  .letter-panel {
+    display: block;
+  }
+  .story-picture {
+    width: 100%;
+    aspect-ratio: 1.75;
+  }
+  .letter-audio {
+    flex-direction: row;
+  }
+  .letter-audio button {
+    font-size: 0.9rem;
+  }
+}

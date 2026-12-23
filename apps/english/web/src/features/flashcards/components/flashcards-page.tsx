@@ -1,6 +1,6 @@
+import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { TopBar } from '../../../components/top-bar';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
 import { BandBadge } from '../../../components/band-badge';
@@ -202,7 +202,7 @@ export function FlashcardsPage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/games', label: '🏠 חזרה למשחקים' }} />
+      <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
 
       <GameHeader
         title={
@@ -269,7 +269,7 @@ export function FlashcardsPage() {
                       }
                     }}
                   >
-                    <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center [backface-visibility:hidden] bg-[#17315a] text-white">
+                    <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center [backface-visibility:hidden] bg-[var(--forest)] text-white">
                       <span className="text-3xl font-bold" dir="ltr" lang="en">
                         {card.word}
                       </span>

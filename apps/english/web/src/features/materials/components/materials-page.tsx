@@ -8,7 +8,6 @@ import {
   type MaterialItem,
 } from '../../../lib/materials';
 import { UploadMaterialForm } from '../../../components/upload-material-form';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 
@@ -35,10 +34,8 @@ export function MaterialsPage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/', label: '🏠 חזרה לדף הבית' }} />
-
       <header className="mb-6">
-        <h1 className="text-2xl font-bold mb-1">📄 חומרים של הודיה</h1>
+        <h1 className="text-2xl font-bold mb-1">חומרי הלימוד של הודיה</h1>
         <p className="text-muted-foreground text-sm">
           דפי עבודה וחומרי לימוד להורדה.
         </p>

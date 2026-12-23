@@ -44,13 +44,13 @@ export function OverviewTab({
             key={label}
             className={cn(
               'flight-card flex flex-col-reverse p-4 text-center',
-              index === 0 && 'bg-[#17315a] text-white',
+              index === 0 && 'bg-[var(--forest)] text-white',
             )}
           >
             <dt
               className={cn(
                 'text-xs',
-                index === 0 ? 'text-[#a9d3f7]' : 'text-muted-foreground',
+                index === 0 ? 'text-sun' : 'text-muted-foreground',
               )}
             >
               {label}

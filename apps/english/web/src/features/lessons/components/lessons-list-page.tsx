@@ -3,7 +3,6 @@ import { Button } from '@learn-english/ui/components/ui/button';
 import { cn } from '@learn-english/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { TopBar } from '../../../components/top-bar';
 import { useAuth } from '../../../context/auth-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useTRPC } from '../../../lib/trpc';
@@ -16,11 +15,10 @@ export function LessonsListPage() {
   const completed = progress.data?.completed ?? [];
 
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/', label: '🏠 חזרה לדף הבית' }} />
+    <div className="app mx-auto max-w-3xl w-full px-4 py-6">
       <main className="mt-6">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold mb-1">💬 שיעורי שיחה</h1>
+          <h1 className="text-4xl font-bold mb-1">שיעורי שיחה</h1>
           <p className="text-muted-foreground text-sm">
             בכל שיעור השיחה מתקדמת צעד אחד. כל שיעור נפתח אחרי שמסיימים את
             הקודם.
@@ -43,18 +41,20 @@ export function LessonsListPage() {
               const open = isLessonUnlocked(lesson.id, completed, admin);
               const card = (
                 <>
-                  <span className="text-xs font-bold text-primary">
+                  <span className="text-sm font-bold text-primary">
                     שיעור {index + 1}
                     {done && ' · הושלם ✓'}
                     {!open && ' · 🔒 נעול'}
                   </span>
-                  <span className="block font-semibold">{lesson.title}</span>
+                  <span className="block text-lg font-semibold">
+                    {lesson.title}
+                  </span>
                   <span className="block text-sm text-muted-foreground">
                     {lesson.goal}
                   </span>
                 </>
               );
-              const shape = 'block border rounded-xl p-4 bg-card';
+              const shape = 'block border rounded-2xl p-5 bg-card';
 
               return (
                 <li key={lesson.id}>

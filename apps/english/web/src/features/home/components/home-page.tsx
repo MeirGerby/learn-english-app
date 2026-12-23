@@ -1,41 +1,73 @@
 import { LESSONS } from '@learn-english/english-contract';
-import { Button } from '@learn-english/ui/components/ui/button';
-import { cn } from '@learn-english/ui/lib/utils';
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ClipboardCheck,
+  Files,
+  Gamepad2,
+  GraduationCap,
+  MessagesSquare,
+} from 'lucide-react';
+import storybook from '../../../assets/storybook.webp';
 import { useQuery } from '@tanstack/react-query';
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { StatChips } from '../../../components/stat-chips';
-import { TopBar } from '../../../components/top-bar';
 import { useAuth } from '../../../context/auth-context';
 import { usePlacement } from '../../../context/placement-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useTRPC } from '../../../lib/trpc';
 
-type StopId =
-  | 'placement'
-  | 'stories'
-  | 'lessons'
-  | 'games'
-  | 'course'
-  | 'materials';
+const STOPS = [
+  {
+    id: 'stories',
+    to: '/stories',
+    icon: BookOpen,
+    title: 'סיפורי האותיות',
+    description: 'מכירים את הצורה והצליל של כל אות',
+  },
+  {
+    id: 'lessons',
+    to: '/lessons',
+    icon: MessagesSquare,
+    title: 'שיעורי שיחה',
+    description: 'מתרגלים אנגלית במצבים יומיומיים',
+  },
+  {
+    id: 'games',
+    to: '/games',
+    icon: Gamepad2,
+    title: 'משחקי תרגול',
+    description: 'זוכרים מילים חדשות דרך משחק',
+  },
+  {
+    id: 'placement',
+    to: '/placement-test',
+    icon: ClipboardCheck,
+    title: 'מבחן רמה',
+    description: 'מוצאים את רמת התרגול המתאימה',
+  },
+  {
+    id: 'course',
+    to: '/course',
+    icon: GraduationCap,
+    title: 'הקורס של הודיה',
+    description: 'נכנסים לתכנים ולשיעורי הקורס',
+  },
+  {
+    id: 'materials',
+    to: '/materials',
+    icon: Files,
+    title: 'חומרי לימוד',
+    description: 'חוזרים על החומר עם דפי עזר',
+  },
+] as const;
 
-const STOPS: {
-  id: StopId;
-  to: LinkProps['to'];
-  icon: string;
-  title: string;
-}[] = [
-  { id: 'placement', to: '/placement-test', icon: '📋', title: 'מבחן רמה' },
-  { id: 'stories', to: '/stories', icon: '🔤', title: 'סיפורי האותיות' },
-  { id: 'lessons', to: '/lessons', icon: '💬', title: 'שיעורי שיחה' },
-  { id: 'games', to: '/games', icon: '🎮', title: 'משחקי תרגול' },
-  { id: 'course', to: '/course', icon: '📚', title: 'הקורס של הודיה' },
-  { id: 'materials', to: '/materials', icon: '📄', title: 'חומרי לימוד' },
-];
+type StopId = (typeof STOPS)[number]['id'];
 
 type NextStep = {
   // The stop on the route that this step belongs to.
   stop: StopId;
-  eyebrow: string;
   title: string;
   action: string;
 } & Pick<LinkProps, 'to' | 'params'>;
@@ -65,7 +97,6 @@ function useNextStep(): { next: NextStep | null; done: Set<StopId> } {
       done,
       next: {
         stop: 'placement',
-        eyebrow: 'התחנה הראשונה',
         title: 'בודקים מה הרמה שלכם',
         action: 'למבחן הרמה',
         to: '/placement-test',
@@ -81,7 +112,6 @@ function useNextStep(): { next: NextStep | null; done: Set<StopId> } {
       done,
       next: {
         stop: 'lessons',
-        eyebrow: `שיעור שיחה ${lessonIndex + 1} מתוך ${LESSONS.length}`,
         title: lesson.title,
         action: 'ממשיכים מכאן',
         to: '/lessons/$lessonId',
@@ -94,7 +124,6 @@ function useNextStep(): { next: NextStep | null; done: Set<StopId> } {
     done,
     next: {
       stop: 'games',
-      eyebrow: 'התחנה הבאה',
       title: 'מתרגלים אוצר מילים',
       action: 'למשחקים',
       to: '/games',
@@ -103,106 +132,72 @@ function useNextStep(): { next: NextStep | null; done: Set<StopId> } {
 }
 
 export function HomePage() {
-  useDocumentTitle("הודיה ג'רבי | מומחית לרכישת שפה והוראת אנגלית");
+  useDocumentTitle("HIGHTALK | אנגלית עם הודיה ג'רבי");
   const { next, done } = useNextStep();
-
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar />
-
-      <main className="mt-6 flex flex-col gap-6">
-        <header className="text-center">
-          <h1 className="text-3xl font-black">
-            ממשיכים לטוס <span aria-hidden="true">✈️</span>
+    <main className="shell home-page">
+      <section className="book-hero">
+        <div className="hero-copy">
+          <h1>
+            לומדים אנגלית
+            <br />
+            <span>בקצב שלכם.</span>
           </h1>
-          <p className="mt-1 text-muted-foreground">
-            ללמוד אנגלית אחרת, תחנה אחרי תחנה.
-          </p>
-        </header>
-
+          <p>עם הודיה ג׳רבי, דרך סיפורים, שיחות ומשחקים.</p>
+          <div className="hero-links">
+            <Link to="/stories">
+              <BookOpen size={20} />
+              לסיפורי האותיות
+            </Link>
+            {next && (
+              <Link to={next.to} params={next.params}>
+                {next.action}
+              </Link>
+            )}
+          </div>
+        </div>
+        <img src={storybook} alt="" fetchPriority="high" />
+      </section>
+      <div className="directory-heading">
+        <h2>מה נלמד היום?</h2>
         <StatChips />
-
-        <section
-          aria-label="הצעד הבא"
-          className="min-h-44 rounded-3xl bg-[#17315a] p-5 text-white"
-        >
-          {next ? (
-            <>
-              <p className="text-sm font-medium text-[#a9d3f7]">
-                {next.eyebrow}
-              </p>
-              <h2 className="mt-1.5 mb-4 text-xl font-bold">{next.title}</h2>
-              <Button asChild className="h-13 w-full text-lg">
-                <Link to={next.to} params={next.params}>
-                  {next.action}
+      </div>
+      <nav aria-label="תחנות המסלול">
+        <ol className="directory">
+          {STOPS.map(({ id, to, title, icon: Icon, description }) => {
+            const current = next?.stop === id;
+            return (
+              <li key={id}>
+                <Link
+                  to={to}
+                  aria-current={current ? 'step' : undefined}
+                  className="destination"
+                >
+                  <span className={'topic-icon ' + id}>
+                    <Icon aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3>
+                      {title}
+                      {done.has(id) && <CheckCircle2 aria-label="הושלם" />}
+                    </h3>
+                    <p>{current ? next.title : description}</p>
+                  </div>
+                  <ChevronLeft aria-hidden="true" />
                 </Link>
-              </Button>
-            </>
-          ) : (
-            <p className="py-12 text-center">טוען את המסלול שלכם...</p>
-          )}
-        </section>
-
-        <nav aria-label="תחנות המסלול" className="relative py-2">
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-10 left-1/2 -translate-x-1/2 border-r-4 border-dashed border-[var(--trail)]"
-          />
-          <ol className="flex flex-col gap-7">
-            {STOPS.map((stop, index) => {
-              const isDone = done.has(stop.id);
-              const isNow = next?.stop === stop.id;
-
-              return (
-                <li key={stop.id} className="relative flex justify-center">
-                  <Link
-                    to={stop.to}
-                    aria-current={isNow ? 'step' : undefined}
-                    // Zigzag: the link moves, not the full-width row.
-                    className={cn(
-                      'group flex flex-col items-center gap-2 rounded-2xl',
-                      index % 2 === 0 ? 'translate-x-16' : '-translate-x-16',
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'grid size-19 place-items-center rounded-full border-[6px] border-card bg-card text-3xl shadow-[0_6px_0_var(--lift)] transition-transform group-hover:scale-105',
-                        isDone && 'bg-teal-path',
-                        isNow &&
-                          'bg-sun outline-4 outline-offset-4 outline-sun/40',
-                      )}
-                    >
-                      {stop.icon}
-                    </span>
-                    <span className="flight-card rounded-xl px-3 py-1.5 text-sm font-bold">
-                      {stop.title}
-                      {isDone && ' ✓'}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-
-        <section className="flight-card p-5 text-center">
-          <h2 className="text-xl font-black">הודיה ג'רבי</h2>
-          <p className="font-bold">מומחית לרכישת שפה והוראת אנגלית</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            שיטת לימוד חדשנית המשלבת טכניקות מבוססות מחקר, חוויית משחק
-            אינטראקטיבית ולמידה מותאמת אישית לכל רמה.
-          </p>
-          <ul className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-bold">
-            <li className="rounded-full bg-secondary px-3 py-1.5">
-              B.Ed בהוראת אנגלית
-            </li>
-            <li className="rounded-full bg-secondary px-3 py-1.5">
-              ניסיון מוכח בלמידה מותאמת
-            </li>
-          </ul>
-        </section>
-      </main>
-    </div>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      <section className="teacher">
+        <h2>הודיה ג׳רבי</h2>
+        <p>
+          מומחית לרכישת שפה והוראת אנגלית, בעלת תואר <bdi>B.Ed</bdi> בהוראת
+          אנגלית.
+        </p>
+        <p>בשיעורים נשלב משחקים ותרגול אישי שמתאים לרמה שלכם.</p>
+      </section>
+    </main>
   );
 }

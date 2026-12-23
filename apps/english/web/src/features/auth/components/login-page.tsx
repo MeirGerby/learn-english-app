@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { trpcClient, getTRPCErrorCode } from '../../../lib/trpc';
 import { useAuth } from '../../../context/auth-context';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Input } from '@learn-english/ui/components/ui/input';
 import { Label } from '@learn-english/ui/components/ui/label';
@@ -10,7 +9,6 @@ import { PasswordInput } from '../../../components/password-input';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useAsyncSubmit } from '../../../hooks/use-async-submit';
 import { LogIn, KeyRound, ArrowRight } from 'lucide-react';
-import { Logo } from '../../../components/logo';
 
 const ERROR_MESSAGES: Record<string, string> = {
   UNAUTHORIZED: 'אימייל או סיסמה שגויים.',
@@ -76,19 +74,12 @@ export function LoginPage() {
   return (
     <div className="font-sans pb-8">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-4 flex flex-col gap-6">
-        <TopBar />
-
         <main className="max-w-md w-full mx-auto mt-2">
-          {/* Dominant Form Header Logo */}
           <div className="flex flex-col items-center mb-8">
-            <Link to="/" className="mb-5">
-              <Logo className="h-16 sm:h-20 w-auto object-contain" />
-            </Link>
-
             <h1 className="text-2xl font-black tracking-tight text-foreground">
               {mode === 'login' ? 'התחברות לחשבון' : 'איפוס סיסמה'}
             </h1>
-            <p className="text-muted-foreground text-xs mt-1">
+            <p className="text-muted-foreground text-sm mt-1">
               {mode === 'login'
                 ? 'הזינו את הפרטים שלכם כדי להתחבר'
                 : 'הזינו אימייל ונישלח לכם קישור לאיפוס'}
@@ -104,7 +95,7 @@ export function LoginPage() {
                 <div>
                   <Label
                     htmlFor="reset-email"
-                    className="text-foreground text-xs font-medium mb-1.5 block"
+                    className="text-foreground text-sm font-medium mb-1.5 block"
                   >
                     דואר אלקטרוני
                   </Label>
@@ -124,7 +115,7 @@ export function LoginPage() {
                 {resetForm.error && (
                   <p
                     aria-live="polite"
-                    className="text-destructive text-xs mt-0.5 font-medium"
+                    className="text-destructive text-sm mt-0.5 font-medium"
                   >
                     {resetForm.error}
                   </p>
@@ -132,7 +123,7 @@ export function LoginPage() {
                 {resetForm.message && (
                   <p
                     aria-live="polite"
-                    className="text-teal-600 dark:text-teal-400 text-xs mt-0.5 font-medium"
+                    className="text-teal-600 dark:text-teal-400 text-sm mt-0.5 font-medium"
                   >
                     {resetForm.message}
                   </p>
@@ -152,7 +143,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mt-2 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mt-2 transition-colors"
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                   חזרה להתחברות
@@ -166,7 +157,7 @@ export function LoginPage() {
                 <div>
                   <Label
                     htmlFor="login-email"
-                    className="text-foreground text-xs font-medium mb-1.5 block"
+                    className="text-foreground text-sm font-medium mb-1.5 block"
                   >
                     דואר אלקטרוני
                   </Label>
@@ -187,14 +178,14 @@ export function LoginPage() {
                   <div className="flex items-center justify-between mb-1.5">
                     <Label
                       htmlFor="login-password"
-                      className="text-foreground text-xs font-medium"
+                      className="text-foreground text-sm font-medium"
                     >
                       סיסמה
                     </Label>
                     <button
                       type="button"
                       onClick={() => switchMode('reset')}
-                      className="text-xs text-primary hover:underline"
+                      className="text-sm text-primary hover:underline"
                     >
                       שכחתי סיסמה
                     </button>
@@ -212,7 +203,7 @@ export function LoginPage() {
                 {loginForm.error && (
                   <p
                     aria-live="polite"
-                    className="text-destructive text-xs mt-0.5 font-medium"
+                    className="text-destructive text-sm mt-0.5 font-medium"
                   >
                     {loginForm.error}
                   </p>
@@ -230,7 +221,7 @@ export function LoginPage() {
             )}
           </div>
 
-          <p className="text-center mt-6 text-muted-foreground text-xs">
+          <p className="text-center mt-6 text-muted-foreground text-sm">
             אין לכם חשבון עדיין?{' '}
             <Link
               to="/register"

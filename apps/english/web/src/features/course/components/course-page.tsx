@@ -8,7 +8,6 @@ import {
   type CourseContentItem,
 } from '../../../lib/course-content';
 import { AddCourseItemForm } from '../../../components/add-course-item-form';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 
@@ -44,10 +43,8 @@ export function CoursePage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/', label: '🏠 חזרה לדף הבית' }} />
-
       <header className="mb-6">
-        <h1 className="text-2xl font-bold mb-1">🎓 הקורס של הודיה</h1>
+        <h1 className="text-2xl font-bold mb-1">הקורס של הודיה</h1>
         <p className="text-muted-foreground text-sm">
           סרטונים ותמונות מהקורס יופיעו כאן.
         </p>

@@ -2,7 +2,6 @@ import type { UserListItem } from '@learn-english/english-contract';
 import { cn } from '@learn-english/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { TopBar } from '../../../components/top-bar';
 import { useAuth } from '../../../context/auth-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useTRPC } from '../../../lib/trpc';
@@ -31,7 +30,6 @@ export function AdminPage() {
   if (!admin) {
     return (
       <div className="app mx-auto max-w-xl w-full px-4 py-6">
-        <TopBar />
         <p className="text-center text-muted-foreground py-12">
           אין לכם הרשאה לגשת לאזור זה.
         </p>
@@ -55,10 +53,9 @@ function ControlTower() {
 
   return (
     <div className="app mx-auto max-w-4xl w-full px-4 py-6">
-      <TopBar />
       <main>
         <header className="mt-4">
-          <h1 className="text-2xl font-black">מגדל הפיקוח</h1>
+          <h1 className="text-2xl font-black">ניהול הלמידה</h1>
           <p className="text-sm text-muted-foreground">
             מה קורה עכשיו, ולמי כדאי לשים לב.
           </p>

@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { trpcClient, getTRPCErrorCode } from '../../../lib/trpc';
 import { useAuth } from '../../../context/auth-context';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Input } from '@learn-english/ui/components/ui/input';
 import { Label } from '@learn-english/ui/components/ui/label';
@@ -10,7 +9,6 @@ import { PasswordInput } from '../../../components/password-input';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { useAsyncSubmit } from '../../../hooks/use-async-submit';
 import { UserPlus } from 'lucide-react';
-import { Logo } from '../../../components/logo';
 
 const ERROR_MESSAGES: Record<string, string> = {
   CONFLICT: 'כתובת האימייל כבר רשומה במערכת.',
@@ -66,19 +64,12 @@ export function RegisterPage() {
   return (
     <div className="font-sans pb-8">
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-4 flex flex-col gap-6">
-        <TopBar />
-
         <main className="max-w-md w-full mx-auto mt-2">
-          {/* Dominant Form Header Logo */}
           <div className="flex flex-col items-center mb-8">
-            <Link to="/" className="mb-5">
-              <Logo className="h-16 sm:h-20 w-auto object-contain" />
-            </Link>
-
             <h1 className="text-2xl font-black tracking-tight text-foreground">
               יצירת חשבון חדש
             </h1>
-            <p className="text-muted-foreground text-xs mt-1">
+            <p className="text-muted-foreground text-sm mt-1">
               הרשמו כדי להתחיל לתרגל ולעקוב אחר ההתקדמות
             </p>
           </div>
@@ -88,7 +79,7 @@ export function RegisterPage() {
               <div>
                 <Label
                   htmlFor="reg-email"
-                  className="text-foreground text-xs font-medium mb-1.5 block"
+                  className="text-foreground text-sm font-medium mb-1.5 block"
                 >
                   דואר אלקטרוני
                 </Label>
@@ -108,7 +99,7 @@ export function RegisterPage() {
               <div>
                 <Label
                   htmlFor="reg-password"
-                  className="text-foreground text-xs font-medium mb-1.5 block"
+                  className="text-foreground text-sm font-medium mb-1.5 block"
                 >
                   סיסמה
                 </Label>
@@ -126,7 +117,7 @@ export function RegisterPage() {
               <div>
                 <Label
                   htmlFor="reg-confirm"
-                  className="text-foreground text-xs font-medium mb-1.5 block"
+                  className="text-foreground text-sm font-medium mb-1.5 block"
                 >
                   אימות סיסמה
                 </Label>
@@ -144,7 +135,7 @@ export function RegisterPage() {
               {form.error && (
                 <p
                   aria-live="polite"
-                  className="text-destructive text-xs mt-0.5 font-medium"
+                  className="text-destructive text-sm mt-0.5 font-medium"
                 >
                   {form.error}
                 </p>
@@ -161,7 +152,7 @@ export function RegisterPage() {
             </form>
           </div>
 
-          <p className="text-center mt-6 text-muted-foreground text-xs">
+          <p className="text-center mt-6 text-muted-foreground text-sm">
             כבר יש לכם חשבון?{' '}
             <Link
               to="/login"

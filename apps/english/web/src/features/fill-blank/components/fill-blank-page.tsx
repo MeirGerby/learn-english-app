@@ -1,6 +1,6 @@
+import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
-import { TopBar } from '../../../components/top-bar';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
 import { BandBadge } from '../../../components/band-badge';
@@ -156,7 +156,7 @@ export function FillBlankPage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar backTo={{ href: '/games', label: '🏠 חזרה למשחקים' }} />
+      <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
       <GameHeader
         title={
           <>

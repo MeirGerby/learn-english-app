@@ -10,9 +10,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>הודיה ג'רבי - מורה לאנגלית</title>
     <script>
-      // Apply the saved/system theme before first paint, to avoid a flash of the wrong theme.
+      // החלת בחירות התצוגה לפני הצגת העמוד.
       (function () {
         try {
+          document.documentElement.dataset.palette =
+            localStorage.getItem('hightalk-palette') || 'forest';
+          document.documentElement.dataset.size =
+            localStorage.getItem('hightalk-size') || 'normal';
           var saved = localStorage.getItem('hightalk-theme');
           document.documentElement.classList.toggle('dark', saved === 'dark');
         } catch (e) {}

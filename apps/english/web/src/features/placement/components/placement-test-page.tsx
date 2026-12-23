@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
-import { TopBar } from '../../../components/top-bar';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
@@ -108,7 +107,6 @@ export function PlacementTestPage() {
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <TopBar />
       <h1 className="text-center font-bold text-2xl mb-2">מבחן רמה</h1>
       <p className="text-center text-muted-foreground text-sm mb-6">
         ענו על השאלות כדי שנתאים לכם את רמת המשחקים הנכונה. אפשר לחזור על המבחן
