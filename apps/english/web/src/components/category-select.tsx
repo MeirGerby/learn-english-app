@@ -20,6 +20,7 @@ interface CategorySelectProps {
   // If provided, categories not in this list render disabled/locked
   // instead of being selectable (band-gating).
   unlockedCategories?: CategoryKey[];
+  onWordListChange?: (open: boolean) => void;
 }
 
 export function CategorySelect({
@@ -27,6 +28,7 @@ export function CategorySelect({
   value,
   onChange,
   unlockedCategories,
+  onWordListChange,
 }: CategorySelectProps) {
   return (
     <div className="flex items-center gap-2 mb-5 text-sm text-muted-foreground">
@@ -55,7 +57,7 @@ export function CategorySelect({
           })}
         </SelectContent>
       </Select>
-      <WordListDialog category={value} />
+      <WordListDialog category={value} onOpenChange={onWordListChange} />
     </div>
   );
 }

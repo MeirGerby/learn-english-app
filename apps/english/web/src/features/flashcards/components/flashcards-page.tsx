@@ -1,5 +1,13 @@
+import {
+  WordFilters,
+  MarkIcon,
+  labels,
+} from '../../../components/word-filters';
+import type { WordFilter } from '../../../hooks/use-word-marks';
+import { useGameWords, choicePool } from '../../../hooks/use-game-words';
+import { Check, X } from 'lucide-react';
 import { BackLink } from '../../../components/top-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
@@ -8,7 +16,7 @@ import { EmptyGameState } from '../../../components/empty-game-state';
 import { useGameScore } from '../../../hooks/use-game-score';
 import { usePlacement } from '../../../context/placement-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { loadWords, type WordEntryWithId } from '../../../lib/words';
+import type { WordEntryWithId } from '../../../lib/words';
 import { recordAnswer, recordGameCompleted } from '../../../lib/user-stats';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
@@ -20,7 +28,6 @@ import {
   shuffle,
   pickDistractors,
 } from '@learn-english/english-contract';
-import type { CategoryKey } from '@learn-english/english-contract';
 
 const QUIZ_SESSION_SIZE = 10;
 const CATEGORIES = getCategoryKeys();
@@ -37,12 +44,27 @@ export function FlashcardsPage() {
   const { score, streak, recordLocal } = useGameScore('flashcards');
   const { unlockedBand } = usePlacement();
   const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
-  const [category, setCategory] = useState<CategoryKey>('basics');
-  const [words, setWords] = useState<WordEntryWithId[]>([]);
-  const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<'flashcards' | 'quiz'>('flashcards');
 
-  const [fcIndex, setFcIndex] = useState(0);
+  const {
+    category,
+    setCategory,
+    filter,
+    setFilter,
+    ready,
+    allWords: words,
+    visible: cards,
+    counts,
+    statusOf,
+    markWord,
+    temporaryOnly,
+  } = useGameWords(unlockedCategories);
+  const [selectedCard, setSelectedCard] = useState<
+    WordEntryWithId | undefined
+  >();
+  const fcIndex = selectedCard ? Math.max(0, cards.indexOf(selectedCard)) : 0;
+  const card = cards[fcIndex];
+  const currentMark = card ? statusOf(card) : 'unmarked';
   const [flipped, setFlipped] = useState(false);
   const answeringRef = useRef(false);
 
@@ -59,19 +81,44 @@ export function FlashcardsPage() {
   const roundStartRef = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void loadWords(category).then((data) => {
-      if (cancelled) return;
-      setWords(data);
-      setFcIndex(0);
-      setFlipped(false);
-      answeringRef.current = false;
-      setLoading(false);
-      const order = shuffle(data).slice(
-        0,
-        Math.min(QUIZ_SESSION_SIZE, data.length),
-      );
+    setSelectedCard(undefined);
+    setFlipped(false);
+    answeringRef.current = false;
+  }, [category]);
+
+  useEffect(() => {
+    answeringRef.current = false;
+    setFlipped(false);
+  }, [card, currentMark]);
+
+  function moveCard(offset: number) {
+    setSelectedCard(cards[(fcIndex + offset + cards.length) % cards.length]);
+    setFlipped(false);
+  }
+
+  function selectFilter(value: WordFilter) {
+    setFilter(value);
+    setSelectedCard(undefined);
+    setFlipped(false);
+    answeringRef.current = false;
+  }
+
+  function answerCard(known: boolean) {
+    if (!card || answeringRef.current) return;
+    answeringRef.current = true;
+    markWord(card, known ? 'known' : 'unknown');
+    recordLocal(known ? 1 : 0, known);
+    void recordAnswer({
+      points: known ? 1 : 0,
+      correct: known,
+      currentStreak: known ? streak + 1 : 0,
+      wordId: card.id,
+    });
+    moveCard(1);
+  }
+
+  const startQuiz = useCallback(
+    (order: WordEntryWithId[]) => {
       setQuizOrder(order);
       setQuizIndex(0);
       setQuizCorrectCount(0);
@@ -80,83 +127,21 @@ export function FlashcardsPage() {
       setAnsweredOption(null);
       quizAnsweringRef.current = false;
       roundStartRef.current = Date.now();
-      if (order.length) setQuizOptions(buildOptions(order[0], data));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [category]);
+      setQuizOptions(
+        order.length ? buildOptions(order[0], choicePool(cards, words)) : [],
+      );
+    },
+    [cards, words],
+  );
 
-  const card = words[fcIndex];
+  const restartQuiz = useCallback(() => {
+    startQuiz(shuffle(cards).slice(0, QUIZ_SESSION_SIZE));
+  }, [cards, startQuiz]);
 
-  useEffect(() => {
-    answeringRef.current = false;
-  }, [fcIndex]);
-
-  function nextFlashcard() {
-    setFcIndex((i) => (i + 1) % words.length);
-    setFlipped(false);
-  }
-
-  function prevFlashcard() {
-    setFcIndex((i) => (i - 1 + words.length) % words.length);
-    setFlipped(false);
-  }
-
-  function handleKnown() {
-    if (answeringRef.current) return;
-    answeringRef.current = true;
-    recordLocal(1, true);
-    void recordAnswer({
-      points: 1,
-      correct: true,
-      currentStreak: streak + 1,
-      wordId: card.id,
-    });
-    nextFlashcard();
-  }
-
-  function handleUnknown() {
-    if (answeringRef.current) return;
-    answeringRef.current = true;
-    recordLocal(0, false);
-    void recordAnswer({
-      points: 0,
-      correct: false,
-      currentStreak: 0,
-      wordId: card.id,
-    });
-    nextFlashcard();
-  }
-
-  function restartQuiz() {
-    const order = shuffle(words).slice(
-      0,
-      Math.min(QUIZ_SESSION_SIZE, words.length),
-    );
-    setQuizOrder(order);
-    setQuizIndex(0);
-    setQuizCorrectCount(0);
-    setMissedWords([]);
-    setShowQuizResults(false);
-    setAnsweredOption(null);
-    quizAnsweringRef.current = false;
-    roundStartRef.current = Date.now();
-    if (order.length) setQuizOptions(buildOptions(order[0], words));
-  }
+  useEffect(restartQuiz, [restartQuiz]);
 
   function practiceMissed() {
-    const practiceWords = missedWords;
-    const order = shuffle(practiceWords);
-    setQuizOrder(order);
-    setQuizIndex(0);
-    setQuizCorrectCount(0);
-    setMissedWords([]);
-    setShowQuizResults(false);
-    setAnsweredOption(null);
-    quizAnsweringRef.current = false;
-    roundStartRef.current = Date.now();
-    if (order.length) setQuizOptions(buildOptions(order[0], words));
+    startQuiz(shuffle(missedWords));
   }
 
   function handleQuizAnswer(opt: WordEntryWithId) {
@@ -195,7 +180,9 @@ export function FlashcardsPage() {
     setQuizIndex(nextIndex);
     setAnsweredOption(null);
     quizAnsweringRef.current = false;
-    setQuizOptions(buildOptions(quizOrder[nextIndex], words));
+    setQuizOptions(
+      buildOptions(quizOrder[nextIndex], choicePool(cards, words)),
+    );
   }
 
   const currentQuizWord = quizOrder[quizIndex];
@@ -221,7 +208,7 @@ export function FlashcardsPage() {
         unlockedCategories={unlockedCategories}
       />
 
-      {loading ? (
+      {!ready ? (
         <p className="text-center text-muted-foreground text-sm">
           טוען מילים...
         </p>
@@ -244,10 +231,24 @@ export function FlashcardsPage() {
             </Button>
           </div>
 
+          <WordFilters value={filter} counts={counts} onChange={selectFilter} />
+          {temporaryOnly && (
+            <p role="status" className="mb-2 text-sm">
+              הסימונים נשמרים רק בלשונית זו.
+            </p>
+          )}
           {mode === 'flashcards' &&
             (card ? (
               <section>
-                <div className="[perspective:1200px] mb-3">
+                <div className="relative [perspective:1200px] mb-3">
+                  <span
+                    className="word-state absolute start-3 top-3 z-10 pointer-events-none"
+                    data-mark={currentMark}
+                    role="img"
+                    aria-label={labels[currentMark]}
+                  >
+                    <MarkIcon mark={currentMark} />
+                  </span>
                   <div
                     role="button"
                     tabIndex={0}
@@ -256,7 +257,7 @@ export function FlashcardsPage() {
                       flipped ? `${card.word}: ${card.translation}` : card.word
                     }
                     className={cn(
-                      'relative h-56 rounded-2xl cursor-pointer transition-transform duration-500 shadow-lg [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                      'relative h-48 sm:h-56 rounded-2xl cursor-pointer transition-transform duration-500 shadow-lg [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                       flipped && '[transform:rotateY(180deg)]',
                     )}
                     onClick={() => setFlipped((f) => !f)}
@@ -270,11 +271,15 @@ export function FlashcardsPage() {
                     }}
                   >
                     <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center [backface-visibility:hidden] bg-[var(--forest)] text-white">
-                      <span className="text-3xl font-bold" dir="ltr" lang="en">
+                      <span
+                        className="text-2xl sm:text-3xl font-bold wrap-anywhere"
+                        dir="ltr"
+                        lang="en"
+                      >
                         {card.word}
                       </span>
                     </div>
-                    <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2 p-6 text-center [backface-visibility:hidden] [transform:rotateY(180deg)] bg-card border">
+                    <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2 px-5 pt-9 pb-4 text-center [backface-visibility:hidden] [transform:rotateY(180deg)] bg-card border">
                       <span className="text-xl font-semibold">
                         {card.translation}
                       </span>
@@ -291,43 +296,57 @@ export function FlashcardsPage() {
                 <p className="text-center text-muted-foreground text-sm mb-4">
                   לחצו על הכרטיס כדי להפוך אותו
                 </p>
+                <div className="flex gap-2 mb-4">
+                  <Button
+                    className="min-w-0 flex-1 h-11 px-2 gap-1 bg-red-700 text-white hover:bg-red-800"
+                    disabled={cards.length === 1 && currentMark === 'unknown'}
+                    onClick={() => answerCard(false)}
+                  >
+                    <X aria-hidden="true" /> עדיין לומד/ת
+                  </Button>
+                  <Button
+                    className="min-w-0 flex-1 h-11 px-2 gap-1 bg-green-800 text-white hover:bg-green-900"
+                    disabled={cards.length === 1 && currentMark === 'known'}
+                    onClick={() => answerCard(true)}
+                  >
+                    <Check aria-hidden="true" /> אני כבר יודע/ת
+                  </Button>
+                </div>
                 <div className="flex items-center justify-between mb-4">
                   <Button
                     className="h-11"
                     variant="outline"
-                    onClick={prevFlashcard}
+                    disabled={cards.length === 1}
+                    onClick={() => moveCard(-1)}
                   >
                     הקודם
                   </Button>
                   <span className="text-muted-foreground text-sm">
-                    {fcIndex + 1} מתוך {words.length}
+                    {fcIndex + 1} מתוך {cards.length}
                   </span>
                   <Button
                     className="h-11"
                     variant="outline"
-                    onClick={nextFlashcard}
+                    disabled={cards.length === 1}
+                    onClick={() => moveCard(1)}
                   >
                     הבא
                   </Button>
                 </div>
                 <Progress
-                  value={(fcIndex / words.length) * 100}
-                  className="mt-1.5"
+                  value={((fcIndex + 1) / cards.length) * 100}
+                  className="mt-1.5 mb-4"
                 />
-                <div className="flex gap-2.5">
-                  <Button
-                    className="flex-1 h-11 bg-red-500 text-white hover:bg-red-600"
-                    onClick={handleUnknown}
-                  >
-                    עדיין לומד/ת
-                  </Button>
-                  <Button
-                    className="flex-1 h-11 bg-green-500 text-white hover:bg-green-600"
-                    onClick={handleKnown}
-                  >
-                    אני כבר יודע/ת ✓
-                  </Button>
-                </div>
+              </section>
+            ) : words.length ? (
+              <section
+                className="flight-card p-6 text-center"
+                aria-live="polite"
+              >
+                <p className="mb-3">אין כרטיסיות בסינון הזה.</p>
+                <Button variant="outline" onClick={() => selectFilter('all')}>
+                  הצגת כל הכרטיסיות
+                </Button>
               </section>
             ) : (
               <EmptyGameState />

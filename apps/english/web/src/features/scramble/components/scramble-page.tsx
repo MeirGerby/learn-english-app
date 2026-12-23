@@ -8,7 +8,9 @@ import { EmptyGameState } from '../../../components/empty-game-state';
 import { useGameScore } from '../../../hooks/use-game-score';
 import { usePlacement } from '../../../context/placement-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { loadWords, type WordEntryWithId } from '../../../lib/words';
+import { WordFilters } from '../../../components/word-filters';
+import { useGameWords } from '../../../hooks/use-game-words';
+import type { WordEntryWithId } from '../../../lib/words';
 import { recordAnswer, recordGameCompleted } from '../../../lib/user-stats';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Input } from '@learn-english/ui/components/ui/input';
@@ -47,7 +49,6 @@ export function ScramblePage() {
   const { score, streak, recordLocal } = useGameScore('scramble');
   const { unlockedBand } = usePlacement();
   const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
-  const [category, setCategory] = useState<CategoryKey>('basics');
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
   const [index, setIndex] = useState(0);
@@ -64,6 +65,16 @@ export function ScramblePage() {
   const [showResults, setShowResults] = useState(false);
   const [missedWords, setMissedWords] = useState<WordEntryWithId[]>([]);
   const [roundKey, setRoundKey] = useState(0);
+  const {
+    category,
+    setCategory,
+    filter,
+    setFilter,
+    counts,
+    visible: words,
+    ready,
+  } = useGameWords(unlockedCategories, roundKey);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const answeringRef = useRef(false);
   const pendingPracticeRef = useRef<{
@@ -75,39 +86,35 @@ export function ScramblePage() {
   const roundStartRef = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void loadWords(category).then((words) => {
-      if (cancelled) return;
-      let nextOrder: WordEntryWithId[];
-      if (
-        pendingPracticeRef.current &&
-        pendingPracticeRef.current.category === category
-      ) {
-        nextOrder = shuffle(pendingPracticeRef.current.words);
-      } else {
-        nextOrder = shuffle(words).slice(
-          0,
-          Math.min(SESSION_SIZE, words.length),
-        );
-      }
-      pendingPracticeRef.current = null;
-      setOrder(nextOrder);
-      setIndex(0);
-      setCorrectCount(0);
-      setShowResults(false);
-      setMissedWords([]);
-      correctCountRef.current = 0;
-      roundScoreRef.current = 0;
-      roundStartRef.current = Date.now();
-      setLoading(false);
-      if (nextOrder.length) startWord(nextOrder[0]);
-    });
+    if (!ready) {
+      setLoading(true);
+      return;
+    }
+    let nextOrder: WordEntryWithId[];
+    if (
+      pendingPracticeRef.current &&
+      pendingPracticeRef.current.category === category
+    ) {
+      nextOrder = shuffle(pendingPracticeRef.current.words);
+    } else {
+      nextOrder = shuffle(words).slice(0, Math.min(SESSION_SIZE, words.length));
+    }
+    pendingPracticeRef.current = null;
+    setOrder(nextOrder);
+    setIndex(0);
+    setCorrectCount(0);
+    setShowResults(false);
+    setMissedWords([]);
+    correctCountRef.current = 0;
+    roundScoreRef.current = 0;
+    roundStartRef.current = Date.now();
+    setLoading(false);
+    if (nextOrder.length) startWord(nextOrder[0]);
     return () => {
-      cancelled = true;
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, roundKey]);
+  }, [category, roundKey, words, ready]);
 
   function startWord(word: WordEntryWithId) {
     setScrambled(scrambleWord(word.word));
@@ -161,7 +168,7 @@ export function ScramblePage() {
         currentStreak: streak + 1,
         wordId: current.id,
       });
-      setTimeout(advance, 900);
+      advanceTimer.current = setTimeout(advance, 900);
     } else {
       setFeedback({ text: 'לא בדיוק, נסו שוב!', color: 'text-red-600' });
       recordLocal(0, false);
@@ -203,7 +210,7 @@ export function ScramblePage() {
     });
     setDisabled(true);
     answeringRef.current = true;
-    setTimeout(advance, 1200);
+    advanceTimer.current = setTimeout(advance, 1200);
   }
 
   return (
@@ -224,6 +231,7 @@ export function ScramblePage() {
         onChange={setCategory}
         unlockedCategories={unlockedCategories}
       />
+      <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
       {loading ? (
         <p className="text-center text-muted-foreground text-sm">

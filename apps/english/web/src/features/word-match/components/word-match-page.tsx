@@ -8,7 +8,9 @@ import { EmptyGameState } from '../../../components/empty-game-state';
 import { useGameScore } from '../../../hooks/use-game-score';
 import { usePlacement } from '../../../context/placement-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { loadWords, type WordEntryWithId } from '../../../lib/words';
+import { WordFilters } from '../../../components/word-filters';
+import { useGameWords } from '../../../hooks/use-game-words';
+import type { WordEntryWithId } from '../../../lib/words';
 import { recordAnswer, recordGameCompleted } from '../../../lib/user-stats';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
@@ -30,7 +32,6 @@ export function WordMatchPage() {
   const { score, streak, recordLocal } = useGameScore('wordMatch');
   const { unlockedBand, loading: placementLoading } = usePlacement();
   const gameLocked = placementLoading || unlockedBand < 2;
-  const [category, setCategory] = useState<CategoryKey>(CATEGORIES[0]);
   const [loading, setLoading] = useState(true);
   const [pairs, setPairs] = useState<WordEntryWithId[]>([]);
   const [leftOrder, setLeftOrder] = useState<WordEntryWithId[]>([]);
@@ -45,6 +46,16 @@ export function WordMatchPage() {
   const [wrongAttempts, setWrongAttempts] = useState(0);
   const [showResults, setShowResults] = useState(false);
   const [roundKey, setRoundKey] = useState(0);
+  const {
+    category,
+    setCategory,
+    filter,
+    setFilter,
+    counts,
+    visible: words,
+    ready,
+  } = useGameWords(CATEGORIES, roundKey, !gameLocked);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
     text: string;
     color: string;
@@ -65,43 +76,42 @@ export function WordMatchPage() {
   });
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void loadWords(category).then((words) => {
-      if (cancelled) return;
-      let round: WordEntryWithId[];
-      if (
-        pendingPracticeRef.current &&
-        pendingPracticeRef.current.category === category
-      ) {
-        round = pendingPracticeRef.current.words;
-      } else {
-        round = pickRoundWithDistinctTranslations(
-          words,
-          Math.min(PAIR_COUNT, words.length),
-        );
-      }
-      pendingPracticeRef.current = null;
-      setPairs(round);
-      setLeftOrder(shuffle(round));
-      setRightOrder(shuffle(round));
-      setMatched(new Set());
-      setSelectedLeft(null);
-      setSelectedRight(null);
-      setWrongFlash(null);
-      setWrongAttempts(0);
-      setShowResults(false);
-      setStatusMessage(null);
-      setWrongCounts(new Map());
-      setMissedWords([]);
-      roundStartRef.current = Date.now();
-      busyRef.current = false;
-      setLoading(false);
-    });
+    if (!ready) {
+      setLoading(true);
+      return;
+    }
+    let round: WordEntryWithId[];
+    if (
+      pendingPracticeRef.current &&
+      pendingPracticeRef.current.category === category
+    ) {
+      round = pendingPracticeRef.current.words;
+    } else {
+      round = pickRoundWithDistinctTranslations(
+        words,
+        Math.min(PAIR_COUNT, words.length),
+      );
+    }
+    pendingPracticeRef.current = null;
+    setPairs(round);
+    setLeftOrder(shuffle(round));
+    setRightOrder(shuffle(round));
+    setMatched(new Set());
+    setSelectedLeft(null);
+    setSelectedRight(null);
+    setWrongFlash(null);
+    setWrongAttempts(0);
+    setShowResults(false);
+    setStatusMessage(null);
+    setWrongCounts(new Map());
+    setMissedWords([]);
+    roundStartRef.current = Date.now();
+    busyRef.current = false;
+    setLoading(false);
     return () => {
-      cancelled = true;
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
-  }, [category, roundKey]);
+  }, [category, roundKey, words, ready]);
 
   function attemptMatch(leftWord: string | null, rightWord: string | null) {
     if (!leftWord || !rightWord) return;
@@ -157,7 +167,7 @@ export function WordMatchPage() {
           ...newlyMissed.filter((e) => !m.some((x) => x.word === e.word)),
         ]);
       }
-      setTimeout(() => {
+      advanceTimer.current = setTimeout(() => {
         setWrongFlash(null);
         setSelectedLeft(null);
         setSelectedRight(null);
@@ -251,6 +261,7 @@ export function WordMatchPage() {
             value={category}
             onChange={setCategory}
           />
+          <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
           {loading ? (
             <p className="text-center text-muted-foreground text-sm">

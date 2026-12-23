@@ -8,7 +8,9 @@ import { EmptyGameState } from '../../../components/empty-game-state';
 import { useGameScore } from '../../../hooks/use-game-score';
 import { usePlacement } from '../../../context/placement-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { loadWords, type WordEntryWithId } from '../../../lib/words';
+import { WordFilters } from '../../../components/word-filters';
+import { useGameWords, choicePool } from '../../../hooks/use-game-words';
+import type { WordEntryWithId } from '../../../lib/words';
 import { recordAnswer, recordGameCompleted } from '../../../lib/user-stats';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
@@ -35,7 +37,6 @@ export function FillBlankPage() {
   const { score, streak, recordLocal } = useGameScore('fillBlank');
   const { unlockedBand, loading: placementLoading } = usePlacement();
   const gameLocked = placementLoading || unlockedBand < 3;
-  const [category, setCategory] = useState<CategoryKey>(CATEGORIES[0]);
   const [loading, setLoading] = useState(true);
   const [pool, setPool] = useState<WordEntryWithId[]>([]);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
@@ -55,46 +56,54 @@ export function FillBlankPage() {
   const roundStartRef = useRef(0);
 
   const [roundKey, setRoundKey] = useState(0);
+  const {
+    category,
+    setCategory,
+    filter,
+    setFilter,
+    counts,
+    visible: words,
+    ready,
+    allWords,
+  } = useGameWords(CATEGORIES, roundKey, !gameLocked);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void loadWords(category).then((words) => {
-      if (cancelled) return;
-      const usable = words.filter(
-        (w) => blankOutWord(w.example, w.word) !== w.example,
-      );
-      let nextOrder: WordEntryWithId[];
-      if (
-        pendingPracticeRef.current &&
-        pendingPracticeRef.current.category === category
-      ) {
-        nextOrder = shuffle(pendingPracticeRef.current.words);
-      } else {
-        nextOrder = shuffle(usable).slice(
-          0,
-          Math.min(ROUND_SIZE, usable.length),
-        );
-      }
-      pendingPracticeRef.current = null;
-      setPool(usable);
-      setOrder(nextOrder);
-      setIndex(0);
-      setCorrectCount(0);
-      setMissedWords([]);
-      setShowResults(false);
-      setAnswered(null);
-      answeringRef.current = false;
-      correctCountRef.current = 0;
-      roundScoreRef.current = 0;
-      roundStartRef.current = Date.now();
-      setLoading(false);
-      if (nextOrder.length) setOptions(buildOptions(nextOrder[0], usable));
-    });
+    if (!ready) {
+      setLoading(true);
+      return;
+    }
+    const usable = words.filter(
+      (w) => blankOutWord(w.example, w.word) !== w.example,
+    );
+    let nextOrder: WordEntryWithId[];
+    if (
+      pendingPracticeRef.current &&
+      pendingPracticeRef.current.category === category
+    ) {
+      nextOrder = shuffle(pendingPracticeRef.current.words);
+    } else {
+      nextOrder = shuffle(usable).slice(0, Math.min(ROUND_SIZE, usable.length));
+    }
+    pendingPracticeRef.current = null;
+    const choices = choicePool(usable, allWords, 'word');
+    setPool(choices);
+    setOrder(nextOrder);
+    setIndex(0);
+    setCorrectCount(0);
+    setMissedWords([]);
+    setShowResults(false);
+    setAnswered(null);
+    answeringRef.current = false;
+    correctCountRef.current = 0;
+    roundScoreRef.current = 0;
+    roundStartRef.current = Date.now();
+    setLoading(false);
+    if (nextOrder.length) setOptions(buildOptions(nextOrder[0], choices));
     return () => {
-      cancelled = true;
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
-  }, [category, roundKey]);
+  }, [category, roundKey, words, ready, allWords]);
 
   function handlePracticeMissed() {
     pendingPracticeRef.current = { category, words: missedWords };
@@ -130,7 +139,7 @@ export function FillBlankPage() {
       wordId: current.id,
     });
 
-    setTimeout(() => {
+    advanceTimer.current = setTimeout(() => {
       const next = index + 1;
       if (next >= order.length) {
         setShowResults(true);
@@ -195,6 +204,7 @@ export function FillBlankPage() {
             value={category}
             onChange={setCategory}
           />
+          <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
           {loading ? (
             <p className="text-center text-muted-foreground text-sm">

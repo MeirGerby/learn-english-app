@@ -1,0 +1,248 @@
+.word-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+.word-filters button {
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  gap: 0.1rem;
+  padding: 0.45rem 0.15rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  line-height: 1.35;
+}
+.word-filters button span,
+.word-heading [data-slot='dialog-title'],
+.word-toolbar,
+.word-toolbar button,
+.word-pair,
+.mark-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.word-filters button span {
+  justify-content: center;
+  gap: 0.25rem;
+}
+.word-filters button b {
+  font-size: 1.08rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.word-filters button[aria-pressed='true'],
+.word-toolbar button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.word-filters button[aria-pressed='true'] .mark-icon {
+  color: inherit;
+}
+.mark-icon {
+  width: 1.08rem;
+  height: 1.08rem;
+  flex: none;
+}
+.mark-icon.known {
+  color: #197343;
+}
+.mark-icon.unknown {
+  color: #ba3e2e;
+}
+.mark-icon.unmarked {
+  color: var(--muted-foreground);
+}
+.dark .mark-icon.known {
+  color: #93e7ae;
+}
+.dark .mark-icon.unknown {
+  color: #ffa894;
+}
+[data-slot='dialog-content'].word-panel {
+  width: min(39rem, calc(100% - 1.25rem));
+  max-width: none;
+  height: min(88dvh, 49rem);
+  max-height: 92dvh;
+  padding: 1.35rem 1.35rem 0.7rem;
+  gap: 0;
+  border-radius: 1.5rem;
+}
+.word-panel > :not(.word-scroll) {
+  flex-shrink: 0;
+}
+.word-heading {
+  padding-inline-end: 2.5rem;
+  margin-bottom: 1rem;
+}
+.word-heading [data-slot='dialog-title'] {
+  font-size: 1.24rem;
+  line-height: 1.35;
+}
+.word-heading svg {
+  width: 1.35rem;
+  flex: none;
+}
+.word-heading p {
+  margin-top: 0.2rem;
+}
+.word-toolbar {
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+.word-toolbar button {
+  font-weight: 550;
+  justify-content: center;
+  min-height: 2.65rem;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  white-space: nowrap;
+}
+.word-toolbar svg {
+  width: 1rem;
+  height: 1rem;
+}
+.word-toolbar span {
+  text-align: end;
+}
+.word-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 4rem;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.word-scroll > p {
+  text-align: center;
+  margin: 1.5rem 0;
+  color: var(--muted-foreground);
+}
+.word-scroll li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.6rem;
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+.word-scroll li:last-child {
+  border-bottom: none;
+}
+.word-pair {
+  flex: 1;
+  justify-content: space-between;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.word-pair bdi {
+  font-weight: 600;
+}
+.word-pair span {
+  color: var(--muted-foreground);
+}
+.word-state,
+.mark-actions button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+.word-state,
+.mark-actions button[aria-pressed='true'] {
+  background: var(--wash);
+}
+[data-mark='known'].word-state,
+.mark-actions [data-mark='known'][aria-pressed='true'] {
+  background: color-mix(in srgb, #46bc75 19%, var(--sheet));
+}
+[data-mark='unknown'].word-state,
+.mark-actions [data-mark='unknown'][aria-pressed='true'] {
+  background: color-mix(in srgb, #e86646 16%, var(--sheet));
+}
+.mark-actions {
+  gap: 0.25rem;
+}
+.mark-actions button {
+  height: 2.65rem;
+  width: 2.65rem;
+  border: 1px solid var(--line);
+}
+.mark-actions button[aria-pressed='true'] {
+  border-color: var(--dim);
+}
+.mark-actions button:hover,
+.word-filters button:hover {
+  border-color: var(--primary);
+}
+.word-panel li:has(.mark-actions) .word-pair {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+.word-panel li:has(.mark-actions) .word-pair span {
+  font-size: 0.9rem;
+}
+@media (max-width: 32rem) {
+  [data-slot='dialog-content'].word-panel {
+    padding: 1.1rem 0.75rem 0.45rem;
+    max-height: 92dvh;
+  }
+  .word-scroll li {
+    gap: 0.45rem;
+    padding-inline: 0.12rem;
+  }
+  .word-filters {
+    gap: 0.22rem;
+  }
+  .word-filters button {
+    font-size: 0.85rem;
+  }
+  .word-filters button span {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .word-toolbar button {
+    padding-inline: 0.8rem;
+  }
+  .word-toolbar span {
+    font-size: 0.85rem;
+  }
+  .word-state {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .mark-actions {
+    gap: 0.15rem;
+  }
+  .mark-actions button {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+  .word-pair {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .word-pair span {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 23rem) {
+  .word-panel li:has(.mark-actions) .word-state {
+    display: none;
+  }
+  .word-filters button {
+    font-size: 0.8rem;
+  }
+}

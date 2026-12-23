@@ -1,5 +1,5 @@
 import { BackLink } from '../../../components/top-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
@@ -7,7 +7,9 @@ import { EmptyGameState } from '../../../components/empty-game-state';
 import { BandBadge } from '../../../components/band-badge';
 import { useGameScore } from '../../../hooks/use-game-score';
 import { usePlacement } from '../../../context/placement-context';
-import { loadWords, type WordEntryWithId } from '../../../lib/words';
+import { WordFilters } from '../../../components/word-filters';
+import { useGameWords, choicePool } from '../../../hooks/use-game-words';
+import type { WordEntryWithId } from '../../../lib/words';
 import { recordAnswer, recordGameCompleted } from '../../../lib/user-stats';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
@@ -37,7 +39,6 @@ export function SpeedRoundPage() {
   const { score, streak, recordLocal } = useGameScore('speedRound');
   const { unlockedBand } = usePlacement();
   const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
-  const [category, setCategory] = useState<CategoryKey>(CATEGORIES[0]);
   const [loading, setLoading] = useState(true);
   const [pool, setPool] = useState<WordEntryWithId[]>([]);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
@@ -52,27 +53,23 @@ export function SpeedRoundPage() {
   } | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [roundKey, setRoundKey] = useState(0);
+  const {
+    category,
+    setCategory,
+    filter,
+    setFilter,
+    counts,
+    visible: words,
+    ready,
+    allWords,
+  } = useGameWords(unlockedCategories, roundKey);
+  const [listOpen, setListOpen] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerFillRef = useRef<HTMLDivElement>(null);
-  // Always points at the latest advance() closure. startQuestion() is
-  // called synchronously from the data-loading effect's .then(), before
-  // that render has committed - so the handleTimeout/advance it schedules
-  // via setTimeout would otherwise close over stale index/order/pool
-  // (still the initial empty state), ending the round after just one
-  // unanswered question. Routing every advance() call through this ref
-  // instead guarantees the freshest render's version always runs.
+  // המעבר המתוזמן צריך להשתמש בסבב העדכני, גם אחרי החלפת סינון.
   const advanceRef = useRef<() => void>(() => {});
-  // Guards handleAnswer against a same-tick double-dispatch (e.g. a
-  // bouncing mobile touch firing two click events in the same JS
-  // macrotask, before a useState-based guard's setter would have any
-  // chance to commit a re-render). A ref read is live/mutable rather than
-  // closure-captured, so it correctly blocks the second same-tick call -
-  // see CLAUDE.md rule 73 for the same fix already proven in
-  // FlashcardsPage.tsx. Reset only from startQuestion(), which is only
-  // ever reached asynchronously (a .then() callback or a deferred
-  // setTimeout via advance()), never synchronously within handleAnswer's
-  // own call stack.
+  // מונע ניקוד כפול בלחיצה מהירה עד למעבר לשאלה הבאה.
   const answeringRef = useRef(false);
   // Set by handlePracticeMissed() to seed the next round with exactly the
   // words the student got wrong (skipping the random ROUND_SIZE sample
@@ -92,40 +89,35 @@ export function SpeedRoundPage() {
   const roundStartRef = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void loadWords(category).then((words) => {
-      if (cancelled) return;
-      let nextOrder: WordEntryWithId[];
-      if (
-        pendingPracticeRef.current &&
-        pendingPracticeRef.current.category === category
-      ) {
-        nextOrder = shuffle(pendingPracticeRef.current.words);
-      } else {
-        nextOrder = shuffle(words).slice(0, Math.min(ROUND_SIZE, words.length));
-      }
-      pendingPracticeRef.current = null;
-      // pool is always the full loaded category list (not the practice
-      // subset) - buildOptions()/pickDistractors() draws multiple-choice
-      // distractors from it, and a 1-3-word practice set couldn't supply
-      // 3 distinct wrong options on its own.
-      setPool(words);
-      setOrder(nextOrder);
-      setIndex(0);
-      setCorrectCount(0);
-      setMissedWords([]);
-      setShowResults(false);
-      setLoading(false);
-      roundStartRef.current = Date.now();
-      if (nextOrder.length) startQuestion(nextOrder[0], words);
-    });
+    if (!ready) {
+      setLoading(true);
+      return;
+    }
+    let nextOrder: WordEntryWithId[];
+    if (
+      pendingPracticeRef.current &&
+      pendingPracticeRef.current.category === category
+    ) {
+      nextOrder = shuffle(pendingPracticeRef.current.words);
+    } else {
+      nextOrder = shuffle(words).slice(0, Math.min(ROUND_SIZE, words.length));
+    }
+    pendingPracticeRef.current = null;
+    const choices = choicePool(words, allWords);
+    setPool(choices);
+    setOrder(nextOrder);
+    setIndex(0);
+    setCorrectCount(0);
+    setMissedWords([]);
+    setShowResults(false);
+    setLoading(false);
+    roundStartRef.current = Date.now();
+    if (nextOrder.length) startQuestion(nextOrder[0], choices);
     return () => {
-      cancelled = true;
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, roundKey]);
+  }, [category, roundKey, words, ready, allWords]);
 
   function buildOptions(current: WordEntryWithId, words: WordEntryWithId[]) {
     const wrong = pickDistractors(words, current, 3);
@@ -139,21 +131,21 @@ export function SpeedRoundPage() {
     setOptions(buildOptions(word, words));
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setTimerKey((k) => k + 1);
-    timeoutRef.current = setTimeout(
-      () => handleTimeout(word),
-      TIME_PER_QUESTION_MS,
-    );
   }
 
+  const current = order[index];
+  const onTimeout = useEffectEvent(handleTimeout);
   useEffect(() => {
     const el = timerFillRef.current;
-    if (!el) return;
+    if (!el || !current || listOpen || answered) return;
     el.style.transition = 'none';
     el.style.width = '100%';
     void el.offsetWidth;
     el.style.transition = `width ${TIME_PER_QUESTION_MS}ms linear`;
     el.style.width = '0%';
-  }, [timerKey]);
+    const timer = setTimeout(() => onTimeout(current), TIME_PER_QUESTION_MS);
+    return () => clearTimeout(timer);
+  }, [timerKey, current, listOpen, answered]);
 
   function advance() {
     const next = index + 1;
@@ -199,7 +191,7 @@ export function SpeedRoundPage() {
       wordId: current.id,
     });
     setMissedWords((m) => [...m, current]);
-    setTimeout(() => advanceRef.current(), 1200);
+    timeoutRef.current = setTimeout(() => advanceRef.current(), 1200);
   }
 
   function handleAnswer(opt: WordEntryWithId) {
@@ -229,10 +221,8 @@ export function SpeedRoundPage() {
       currentStreak: isCorrect ? streak + 1 : 0,
       wordId: current.id,
     });
-    setTimeout(() => advanceRef.current(), 900);
+    timeoutRef.current = setTimeout(() => advanceRef.current(), 900);
   }
-
-  const current = order[index];
 
   return (
     <div className="app mx-auto max-w-xl w-full px-4 py-6">
@@ -251,7 +241,9 @@ export function SpeedRoundPage() {
         value={category}
         onChange={setCategory}
         unlockedCategories={unlockedCategories}
+        onWordListChange={setListOpen}
       />
+      <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
       {loading ? (
         <p className="text-center text-muted-foreground text-sm">
@@ -330,7 +322,7 @@ export function SpeedRoundPage() {
             </h2>
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-1 gap-2.5">
             {options.map((opt) => {
               const isThisCorrect = opt.word === current.word;
               const isAnswered = !!answered;
@@ -340,7 +332,7 @@ export function SpeedRoundPage() {
                   disabled={isAnswered}
                   onClick={() => handleAnswer(opt)}
                   className={cn(
-                    'rounded-2xl border-[3px] bg-card px-4 py-3.5 text-center text-lg transition-colors',
+                    'rounded-2xl border-[3px] bg-card px-2 sm:px-4 py-3.5 text-center text-lg [overflow-wrap:anywhere] transition-colors',
                     !isAnswered && 'hover:bg-accent cursor-pointer',
                     isAnswered &&
                       isThisCorrect &&

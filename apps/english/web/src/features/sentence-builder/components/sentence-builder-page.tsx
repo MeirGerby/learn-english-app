@@ -8,7 +8,9 @@ import { EmptyGameState } from '../../../components/empty-game-state';
 import { useGameScore } from '../../../hooks/use-game-score';
 import { usePlacement } from '../../../context/placement-context';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { loadWords, type WordEntryWithId } from '../../../lib/words';
+import { WordFilters } from '../../../components/word-filters';
+import { useGameWords } from '../../../hooks/use-game-words';
+import type { WordEntryWithId } from '../../../lib/words';
 import { recordAnswer, recordGameCompleted } from '../../../lib/user-stats';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
@@ -31,7 +33,6 @@ export function SentenceBuilderPage() {
   const { score, streak, recordLocal } = useGameScore('sentenceBuilder');
   const { unlockedBand, loading: placementLoading } = usePlacement();
   const gameLocked = placementLoading || unlockedBand < 2;
-  const [category, setCategory] = useState<CategoryKey>(CATEGORIES[0]);
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
   const [index, setIndex] = useState(0);
@@ -43,6 +44,16 @@ export function SentenceBuilderPage() {
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showResults, setShowResults] = useState(false);
   const [roundKey, setRoundKey] = useState(0);
+  const {
+    category,
+    setCategory,
+    filter,
+    setFilter,
+    counts,
+    visible: words,
+    ready,
+  } = useGameWords(CATEGORIES, roundKey, !gameLocked);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [missedWords, setMissedWords] = useState<WordEntryWithId[]>([]);
   const busyRef = useRef(false);
   const pendingPracticeRef = useRef<{
@@ -58,41 +69,40 @@ export function SentenceBuilderPage() {
   }, [answerIds, bankIds]);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void loadWords(category).then((words) => {
-      if (cancelled) return;
-      let nextOrder: WordEntryWithId[];
-      if (
-        pendingPracticeRef.current &&
-        pendingPracticeRef.current.category === category
-      ) {
-        nextOrder = shuffle(pendingPracticeRef.current.words);
-      } else {
-        const usable = words.filter((w) => {
-          const n = w.example.split(' ').length;
-          return n >= MIN_TOKENS && n <= MAX_TOKENS;
-        });
-        const pool = usable.length >= ROUND_SIZE ? usable : words;
-        nextOrder = shuffle(pool).slice(0, Math.min(ROUND_SIZE, pool.length));
-      }
-      pendingPracticeRef.current = null;
-      setOrder(nextOrder);
-      setIndex(0);
-      setCorrectCount(0);
-      setShowResults(false);
-      setMissedWords([]);
-      correctCountRef.current = 0;
-      roundScoreRef.current = 0;
-      roundStartRef.current = Date.now();
-      setLoading(false);
-      if (nextOrder.length) startSentence(nextOrder[0]);
-    });
+    if (!ready) {
+      setLoading(true);
+      return;
+    }
+    let nextOrder: WordEntryWithId[];
+    if (
+      pendingPracticeRef.current &&
+      pendingPracticeRef.current.category === category
+    ) {
+      nextOrder = shuffle(pendingPracticeRef.current.words);
+    } else {
+      const usable = words.filter((w) => {
+        const n = w.example.split(' ').length;
+        return n >= MIN_TOKENS && n <= MAX_TOKENS;
+      });
+      const pool = usable.length >= ROUND_SIZE ? usable : words;
+      nextOrder = shuffle(pool).slice(0, Math.min(ROUND_SIZE, pool.length));
+    }
+    pendingPracticeRef.current = null;
+    setOrder(nextOrder);
+    setIndex(0);
+    setCorrectCount(0);
+    setShowResults(false);
+    setMissedWords([]);
+    correctCountRef.current = 0;
+    roundScoreRef.current = 0;
+    roundStartRef.current = Date.now();
+    setLoading(false);
+    if (nextOrder.length) startSentence(nextOrder[0]);
     return () => {
-      cancelled = true;
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, roundKey]);
+  }, [category, roundKey, words, ready]);
 
   function practiceMissed() {
     pendingPracticeRef.current = { category, words: missedWords };
@@ -157,7 +167,7 @@ export function SentenceBuilderPage() {
           currentStreak: isCorrect ? streak + 1 : 0,
           wordId: current.id,
         });
-        setTimeout(advance, isCorrect ? 900 : 2200);
+        advanceTimer.current = setTimeout(advance, isCorrect ? 900 : 2200);
       }
       return next;
     });
@@ -199,7 +209,7 @@ export function SentenceBuilderPage() {
       wordId: current.id,
     });
     setMissedWords((m) => [...m, current]);
-    setTimeout(advance, 2200);
+    advanceTimer.current = setTimeout(advance, 2200);
   }
 
   const current = order[index];
@@ -245,6 +255,7 @@ export function SentenceBuilderPage() {
             value={category}
             onChange={setCategory}
           />
+          <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
           {loading ? (
             <p className="text-center text-muted-foreground text-sm">

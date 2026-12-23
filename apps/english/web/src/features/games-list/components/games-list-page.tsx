@@ -1,3 +1,5 @@
+import { WordFilters } from '../../../components/word-filters';
+import { useGameFilter } from '../../../context/game-filter-context';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { StatChips } from '../../../components/stat-chips';
@@ -95,6 +97,7 @@ const GAMES: {
 
 export function GamesListPage() {
   useDocumentTitle("משחקים | הודיה ג'רבי");
+  const { filter, setFilter } = useGameFilter();
   const { user, admin } = useAuth();
   const { unlockedBand, stats, loading: placementLoading } = usePlacement();
   const loggedIn = !!user;
@@ -141,6 +144,10 @@ export function GamesListPage() {
           )}
         </header>
 
+        <section className="w-full max-w-xl mx-auto text-center">
+          <h2 className="font-bold mb-2">עם אילו מילים נשחק?</h2>
+          <WordFilters value={filter} onChange={setFilter} />
+        </section>
         <StatChips />
 
         {ZONES.map((band) => {
