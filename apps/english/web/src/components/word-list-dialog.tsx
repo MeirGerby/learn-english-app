@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { SyncStatus } from '../hooks/use-sync-marks';
+import { useContext, useEffect, useState } from 'react';
 import { BookOpen, Check, ListTree, PencilLine } from 'lucide-react';
 import {
   Dialog,
@@ -44,6 +45,7 @@ export function WordListDialog({
 }
 
 function WordPanel({ category }: WordListDialogProps) {
+  const syncStatus = useContext(SyncStatus);
   const [words, setWords] = useState<WordEntry[] | null>(null);
   const [filter, setFilter] = useState<WordFilter>('all');
   const [editing, setEditing] = useState(false);
@@ -74,6 +76,11 @@ function WordPanel({ category }: WordListDialogProps) {
           {words ? `${words.length} מילים` : 'טוען...'}
         </DialogDescription>
       </div>
+      {syncStatus && !editing && (
+        <p className="text-center text-sm" role="status">
+          {syncStatus}
+        </p>
+      )}
       <WordFilters value={filter} counts={counts} onChange={setFilter} />
       <div className="word-toolbar">
         <button
@@ -97,7 +104,7 @@ function WordPanel({ category }: WordListDialogProps) {
           {temporaryOnly
             ? 'השמירה זמינה רק בלשונית זו'
             : editing
-              ? 'השינויים נשמרים מיד בדפדפן הזה'
+              ? syncStatus || 'השינויים נשמרים מיד בדפדפן הזה'
               : `מוצגות ${visible.length} מילים`}
         </span>
       </div>

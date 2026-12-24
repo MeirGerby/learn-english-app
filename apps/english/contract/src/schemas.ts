@@ -262,3 +262,34 @@ export const LetterUnitPracticeOutput = z.object({
 
 export type LetterUnitInput = z.infer<typeof LetterUnitInput>;
 export type LetterUnitOutput = z.infer<typeof LetterUnitOutput>;
+
+const WordMarkKey = z
+  .string()
+  .max(1024)
+  .refine((value) => {
+    try {
+      const pair: unknown = JSON.parse(value);
+      return (
+        Array.isArray(pair) &&
+        pair.length === 2 &&
+        pair.every((part) => typeof part === 'string' && part.length > 0)
+      );
+    } catch {
+      return false;
+    }
+  });
+export const WordMarks = z.record(
+  WordMarkKey,
+  z.enum(['known', 'unknown', 'unmarked']),
+);
+export const AccountMarks = z.object({ userId: z.uuid() });
+export const UpdateMarks = AccountMarks.extend({
+  category: CategoryKeySchema,
+  initial: z.boolean(),
+  marks: WordMarks.refine(
+    (m) => Object.keys(m).length > 0 && Object.keys(m).length <= 1000,
+  ),
+});
+export const MarkRows = z.array(
+  z.object({ category: z.string(), marks: WordMarks }),
+);

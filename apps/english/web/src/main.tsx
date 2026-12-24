@@ -1,3 +1,4 @@
+import { useSyncMarks, SyncStatus } from './hooks/use-sync-marks';
 import type { AppRouter } from '@learn-english/english-bff';
 import { ErrorComponent } from '@learn-english/ui/components/error-component';
 import { LoadingSpinner } from '@learn-english/ui/components/loading-spinner';
@@ -43,6 +44,7 @@ declare module '@tanstack/react-router' {
 
 function InnerApp() {
   const auth = useAuth();
+  const status = useSyncMarks(auth.user?.id);
   const placement = usePlacement();
 
   // The router first mounts only once the stored token and the placement
@@ -82,10 +84,12 @@ function InnerApp() {
   }
 
   return (
-    <RouterProvider
-      router={router}
-      context={{ auth, placement, queryClient, trpc }}
-    />
+    <SyncStatus.Provider value={status}>
+      <RouterProvider
+        router={router}
+        context={{ auth, placement, queryClient, trpc }}
+      />
+    </SyncStatus.Provider>
   );
 }
 

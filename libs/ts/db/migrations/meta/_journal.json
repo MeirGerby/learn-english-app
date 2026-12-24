@@ -43,6 +43,13 @@
       "when": 1797202010383,
       "tag": "0005_letter_units",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798101688262,
+      "tag": "0006_word_marks",
+      "breakpoints": true
     }
   ]
 }

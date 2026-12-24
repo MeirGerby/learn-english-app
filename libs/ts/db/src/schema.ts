@@ -268,3 +268,17 @@ export const letterUnits = pgTable('letter_units', {
     .defaultNow()
     .notNull(),
 });
+
+export const wordMarks = pgTable(
+  'word_marks',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    category: text('category').notNull(),
+    marks: jsonb('marks')
+      .$type<Record<string, 'known' | 'unknown' | 'unmarked'>>()
+      .notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.category] })],
+);

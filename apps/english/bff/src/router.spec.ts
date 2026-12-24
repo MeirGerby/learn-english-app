@@ -53,6 +53,24 @@ async function errorCode(call: Promise<unknown>) {
 }
 
 describe('procedure guards', () => {
+  it('מונע קריאה וכתיבה של סימונים ללא התחברות או עבור חשבון אחר', async () => {
+    const userId = '00000000-0000-4000-8000-000000000002';
+    const input = {
+      userId,
+      category: 'basics' as const,
+      initial: false,
+      marks: { '["hello","שלום"]': 'known' as const },
+    };
+    for (const token of [undefined, tokenFor(false), tokenFor(true)]) {
+      const expected = token ? 'FORBIDDEN' : 'UNAUTHORIZED';
+      expect(
+        await errorCode(clientWith(token).words.marks.query({ userId })),
+      ).toBe(expected);
+      expect(
+        await errorCode(clientWith(token).words.updateMarks.mutate(input)),
+      ).toBe(expected);
+    }
+  });
   it('rejects a signed-in procedure without a token', async () => {
     expect(await errorCode(clientWith().userStats.getStats.query())).toBe(
       'UNAUTHORIZED',
