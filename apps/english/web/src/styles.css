@@ -54,15 +54,15 @@
 }
 
 :root {
-  --paper: #f8f5ed;
-  --sheet: #fffdf7;
-  --ink: #203c30;
-  --dim: #54665c;
-  --line: #dcded1;
-  --forest: #214635;
-  --lime: #daed8b;
-  --wash: #e9eddf;
-  --mark: #7d9231;
+  --paper: #f6f9fc;
+  --sheet: #ffffff;
+  --ink: #142f53;
+  --dim: #516783;
+  --line: #e0e8f1;
+  --forest: #15375f;
+  --lime: #a2ede5;
+  --wash: #dbf6f2;
+  --mark: #007970;
   --radius: 0.95rem;
   --background: var(--paper);
   --foreground: var(--ink);
@@ -164,7 +164,7 @@
   }
 }
 [data-slot='button'] {
-  border-radius: 999px;
+  border-radius: 14px;
   font-weight: 600;
 }
 [data-slot='progress'] {
@@ -319,7 +319,7 @@
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
-  background: #477452;
+  background: #15375f;
 }
 .swatch.ocean {
   background: #5396b7;
@@ -616,5 +616,143 @@
   }
   .destination:hover {
     transform: none;
+  }
+}
+
+.site-header {
+  background: var(--sheet);
+}
+.header-inner {
+  max-width: 1136px;
+  min-height: 92px;
+  gap: 10px;
+}
+.ht-logo {
+  width: 164px;
+  height: auto;
+}
+.dark .ht-logo {
+  background: white;
+  border-radius: 10px;
+  padding: 5px;
+}
+.site-header .nav-item {
+  border-radius: 14px;
+  padding: 12px 11px;
+  font-weight: 500;
+}
+.site-header .nav-item svg {
+  width: 20px;
+  height: 20px;
+}
+.site-header .nav-item[aria-current] {
+  color: var(--primary);
+  background: var(--wash);
+}
+.header-actions > a:not(.register) {
+  padding-inline: 7px;
+}
+.ht-avatar {
+  display: grid;
+  place-items: center;
+  background: #183657;
+  color: white;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.header-actions > a:has(.ht-avatar) {
+  padding: 0;
+}
+.ht-words {
+  max-width: 820px;
+  width: 94%;
+  background: var(--sheet);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 22px;
+  margin: 28px auto;
+}
+.ht-words h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+.ht-words .word-toolbar {
+  flex-wrap: wrap;
+}
+.ht-words .word-scroll {
+  overflow: visible;
+}
+.ht-words .word-heading {
+  margin-bottom: 16px;
+}
+@media (max-width: 1240px) {
+  .header-actions .ht-stats {
+    display: none;
+  }
+  .site-header .nav-item {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 65rem) {
+  .header-inner {
+    min-height: 73px;
+  }
+  .ht-logo {
+    width: 130px;
+  }
+  .site-header .main-nav .nav-item {
+    flex: 1;
+    padding: 7px 1px;
+    gap: 3px;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .header-actions {
+    gap: 3px;
+  }
+  .header-actions > a:not(.register),
+  .header-actions > button {
+    padding-inline: 5px;
+  }
+  .header-actions .register {
+    padding-inline: 10px;
+  }
+  .ht-words {
+    padding: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .ht-logo {
+    width: 104px;
+  }
+  .header-inner {
+    width: 96%;
+    gap: 3px;
+  }
+  .header-actions .register,
+  .header-actions > a:not(.register) {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .ht-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .header-actions > button:first-child {
+    width: 34px;
+  }
+}
+
+@media (min-width: 1041px) and (max-width: 1160px) {
+  .site-header .nav-item {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .ht-logo {
+    width: 140px;
   }
 }

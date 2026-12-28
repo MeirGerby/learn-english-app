@@ -1,10 +1,12 @@
+import logo from '../assets/hightalk.svg';
 export function Logo() {
   return (
-    <span className="brand">
-      <span dir="ltr" aria-hidden="true">
-        Aa
-      </span>
-      <b dir="ltr">HIGHTALK</b>
-    </span>
+    <img
+      className="ht-logo"
+      src={logo}
+      width="164"
+      height="63"
+      alt="HighTalk – הרבה יותר מאנגלית"
+    />
   );
 }

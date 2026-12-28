@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useTheme } from '../context/theme-context';
 
 const palettes = [
-  { id: 'forest', label: 'יער' },
+  { id: 'forest', label: 'HighTalk' },
   { id: 'sunset', label: 'שקיעה' },
   { id: 'ocean', label: 'ים' },
 ];

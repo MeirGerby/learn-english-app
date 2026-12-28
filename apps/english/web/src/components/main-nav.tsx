@@ -1,6 +1,7 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import {
-  GraduationCap,
+  NotebookPen,
+  Layers,
   Gamepad2,
   MessagesSquare,
   House,
@@ -9,20 +10,27 @@ import {
 
 const ITEMS = [
   { to: '/', label: 'בית', icon: House, exact: true },
-  { to: '/stories', label: 'סיפורי האותיות', icon: BookOpen, exact: false },
+  { to: '/stories', label: 'סיפורים', icon: BookOpen, exact: false },
+  { to: '/games/words', label: 'מילים', icon: Layers, exact: true },
+  { to: '/grammar', label: 'דקדוק', icon: NotebookPen, exact: false },
+  { to: '/lessons', label: 'שיחות', icon: MessagesSquare, exact: false },
   { to: '/games', label: 'משחקים', icon: Gamepad2, exact: false },
-  { to: '/grammar', label: 'דקדוק', icon: GraduationCap, exact: false },
-  { to: '/lessons', label: 'שיעורים', icon: MessagesSquare, exact: false },
 ] as const;
 
 export function MainNav() {
+  const words = useRouterState({
+    select: (s) => s.matches.some((m) => m.routeId === '/games/words'),
+  });
   return (
     <nav aria-label="ניווט ראשי" className="main-nav">
       {ITEMS.map(({ to, label, icon: Icon, exact }) => (
         <Link
           key={to}
           to={to}
-          activeOptions={{ exact, includeSearch: false }}
+          activeOptions={{
+            exact: exact || (words && to === '/games'),
+            includeSearch: false,
+          }}
           className="nav-item"
         >
           <Icon className="size-4" aria-hidden="true" />

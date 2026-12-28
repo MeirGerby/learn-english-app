@@ -1,5 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import { LogOut, Settings, UserRound, ChevronRight } from 'lucide-react';
+import {
+  LogOut,
+  Settings,
+  ChartNoAxesColumn,
+  ChevronRight,
+} from 'lucide-react';
 import { useAuth } from '../context/auth-context';
 import { Logo } from './logo';
 import { MainNav } from './main-nav';
@@ -15,6 +20,12 @@ export function TopBar() {
         </Link>
         <MainNav />
         <div className="header-actions">
+          {user && (
+            <Link className="ht-stats" to="/grammar" search={{ view: 'stats' }}>
+              <ChartNoAxesColumn />
+              התקדמות
+            </Link>
+          )}
           <DisplaySettings />
           {user ? (
             <>
@@ -24,8 +35,7 @@ export function TopBar() {
                 </Link>
               )}
               <Link to="/account" aria-label="חשבון" title={user.email}>
-                <UserRound />
-                <bdi className="account-mail">{user.email}</bdi>
+                <span className="ht-avatar">{user.email[0].toUpperCase()}</span>
               </Link>
               <button onClick={signOut} aria-label="התנתקות" title="התנתקות">
                 <LogOut />

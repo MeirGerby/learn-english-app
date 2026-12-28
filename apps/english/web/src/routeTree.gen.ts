@@ -30,6 +30,7 @@ import { Route as GamesSentenceBuilderRouteImport } from './routes/games/sentenc
 import { Route as GamesSpeedRoundRouteImport } from './routes/games/speed-round'
 import { Route as GamesTypeWordRouteImport } from './routes/games/type-word'
 import { Route as GamesWordMatchRouteImport } from './routes/games/word-match'
+import { Route as GamesWordsRouteImport } from './routes/games/words'
 import { Route as LessonsIndexRouteImport } from './routes/lessons/index'
 import { Route as LessonsLessonIdRouteImport } from './routes/lessons/$lessonId'
 
@@ -138,6 +139,11 @@ const GamesWordMatchRoute = GamesWordMatchRouteImport.update({
   path: '/word-match',
   getParentRoute: () => GamesRouteRoute,
 } as any)
+const GamesWordsRoute = GamesWordsRouteImport.update({
+  id: '/words',
+  path: '/words',
+  getParentRoute: () => GamesRouteRoute,
+} as any)
 const LessonsIndexRoute = LessonsIndexRouteImport.update({
   id: '/lessons/',
   path: '/lessons/',
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/games/speed-round': typeof GamesSpeedRoundRoute
   '/games/type-word': typeof GamesTypeWordRoute
   '/games/word-match': typeof GamesWordMatchRoute
+  '/games/words': typeof GamesWordsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/games/': typeof GamesIndexRoute
   '/lessons/': typeof LessonsIndexRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/games/speed-round': typeof GamesSpeedRoundRoute
   '/games/type-word': typeof GamesTypeWordRoute
   '/games/word-match': typeof GamesWordMatchRoute
+  '/games/words': typeof GamesWordsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/games': typeof GamesIndexRoute
   '/lessons': typeof LessonsIndexRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/games/speed-round': typeof GamesSpeedRoundRoute
   '/games/type-word': typeof GamesTypeWordRoute
   '/games/word-match': typeof GamesWordMatchRoute
+  '/games/words': typeof GamesWordsRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/games/': typeof GamesIndexRoute
   '/lessons/': typeof LessonsIndexRoute
@@ -247,6 +256,7 @@ export interface FileRouteTypes {
     | '/games/speed-round'
     | '/games/type-word'
     | '/games/word-match'
+    | '/games/words'
     | '/lessons/$lessonId'
     | '/games/'
     | '/lessons/'
@@ -271,6 +281,7 @@ export interface FileRouteTypes {
     | '/games/speed-round'
     | '/games/type-word'
     | '/games/word-match'
+    | '/games/words'
     | '/lessons/$lessonId'
     | '/games'
     | '/lessons'
@@ -296,6 +307,7 @@ export interface FileRouteTypes {
     | '/games/speed-round'
     | '/games/type-word'
     | '/games/word-match'
+    | '/games/words'
     | '/lessons/$lessonId'
     | '/games/'
     | '/lessons/'
@@ -467,6 +479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesWordMatchRouteImport
       parentRoute: typeof GamesRouteRoute
     }
+    '/games/words': {
+      id: '/games/words'
+      path: '/words'
+      fullPath: '/games/words'
+      preLoaderRoute: typeof GamesWordsRouteImport
+      parentRoute: typeof GamesRouteRoute
+    }
     '/lessons/': {
       id: '/lessons/'
       path: '/lessons'
@@ -493,6 +512,7 @@ interface GamesRouteRouteChildren {
   GamesSpeedRoundRoute: typeof GamesSpeedRoundRoute
   GamesTypeWordRoute: typeof GamesTypeWordRoute
   GamesWordMatchRoute: typeof GamesWordMatchRoute
+  GamesWordsRoute: typeof GamesWordsRoute
   GamesIndexRoute: typeof GamesIndexRoute
 }
 
@@ -505,6 +525,7 @@ const GamesRouteRouteChildren: GamesRouteRouteChildren = {
   GamesSpeedRoundRoute: GamesSpeedRoundRoute,
   GamesTypeWordRoute: GamesTypeWordRoute,
   GamesWordMatchRoute: GamesWordMatchRoute,
+  GamesWordsRoute: GamesWordsRoute,
   GamesIndexRoute: GamesIndexRoute,
 }
 

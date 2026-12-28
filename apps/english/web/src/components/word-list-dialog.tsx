@@ -43,12 +43,21 @@ export function WordListDialog({
   );
 }
 
-function WordPanel({ category }: WordListDialogProps) {
+export function WordPanel({
+  category,
+  standalone = false,
+  onPlay,
+}: WordListDialogProps & {
+  standalone?: boolean;
+  onPlay?: (filter: WordFilter) => void;
+}) {
+  const Title = standalone ? 'h1' : DialogTitle;
+  const Description = standalone ? 'p' : DialogDescription;
   const syncStatus = useContext(SyncStatus);
   const { allWords: words, ready } = useWordPool(category);
   const [filter, setFilter] = useState<WordFilter>('all');
   const [limit, setLimit] = useState(100);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(standalone);
   const { counts, visible, statusOf, markWord, temporaryOnly } = useWordMarks(
     category,
     words,
@@ -58,17 +67,17 @@ function WordPanel({ category }: WordListDialogProps) {
   return (
     <>
       <div className="word-heading">
-        <DialogTitle>
+        <Title>
           <BookOpen aria-hidden="true" />
           כל המילים ·{' '}
           {category === 'mixed' ? 'כל הקטגוריות' : getCategoryLabel(category)}
-        </DialogTitle>
-        <DialogDescription>
+        </Title>
+        <Description>
           {category === 'mixed'
             ? 'תרגול משולב'
             : getBandLabel(getCategoryBand(category))}{' '}
           · {ready ? `${words.length} מילים` : 'טוען...'}
-        </DialogDescription>
+        </Description>
       </div>
       {syncStatus && !editing && (
         <p className="text-center text-sm" role="status">
@@ -84,6 +93,14 @@ function WordPanel({ category }: WordListDialogProps) {
         }}
       />
       <div className="word-toolbar">
+        {onPlay && (
+          <button
+            disabled={!ready || !visible.length}
+            onClick={() => onPlay(filter)}
+          >
+            משחק על הבחירה
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={editing}

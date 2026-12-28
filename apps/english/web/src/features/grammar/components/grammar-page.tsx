@@ -31,10 +31,10 @@ import { Course, Lesson, Quiz, Result } from './course';
 import { Lab, Parts, Structure, Times, People } from './lab';
 import { Dictionary, Practice, Review, Stats, Match } from './practice';
 import { Studio, Custom } from './studio';
-import art from '../clock.svg';
+import art from '../../../assets/flight.svg';
 import '../grammar.css';
 const nav = [
-  ['home', 'בית', House],
+  ['home', 'סקירה', House],
   ['path', 'מסלול הלימוד', Map],
   ['lab', 'מעבדת משפטים', FlaskConical],
   ['practice', 'תרגול', Target],
@@ -310,9 +310,7 @@ export function GrammarPage() {
       <div className="grammar" dir="rtl">
         <header>
           <div className="wrap">
-            <Link className="brand" to="/">
-              <b dir="ltr">Aa</b> HIGHTALK
-            </Link>
+            <strong>דקדוק</strong>
             <nav aria-label="אזור הדקדוק">
               {nav.map(([to, t, Icon]) => (
                 <To key={to} to={to} cls={selected === to ? 'on' : ''}>
@@ -325,15 +323,6 @@ export function GrammarPage() {
               <small className="sync" role="status">
                 {sync}
               </small>
-              {user ? (
-                <Link to="/account" className="avatar" aria-label="חשבון">
-                  {user.email.charAt(0).toUpperCase()}
-                </Link>
-              ) : (
-                <Link to="/login" search={{ redirect: '/grammar' }}>
-                  התחברות
-                </Link>
-              )}
             </div>
           </div>
         </header>
