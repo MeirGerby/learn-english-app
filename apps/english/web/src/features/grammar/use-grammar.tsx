@@ -98,7 +98,7 @@ export function useModel() {
   async function start(title: string, ids: string[], lesson?: number) {
     const run = crypto.randomUUID();
     if (await send({ action: 'start', title, ids, lesson, run }))
-      await go('quiz/' + (lesson ?? 'practice'));
+      await go('quiz/' + (lesson ?? run));
   }
   async function answer(
     question: string,

@@ -208,8 +208,25 @@ export function Quiz() {
     slot = view.split('/')[1],
     run = Object.hasOwn(s.active, slot) ? s.active[slot] : undefined,
     i = run?.answers.length ?? 0;
+  const [initialRun] = useState(run?.id);
   const [seen, setSeen] = useState(run?.answers.length ?? 0);
-  if (!run) return s.result ? <Result /> : <Course />;
+  if (!run) {
+    const result = s.result;
+    if (
+      result &&
+      (String(result.lesson ?? result.id) === slot ||
+        (slot === 'practice' &&
+          result.lesson == null &&
+          result.id === initialRun))
+    )
+      return <Result />;
+    return (
+      <div className="card stack">
+        <h2>התרגול הזה כבר אינו פעיל</h2>
+        <To to="practice">לתרגולים השמורים שלי</To>
+      </div>
+    );
+  }
   const q = questions.get(run.ids[i]),
     exam = run.lesson === 11,
     guided = run.lesson !== undefined && !exam && !i;

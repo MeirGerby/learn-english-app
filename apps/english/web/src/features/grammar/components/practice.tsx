@@ -199,6 +199,7 @@ export function Practice() {
         </button>
       </div>
       <div className="stack block">
+        {Object.keys(s.active).length > 0 && <h3>תרגולים ששמרתי</h3>}
         {Object.entries(s.active).map(([k, r]) => (
           <To key={k} to={'quiz/' + k} cls="listitem between current">
             המשך {r.title} · שאלה {r.answers.length + 1} מתוך {r.ids.length} ←

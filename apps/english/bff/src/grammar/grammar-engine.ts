@@ -27,6 +27,27 @@ const norm = (v: string) =>
     .replace(/\baren't\b/g, 'are not')
     .replace(/[.!?]+$/, '')
     .replace(/\s+/g, ' ');
+// קיצור דו־משמעי נבדק מול המילים בפתרון, בלי להחליף כל מופע של שייכות.
+function matchesAnswer(value: string, solution: string) {
+  const actual = norm(value);
+  const expected = norm(solution);
+  if (actual === expected) return true;
+  const words = expected.split(' ');
+  let index = 0;
+  for (const token of actual.split(' ')) {
+    if (token === words[index]) {
+      index++;
+      continue;
+    }
+    const short = /^(he|she|it)'s$|^(i|you|he|she|it|we|they)'d$/.exec(token);
+    if (!short || (short[1] ?? short[2]) !== words[index]) return false;
+    const auxiliaries = short[1] ? ['is', 'has'] : ['had', 'would'];
+    if (!auxiliaries.includes(words[index + 1]) || index + 2 >= words.length)
+      return false;
+    index += 2;
+  }
+  return index === words.length;
+}
 function diagnosis(q: Keyed, v: string) {
   const a = norm(v),
     s = q.skill;
@@ -72,8 +93,12 @@ export function applyAction(
   if (a.action === 'start') {
     const ids = a.lesson === undefined ? a.ids : course[a.lesson].ids;
     if (ids.some((id) => !bank.has(id) && !sentenceKey(id))) throw conflict();
-    const slot = String(a.lesson ?? 'practice');
-    if (s.active[slot]?.id === a.run || s.result?.id === a.run) return;
+    const slot = String(a.lesson ?? a.run);
+    if (
+      Object.values(s.active).some((run) => run.id === a.run) ||
+      s.result?.id === a.run
+    )
+      return;
     if (a.lesson !== undefined && s.active[slot]) throw conflict();
     s.active[slot] = {
       id: a.run,
@@ -98,7 +123,7 @@ export function applyAction(
       run.ids[run.answers.length] !== a.question)
   )
     throw conflict();
-  const ok = q.accepted.some((answer) => norm(answer) === norm(a.value));
+  const ok = q.accepted.some((answer) => matchesAnswer(a.value, answer));
   if (a.board) {
     const board = a.board;
     if (

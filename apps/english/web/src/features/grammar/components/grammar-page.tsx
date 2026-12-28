@@ -146,6 +146,12 @@ function Home() {
           למעבדת המשפטים
         </To>
       </Heading>
+      {last && last.lesson == null && (
+        <To to={'quiz/' + s.last} cls="listitem between current">
+          המשך {last.title} · שאלה {last.answers.length + 1} מתוך{' '}
+          {last.ids.length} ←
+        </To>
+      )}
       <div className="grid">
         <section className="hero">
           <img className="art" src={art} alt="" />
