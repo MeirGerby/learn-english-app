@@ -282,3 +282,48 @@ export const wordMarks = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.category] })],
 );
+
+export const grammarProgress = pgTable('grammar_progress', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  revision: integer('revision').notNull().default(0),
+  state: jsonb('state').notNull(),
+});
+export const grammarAttempts = pgTable(
+  'grammar_attempts',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id').notNull(),
+    question: text('question').notNull(),
+    session: uuid('session'),
+    answer: text('answer').notNull(),
+    correct: boolean('correct').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.eventId] }),
+    index('grammar_user_time').on(t.userId, t.createdAt),
+  ],
+);
+export const grammarContent = pgTable(
+  'grammar_content',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    series: uuid('series').notNull(),
+    version: integer('version').notNull(),
+    owner: uuid('owner').references(() => users.id, { onDelete: 'set null' }),
+    content: jsonb('content').notNull(),
+    status: text('status').notNull(),
+  },
+  (t) => [
+    uniqueIndex('grammar_published')
+      .on(t.series)
+      .where(sql`status = 'published'`),
+    uniqueIndex('grammar_series_version').on(t.series, t.version),
+  ],
+);

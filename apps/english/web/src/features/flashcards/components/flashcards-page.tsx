@@ -194,7 +194,10 @@ export function FlashcardsPage() {
       <GameHeader
         title={
           <>
-            🗂️ כרטיסיות וחידון <BandBadge band={getCategoryBand(category)} />
+            🗂️ כרטיסיות וחידון{' '}
+            {category !== 'mixed' && (
+              <BandBadge band={getCategoryBand(category)} />
+            )}
           </>
         }
         score={score}

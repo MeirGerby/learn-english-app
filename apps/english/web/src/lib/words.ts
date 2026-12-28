@@ -9,7 +9,10 @@ import { trpcClient } from './trpc';
 // `id` exists only for a word that came from the database. A word from the
 // bundled list has none, so its answers update the score but not the
 // per-word progress.
+export type GameCategory = CategoryKey | 'mixed';
+
 export interface WordEntryWithId extends WordEntry {
+  sourceCategory?: CategoryKey;
   id?: string;
 }
 

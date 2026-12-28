@@ -1,7 +1,11 @@
 import { ErrorComponent } from '@learn-english/ui/components/error-component';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { Toaster } from '@learn-english/ui/components/ui/sonner';
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router';
+import {
+  createRootRouteWithContext,
+  Outlet,
+  useRouterState,
+} from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { Direction } from 'radix-ui';
 import { TopBar } from '../components/top-bar';
@@ -15,10 +19,13 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootLayout() {
+  const grammar = useRouterState({
+    select: (s) => s.matches.some((m) => m.routeId === '/grammar'),
+  });
   return (
     // Radix reads the direction from context, not from <html dir="rtl">.
     <Direction.Provider dir="rtl">
-      <TopBar />
+      {!grammar && <TopBar />}
       <Outlet />
       <Toaster dir="rtl" position="top-center" />
       {import.meta.env.DEV && <TanStackRouterDevtools />}

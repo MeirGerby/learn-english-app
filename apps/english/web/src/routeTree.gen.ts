@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CourseRouteImport } from './routes/course'
 import { Route as GamesRouteRouteImport } from './routes/games/route'
+import { Route as GrammarRouteImport } from './routes/grammar'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaterialsRouteImport } from './routes/materials'
 import { Route as PlacementTestRouteImport } from './routes/placement-test'
@@ -55,6 +56,11 @@ const CourseRoute = CourseRouteImport.update({
 const GamesRouteRoute = GamesRouteRouteImport.update({
   id: '/games',
   path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GrammarRoute = GrammarRouteImport.update({
+  id: '/grammar',
+  path: '/grammar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/course': typeof CourseRoute
+  '/grammar': typeof GrammarRoute
   '/login': typeof LoginRoute
   '/materials': typeof MaterialsRoute
   '/placement-test': typeof PlacementTestRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/course': typeof CourseRoute
+  '/grammar': typeof GrammarRoute
   '/login': typeof LoginRoute
   '/materials': typeof MaterialsRoute
   '/placement-test': typeof PlacementTestRoute
@@ -197,6 +205,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
   '/course': typeof CourseRoute
+  '/grammar': typeof GrammarRoute
   '/login': typeof LoginRoute
   '/materials': typeof MaterialsRoute
   '/placement-test': typeof PlacementTestRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/course'
+    | '/grammar'
     | '/login'
     | '/materials'
     | '/placement-test'
@@ -246,6 +256,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/course'
+    | '/grammar'
     | '/login'
     | '/materials'
     | '/placement-test'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/course'
+    | '/grammar'
     | '/login'
     | '/materials'
     | '/placement-test'
@@ -295,6 +307,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
   CourseRoute: typeof CourseRoute
+  GrammarRoute: typeof GrammarRoute
   LoginRoute: typeof LoginRoute
   MaterialsRoute: typeof MaterialsRoute
   PlacementTestRoute: typeof PlacementTestRoute
@@ -340,6 +353,13 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games'
       preLoaderRoute: typeof GamesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grammar': {
+      id: '/grammar'
+      path: '/grammar'
+      fullPath: '/grammar'
+      preLoaderRoute: typeof GrammarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -498,6 +518,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
   CourseRoute: CourseRoute,
+  GrammarRoute: GrammarRoute,
   LoginRoute: LoginRoute,
   MaterialsRoute: MaterialsRoute,
   PlacementTestRoute: PlacementTestRoute,

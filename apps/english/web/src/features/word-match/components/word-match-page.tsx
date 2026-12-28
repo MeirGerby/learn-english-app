@@ -20,7 +20,7 @@ import {
   shuffle,
   pickRoundWithDistinctTranslations,
 } from '@learn-english/english-contract';
-import type { CategoryKey } from '@learn-english/english-contract';
+import type { GameCategory } from '../../../lib/words';
 
 const PAIR_COUNT = 8;
 const POINTS_PER_MATCH = 10;
@@ -66,7 +66,7 @@ export function WordMatchPage() {
   const [missedWords, setMissedWords] = useState<WordEntryWithId[]>([]);
   const busyRef = useRef(false);
   const pendingPracticeRef = useRef<{
-    category: CategoryKey;
+    category: GameCategory;
     words: WordEntryWithId[];
   } | null>(null);
   const roundStartRef = useRef(0);
@@ -87,9 +87,18 @@ export function WordMatchPage() {
     ) {
       round = pendingPracticeRef.current.words;
     } else {
+      // בתרגול משולב אותה מילה עשויה להופיע בכמה קטגוריות.
+      const unique =
+        category === 'mixed'
+          ? Array.from(
+              new Map(
+                shuffle(words).map((w) => [w.word.toLowerCase(), w]),
+              ).values(),
+            )
+          : words;
       round = pickRoundWithDistinctTranslations(
-        words,
-        Math.min(PAIR_COUNT, words.length),
+        unique,
+        Math.min(PAIR_COUNT, unique.length),
       );
     }
     pendingPracticeRef.current = null;

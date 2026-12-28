@@ -1,3 +1,4 @@
+import { grammarRouter } from './grammar/grammar.router.js';
 import { authRouter } from './auth/auth.router.js';
 import { courseContentRouter } from './course-content/course-content.router.js';
 import { dashboardRouter } from './dashboard/dashboard.router.js';
@@ -15,6 +16,7 @@ import { wordsRouter } from './words/words.router.js';
  * `AppRouter` from here as a type: the real router, not a generated copy.
  */
 export const appRouter = router({
+  grammar: grammarRouter,
   auth: authRouter,
   words: wordsRouter,
   userStats: userStatsRouter,

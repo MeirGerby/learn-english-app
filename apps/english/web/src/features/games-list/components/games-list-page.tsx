@@ -1,3 +1,5 @@
+import { Layers3 } from 'lucide-react';
+import { useMixedUnknownCount } from '../../../hooks/use-word-marks';
 import { WordFilters } from '../../../components/word-filters';
 import { useGameFilter } from '../../../context/game-filter-context';
 import { useState } from 'react';
@@ -97,7 +99,9 @@ const GAMES: {
 
 export function GamesListPage() {
   useDocumentTitle("משחקים | הודיה ג'רבי");
-  const { filter, setFilter } = useGameFilter();
+  const { filter, setFilter, category, setCategory } = useGameFilter();
+  const mixedCount = useMixedUnknownCount();
+  const mixed = category === 'mixed';
   const { user, admin } = useAuth();
   const { unlockedBand, stats, loading: placementLoading } = usePlacement();
   const loggedIn = !!user;
@@ -147,8 +151,49 @@ export function GamesListPage() {
         <section className="w-full max-w-xl mx-auto text-center">
           <h2 className="font-bold mb-2">עם אילו מילים נשחק?</h2>
           <WordFilters value={filter} onChange={setFilter} />
+          <button
+            type="button"
+            aria-pressed={mixed && filter === 'unknown'}
+            className="mixed-practice"
+            onClick={() => {
+              setCategory('mixed');
+              setFilter('unknown');
+            }}
+          >
+            <Layers3 aria-hidden="true" />
+            <span className="flex-1 text-start">
+              <strong className="block">כל המילים שלא ידעתי</strong>
+              <span className="text-sm">
+                {mixed && filter === 'unknown'
+                  ? 'בחרו משחק לתרגול משולב'
+                  : 'מכל הקטגוריות הפתוחות לי'}
+              </span>
+            </span>
+            <b>{mixedCount}</b>
+          </button>
+          {mixed && (
+            <button
+              type="button"
+              className="mt-2 min-h-11 underline underline-offset-4 text-sm"
+              onClick={() => setCategory('basics')}
+            >
+              חזרה לתרגול לפי קטגוריה
+            </button>
+          )}
         </section>
         <StatChips />
+        <Link
+          to="/grammar"
+          className="block mx-auto w-full max-w-xl rounded-2xl border border-border bg-card p-4 text-start hover:border-primary"
+        >
+          <span className="text-sm text-muted-foreground">
+            דקדוק · מסלול לימוד
+          </span>
+          <strong className="block text-lg">
+            הווה פשוט · <bdi>Present Simple</bdi>
+          </strong>
+          שיעורים, מעבדת משפטים ותרגול אישי ←
+        </Link>
 
         {ZONES.map((band) => {
           const zoneLocked = !placementLoading && band > unlockedBand;

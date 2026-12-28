@@ -6,3 +6,5 @@ export * from './achievements.js';
 export * from './lessons.js';
 export * from './word-data.js';
 export * from './schemas.js';
+export * from './grammar.js';
+export * from './grammar-library.js';

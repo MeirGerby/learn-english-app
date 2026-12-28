@@ -19,7 +19,7 @@ import {
   getCategoryKeysForBand,
   shuffle,
 } from '@learn-english/english-contract';
-import type { CategoryKey } from '@learn-english/english-contract';
+import type { GameCategory } from '../../../lib/words';
 
 const ROUND_SIZE = 10;
 const POINTS_PER_CORRECT = 10;
@@ -48,7 +48,7 @@ export function FillBlankPage() {
   const [showResults, setShowResults] = useState(false);
   const answeringRef = useRef(false);
   const pendingPracticeRef = useRef<{
-    category: CategoryKey;
+    category: GameCategory;
     words: WordEntryWithId[];
   } | null>(null);
   const roundScoreRef = useRef(0);

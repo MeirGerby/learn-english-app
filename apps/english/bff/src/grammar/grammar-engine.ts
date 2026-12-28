@@ -1,0 +1,152 @@
+import type {
+  GrammarFeedback,
+  GrammarState,
+  GrammarAction,
+} from '@learn-english/english-contract';
+import { TRPCError } from '@trpc/server';
+import { course, type Keyed } from './grammar-content.js';
+export const conflict = () =>
+  new TRPCError({
+    code: 'CONFLICT',
+    message: 'התרגול השתנה במכשיר אחר. יש לחזור לשאלה העדכנית.',
+  });
+const norm = (v: string) =>
+  v
+    .trim()
+    .toLowerCase()
+    .replace(/[’]/g, "'")
+    .replace(/\bdoesn't\b/g, 'does not')
+    .replace(/\bdon't\b/g, 'do not')
+    .replace(/\bisn't\b/g, 'is not')
+    .replace(/\baren't\b/g, 'are not')
+    .replace(/[.!?]+$/, '')
+    .replace(/\s+/g, ' ');
+function diagnosis(q: Keyed, v: string) {
+  const a = norm(v),
+    s = q.skill;
+  if (!a || a === norm(q.accepted[0])) return q.why;
+  if (
+    /(does|does not) (he |she |it )?(plays|runs|reads|goes|likes|works|studies)/.test(
+      a,
+    ) ||
+    (/does(n't)? .*___/i.test(q.text) && a.endsWith('s'))
+  )
+    return 'הוספתם סיומת פעמיים. המילה does כבר מסמנת גוף שלישי, לכן הפועל שאחריה חוזר לצורת הבסיס.';
+  if (
+    /^(do|does)( not)?$/.test(a) &&
+    /^(do|does)( not)?$/.test(norm(q.accepted[0]))
+  )
+    return 'בחירת פועל העזר תלויה בנושא. עם he, she או it בוחרים does, ועם שאר כינויי הגוף בוחרים do.';
+  if (s === 'כללי כתיב' && q.accepted[0].endsWith('ies'))
+    return 'לפני y יש עיצור. מוחקים את ה־y ומוסיפים ies.';
+  if (s === 'כללי כתיב' && q.accepted[0] === 'plays')
+    return 'לפני y יש תנועה. משאירים את ה־y ומוסיפים s בלבד.';
+  if (s === 'גוף שלישי' && q.accepted[0] === a + 's')
+    return 'חסרה הסיומת s. הנושא הוא יחיד בגוף שלישי ומשפט החיוב דורש את הסיומת.';
+  if (a.endsWith('ing') && s !== 'Present Continuous' && q.verb == null)
+    return 'בחרתם בצורת ing. במשפט הזה מתארים הרגל או עובדה בהווה פשוט.';
+  return q.why;
+}
+
+export function applyAction(
+  s: GrammarState,
+  a: GrammarAction,
+  bank: Map<string, Keyed>,
+  at = Date.now(),
+): GrammarFeedback | undefined {
+  if (a.action === 'lab') {
+    if (a.lab[1] === 16 && ![0, 2].includes(a.lab[3])) throw conflict();
+    s.lab = a.lab;
+    return;
+  }
+  if (a.action === 'mark') {
+    if (a.mark === 'clear') delete s.marks[a.verb];
+    else s.marks[a.verb] = a.mark;
+    return;
+  }
+  if (a.action === 'start') {
+    const ids = a.lesson === undefined ? a.ids : course[a.lesson].ids;
+    if (ids.some((id) => !bank.has(id))) throw conflict();
+    const slot = String(a.lesson ?? 'practice');
+    if (s.active[slot]?.id === a.run || s.result?.id === a.run) return;
+    if (a.lesson !== undefined && s.active[slot]) throw conflict();
+    s.active[slot] = {
+      id: a.run,
+      title: a.lesson === undefined ? a.title : course[a.lesson].title,
+      lesson: a.lesson,
+      ids,
+      answers: [],
+    };
+    s.last = slot;
+    return;
+  }
+  const q = bank.get(a.question);
+  if (!q) throw conflict();
+  const slot = Object.keys(s.active).find(
+    (key) => s.active[key].id === a.session,
+  );
+  const run = slot ? s.active[slot] : undefined;
+  if (
+    a.session &&
+    (!run ||
+      run.answers.length !== a.index ||
+      run.ids[run.answers.length] !== a.question)
+  )
+    throw conflict();
+  const ok = q.accepted.some((answer) => norm(answer) === norm(a.value));
+  if (a.board) {
+    const board = a.board;
+    if (
+      a.session ||
+      new Set(board).size !== 5 ||
+      q.verb == null ||
+      !board.includes(q.verb) ||
+      q.id !== 'verb:' + q.verb + ':1'
+    )
+      throw conflict();
+    if (!s.board || s.board.done.length === 5)
+      s.board = { pairs: board, done: [] };
+    if (
+      s.board.pairs.some((v, i) => board[i] !== v) ||
+      s.board.done.includes(q.verb)
+    )
+      throw conflict();
+    if (ok) s.board.done.push(q.verb);
+  }
+  const guided = run?.lesson != null && run.lesson !== 11 && a.index === 0;
+  const record = {
+    id: q.id,
+    skill: q.skill,
+    prompt: q.text,
+    ok,
+    value: a.value,
+    solution: q.accepted.join(' / '),
+    why: ok ? q.why : diagnosis(q, a.value),
+    at,
+    guided,
+  };
+  const stats = (s.counts['skill:' + q.skill] ??= { total: 0, right: 0 });
+  stats.total++;
+  if (ok) stats.right++;
+  const old = s.review[q.id];
+  const step = !ok
+    ? 0
+    : !old
+      ? 1
+      : Math.min(5, old.step + Number(old.time <= at));
+  if (!ok || !old || old.time <= at)
+    s.review[q.id] = { step, time: at + [0, 1, 3, 7, 14, 30][step] * 86400000 };
+  s.history = [record, ...s.history].slice(0, 100);
+  if (run && slot) {
+    run.answers.push(record);
+    s.last = slot;
+    if (run.answers.length === run.ids.length) {
+      if (run.lesson !== undefined && !s.done.includes(run.lesson))
+        s.done.push(run.lesson);
+      s.result = run;
+      delete s.active[slot];
+      s.last = Object.keys(s.active).at(-1);
+    }
+  }
+  return record;
+}

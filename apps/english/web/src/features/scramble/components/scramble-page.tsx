@@ -22,7 +22,7 @@ import {
   getCategoryKeysUpToBand,
   shuffle,
 } from '@learn-english/english-contract';
-import type { CategoryKey } from '@learn-english/english-contract';
+import type { GameCategory } from '../../../lib/words';
 
 const SESSION_SIZE = 10;
 const CATEGORIES = getCategoryKeys();
@@ -78,7 +78,7 @@ export function ScramblePage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const answeringRef = useRef(false);
   const pendingPracticeRef = useRef<{
-    category: CategoryKey;
+    category: GameCategory;
     words: WordEntryWithId[];
   } | null>(null);
   const roundScoreRef = useRef(0);
@@ -219,7 +219,10 @@ export function ScramblePage() {
       <GameHeader
         title={
           <>
-            🔤 ערבוב מילים <BandBadge band={getCategoryBand(category)} />
+            🔤 ערבוב מילים{' '}
+            {category !== 'mixed' && (
+              <BandBadge band={getCategoryBand(category)} />
+            )}
           </>
         }
         score={score}

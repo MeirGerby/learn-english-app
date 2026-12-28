@@ -1,20 +1,20 @@
 import { createContext, useContext, useState } from 'react';
 import { Outlet } from '@tanstack/react-router';
-import type { CategoryKey } from '@learn-english/english-contract';
+import type { GameCategory } from '../lib/words';
 import type { WordFilter } from '../hooks/use-word-marks';
 
 type GameSelection = {
   filter: WordFilter;
   setFilter: (value: WordFilter) => void;
-  category: CategoryKey;
-  setCategory: (value: CategoryKey) => void;
+  category: GameCategory;
+  setCategory: (value: GameCategory) => void;
 };
 
 const GameFilterContext = createContext<GameSelection | null>(null);
 
 export function GamesLayout() {
   const [filter, setFilter] = useState<WordFilter>('all');
-  const [category, setCategory] = useState<CategoryKey>('basics');
+  const [category, setCategory] = useState<GameCategory>('basics');
   return (
     <GameFilterContext.Provider
       value={{ filter, setFilter, category, setCategory }}

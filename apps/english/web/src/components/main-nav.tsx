@@ -1,10 +1,17 @@
 import { Link } from '@tanstack/react-router';
-import { Gamepad2, MessagesSquare, House, BookOpen } from 'lucide-react';
+import {
+  GraduationCap,
+  Gamepad2,
+  MessagesSquare,
+  House,
+  BookOpen,
+} from 'lucide-react';
 
 const ITEMS = [
   { to: '/', label: 'בית', icon: House, exact: true },
   { to: '/stories', label: 'סיפורי האותיות', icon: BookOpen, exact: false },
   { to: '/games', label: 'משחקים', icon: Gamepad2, exact: false },
+  { to: '/grammar', label: 'דקדוק', icon: GraduationCap, exact: false },
   { to: '/lessons', label: 'שיעורים', icon: MessagesSquare, exact: false },
 ] as const;
 

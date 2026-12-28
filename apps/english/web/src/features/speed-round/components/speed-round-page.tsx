@@ -22,7 +22,7 @@ import {
   shuffle,
   pickDistractors,
 } from '@learn-english/english-contract';
-import type { CategoryKey } from '@learn-english/english-contract';
+import type { GameCategory } from '../../../lib/words';
 
 const ROUND_SIZE = 12;
 const TIME_PER_QUESTION_MS = 6000;
@@ -79,7 +79,7 @@ export function SpeedRoundPage() {
   // unrelated round. See CLAUDE.md rule 100 for the same fix already
   // proven in FillBlankPage.tsx.
   const pendingPracticeRef = useRef<{
-    category: CategoryKey;
+    category: GameCategory;
     words: WordEntryWithId[];
   } | null>(null);
   // Tracks when the current round started, purely for the recordGameCompleted
@@ -230,7 +230,10 @@ export function SpeedRoundPage() {
       <GameHeader
         title={
           <>
-            ⏱️ סבב מהיר <BandBadge band={getCategoryBand(category)} />
+            ⏱️ סבב מהיר{' '}
+            {category !== 'mixed' && (
+              <BandBadge band={getCategoryBand(category)} />
+            )}
           </>
         }
         score={score}

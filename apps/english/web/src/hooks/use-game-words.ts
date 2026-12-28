@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
-import type { CategoryKey } from '@learn-english/english-contract';
+import {
+  getCategoryKeysUpToBand,
+  type CategoryKey,
+} from '@learn-english/english-contract';
 import { useGameFilter } from '../context/game-filter-context';
-import { loadWords, type WordEntryWithId } from '../lib/words';
+import { usePlacement } from '../context/placement-context';
+import {
+  type GameCategory,
+  loadWords,
+  type WordEntryWithId,
+} from '../lib/words';
 import { useWordMarks } from './use-word-marks';
 
 const empty: WordEntryWithId[] = [];
@@ -17,27 +25,11 @@ export function useGameWords(
     filter,
     setFilter,
   } = useGameFilter();
-  const category = categories.includes(selected) ? selected : categories[0];
-  const [loaded, setLoaded] = useState<{
-    category: CategoryKey;
-    round: number;
-    words: WordEntryWithId[];
-  }>();
-
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    void loadWords(category).then((words) => {
-      if (!cancelled) setLoaded({ category, round, words });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [category, round, enabled]);
-
-  const ready =
-    enabled && loaded?.category === category && loaded.round === round;
-  const allWords = ready ? loaded.words : empty;
+  const category =
+    selected === 'mixed' || categories.includes(selected)
+      ? selected
+      : categories[0];
+  const { ready, allWords } = useWordPool(category, round, enabled);
   const marks = useWordMarks(category, allWords, filter);
   return {
     ...marks,
@@ -48,6 +40,45 @@ export function useGameWords(
     setFilter,
     ready,
   };
+}
+export function useWordPool(category: GameCategory, round = 0, enabled = true) {
+  const { unlockedBand } = usePlacement();
+  const [loaded, setLoaded] = useState<{
+    category: GameCategory;
+    band: number;
+    round: number;
+    words: WordEntryWithId[];
+  }>();
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const pool =
+      category === 'mixed'
+        ? Promise.all(
+            getCategoryKeysUpToBand(unlockedBand).map(async (key) =>
+              (await loadWords(key)).map((word) => ({
+                ...word,
+                sourceCategory: key,
+              })),
+            ),
+          ).then((groups) => groups.flat())
+        : loadWords(category);
+    void pool.then((words) => {
+      if (!cancelled) setLoaded({ category, round, words, band: unlockedBand });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [category, round, enabled, unlockedBand]);
+
+  const ready =
+    enabled &&
+    loaded?.category === category &&
+    loaded.round === round &&
+    loaded.band === unlockedBand;
+  const allWords = ready ? loaded.words : empty;
+  return { ready, allWords };
 }
 
 // אם אין ארבע תשובות שונות, משלימים רק את האפשרויות השגויות מהקטגוריה.

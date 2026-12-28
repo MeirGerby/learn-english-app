@@ -1,3 +1,4 @@
+import { GrammarService } from './grammar/grammar.service.js';
 import {
   type BaseCradle,
   createBaseBffRegistrations,
@@ -27,6 +28,7 @@ export interface Cradle extends BaseCradle<ServerEnv> {
   courseContentService: CourseContentService;
   feedbackService: FeedbackService;
   materialsService: MaterialsService;
+  grammarService: GrammarService;
   lessonsService: LessonsService;
   letterUnitsService: LetterUnitsService;
 }
@@ -48,6 +50,7 @@ export function createAppContainer(
     courseContentService: asClass(CourseContentService).singleton(),
     feedbackService: asClass(FeedbackService).singleton(),
     materialsService: asClass(MaterialsService).singleton(),
+    grammarService: asClass(GrammarService).singleton(),
     lessonsService: asClass(LessonsService).singleton(),
     letterUnitsService: asClass(LetterUnitsService).singleton(),
   });
