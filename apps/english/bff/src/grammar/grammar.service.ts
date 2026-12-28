@@ -5,6 +5,7 @@ import {
   grammarContent,
 } from '@learn-english/db';
 import {
+  parseForm,
   emptyGrammar,
   GrammarState,
   GrammarVersion,
@@ -103,8 +104,9 @@ export class GrammarService {
       }
       const custom =
         a.action === 'answer'
-          ? !questions.has(a.question)
-          : a.action === 'start' && a.ids.some((id) => !questions.has(id));
+          ? !questions.has(a.question) && !parseForm(a.question)
+          : a.action === 'start' &&
+            a.ids.some((id) => !questions.has(id) && !parseForm(id));
       const feedback = applyAction(
         state,
         a,

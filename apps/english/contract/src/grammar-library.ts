@@ -172,4 +172,11 @@ export const tenses = [
   'Past Simple',
   'Future Simple',
   'Present Perfect',
+  'Past Continuous',
+  'Past Perfect',
+  'Future Continuous',
+  'Present Perfect Continuous',
+  'Past Perfect Continuous',
+  'Future Perfect',
+  'Future Perfect Continuous',
 ];

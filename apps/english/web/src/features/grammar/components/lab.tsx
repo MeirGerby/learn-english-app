@@ -1,272 +1,406 @@
 import { useState } from 'react';
 import {
+  buildSentence,
   parts,
+  people,
+  periods,
   verbs,
-  tails,
   tenses,
+  tenseGroups,
+  tenseInfo,
+  modes,
+  gapId,
+  subjectForm,
+  uncommon,
   type GrammarState,
 } from '@learn-english/english-contract';
-import { Back, Heading, To, useGrammar, colors } from '../use-grammar';
+import { Back, Heading, To, useGrammar, colors, shuffle } from '../use-grammar';
 type Combo = GrammarState['lab'];
-const subjects = ['I', 'You', 'She', 'He', 'It', 'We', 'They'],
-  forms = ['חיוב', 'שלילה', 'שאלה'],
-  pron = ['אני', 'אתם', 'היא', 'הוא', 'הוא / היא', 'אנחנו', 'הם'];
-export function sentence([s, v, f, t]: Combo) {
-  const sub = subjects[s],
-    third = [2, 3, 4].includes(s),
-    be = s === 0 ? 'am' : third ? 'is' : 'are',
-    w = verbs[v];
-  const pastBe = s === 0 || third ? 'was' : 'were';
-  let time = ['every day', 'right now', 'yesterday', 'tomorrow', 'many times'][
-      t
-    ],
-    aux = [third ? 'does' : 'do', be, 'did', 'will', third ? 'has' : 'have'][t],
-    verb = [!f && third ? w[3] : w[0], w[4], f ? w[0] : w[1], w[0], w[2]][t],
-    rest = tails[v],
-    why = [
-      'בחיוב רק גוף שלישי יחיד משנה את צורת הפועל.',
-      'בפעולה שמתרחשת עכשיו משתמשים ב־am, is או are ובסיומת ing.',
-      'במשפט חיובי בעבר משתמשים ב־V2. בשלילה ובשאלה באים did וצורת הבסיס.',
-      'אחרי will משתמשים בצורת הבסיס של הפועל.',
-      'אחרי have או has משתמשים ב־V3. כאן מספרים על ניסיון עד היום.',
-    ][t];
-  if (t === 0) {
-    if (f)
-      why = `עם ${sub} משתמשים ב־${aux}. הפועל הראשי נשאר בצורת הבסיס ${w[0]}.`;
-    else if (third)
-      why =
-        v === 2
-          ? 'לפני y יש עיצור, לכן מחליפים את y ב־ies.'
-          : v === 3 || v === 4
-            ? 'לפועל הזה מוסיפים es בגוף שלישי יחיד.'
-            : 'עם he, she, it מוסיפים כאן s לפועל.';
-  }
-  if (v === 16) {
-    aux = t === 2 ? pastBe : be;
-    rest = 'happy';
-    verb = '';
-    why = 'עם To Be לא מוסיפים do או does. בשאלה מעבירים את הפועל להתחלה.';
-    time = t === 0 ? 'at home' : 'yesterday';
-  } else if (!f && (t === 0 || t === 2)) aux = '';
-  const pieces: [string, number][] = [];
-  const add = (x: string, k: number) => {
-    if (x) pieces.push([x, k]);
-  };
-  if (f === 2) add(aux[0].toUpperCase() + aux.slice(1), 4);
-  add(f === 2 && s !== 0 ? sub.toLowerCase() : sub, 0);
-  if (f !== 2)
-    add(
-      f === 1
-        ? aux === 'am'
-          ? 'am not'
-          : aux === 'will'
-            ? "won't"
-            : aux + "n't"
-        : aux,
-      4,
-    );
-  add(verb, 1);
-  add(rest, 2);
-  add(time + (f === 2 ? '?' : '.'), 3);
-  return { pieces, why, text: pieces.map((p) => p[0]).join(' ') };
+const order = tenseGroups.flat();
+function group(t: number) {
+  return tenseGroups.findIndex((g) => g.includes(t));
 }
-
-function Choices({
-  items,
-  selected,
+function Choose({
+  list,
+  idx,
   onPick,
   rtl = false,
 }: {
-  items: string[];
-  selected: number;
+  list: string[];
+  idx: number;
   onPick: (i: number) => void;
   rtl?: boolean;
 }) {
   return (
     <div className="chips" dir={rtl ? 'rtl' : 'ltr'}>
-      {items.map((s, i) => (
+      {list.map((x, i) => (
         <button
-          key={s}
-          aria-pressed={selected === i}
-          className={selected === i ? 'on' : ''}
+          key={x}
+          className={i === idx ? 'on' : ''}
+          aria-pressed={i === idx}
           onClick={() => onPick(i)}
         >
-          {s}
+          {x}
         </button>
       ))}
     </div>
   );
 }
-export function Lab() {
-  const { state, view, user, send, busy } = useGrammar(),
-    idx = Number(view.split('/')[1]);
-  const [local, set] = useState<Combo | undefined>(
-      view.startsWith('lab/time')
-        ? [2, 0, 0, Math.min(4, Number(view.slice(-1)) || 0)]
-        : Number.isInteger(idx)
-          ? [
-              idx === 1 ? 6 : 2,
-              idx === 7 ? 16 : idx === 3 ? 2 : 0,
-              idx === 4 ? 1 : [5, 6].includes(idx) ? 2 : 0,
-              0,
-            ]
-          : undefined,
+function VerbSelect({
+  value,
+  change,
+}: {
+  value: number;
+  change: (v: number) => void;
+}) {
+  return (
+    <label>
+      בחירת פועל
+      <select
+        dir="ltr"
+        value={value}
+        onChange={(e) => change(Number(e.target.value))}
+      >
+        {verbs.map((v, i) => (
+          <option value={i} key={v[0]}>
+            {v[0]} · {v[5]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+export function drill(t: number, v?: number) {
+  const candidates = shuffle(
+    verbs.map((_, i) => i).filter((i) => !uncommon(i, t)),
+  );
+  const subjects = shuffle([0, 1, 2, 3, 5, 6]);
+  return Array.from({ length: 12 }, (_, i) =>
+    subjectForm(
+      subjects[(i + Math.floor(i / 6)) % 6],
+      t,
+      v ?? candidates[i],
+      i % 3,
     ),
-    [role, explain] = useState<number>();
-  const combo = local ?? state.lab,
-    [s, v, f, t] = combo,
-    z = sentence(combo),
-    be = v === 16;
-  const labels = [
-    'נושא',
-    'פועל',
-    'השלמה',
-    'תיאור זמן',
-    be ? 'פועל' : 'פועל עזר',
-  ];
-  const explanations = [
-    'מי מבצע את הפעולה? כאן הנושא הוא ' + pron[s],
-    'הפעולה במשפט · ' + verbs[v][5],
-    be
-      ? 'תואר המתאר את הנושא'
-      : 'מידע שמשלים את הפעולה, למשל מה עושים או איפה.',
-    'מתי או באיזו תדירות הפעולה מתרחשת?',
-    be
-      ? 'הפועל To Be מקשר את הנושא לתיאור שלו.'
-      : 'פועל העזר מסמן את הזמן או את צורת המשפט.',
-  ];
-  async function change(i: number, n: number) {
-    const lab: Combo = [...combo];
-    lab[i] = n;
-    if (i === 1 && n === 16) lab[3] = 0;
-    explain(undefined);
-    set(lab);
-    if (user && (await send({ action: 'lab', lab }))) set(undefined);
-  }
+  );
+}
+function gaps(t: number) {
+  return shuffle(verbs.map((_, i) => i).filter((i) => !uncommon(i, t)))
+    .slice(0, 10)
+    .map((v, i) => gapId([2, 6, 0, 3, 5, 1][i % 6], t, v));
+}
+function drillVerb(v: number) {
+  return order
+    .filter((t) => !uncommon(v, t))
+    .flatMap((t, i) =>
+      modes.map((_, f) =>
+        subjectForm([0, 1, 2, 3, 5, 6][(i + f) % 6], t, v, f),
+      ),
+    );
+}
+function Examples({ s, t, v }: { s: number; t: number; v: number }) {
+  return (
+    <div className="stack">
+      {modes.map((label, f) => {
+        const x = buildSentence(s, t, v, f);
+        return (
+          <div className="sample" key={label}>
+            <span className="tag">{label}</span>
+            <div dir="ltr">
+              <small>{x.template}</small>
+              <div lang="en">{x.text}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Matrix({
+  s,
+  t,
+  v,
+  f,
+}: {
+  s: number;
+  t: number;
+  v: number;
+  f: number;
+}) {
+  const { start } = useGrammar();
   return (
     <>
-      {Number.isInteger(idx) ? (
-        <Back to={'lesson/' + idx} text="חזרה לשיעור" />
-      ) : (
-        <Back />
-      )}
-      <Heading
-        title="מעבדת משפטים"
-        sub="שנו רכיב ובדקו מה קורה למשפט. לחיצה על חלק צבעוני תגלה את התפקיד שלו."
-      />
-      <fieldset className="card stack lab" disabled={busy}>
-        <Choices
-          items={be ? [tenses[0], tenses[2]] : tenses}
-          selected={be ? t / 2 : t}
-          onPick={(n) => void change(3, be ? n * 2 : n)}
-        />
-        <div className="focus">
-          <div className="tokens" dir="ltr">
-            {z.pieces.map(([x, k]) => (
-              <button
-                key={k}
-                style={{
-                  background: [
-                    '#d4e7fa',
-                    '#dbedbb',
-                    '#ffe2a9',
-                    '#e8def7',
-                    '#ffddcd',
-                  ][k],
-                }}
-                onClick={() => explain(k)}
-              >
-                {x}
-                <small dir="rtl">{labels[k]}</small>
-              </button>
-            ))}
-          </div>
-          <p aria-live="polite">{role == null ? z.why : explanations[role]}</p>
-        </div>
-        <div className="dual stack">
-          <div>
-            <h3>מי הנושא?</h3>
-            <Choices
-              items={subjects}
-              selected={s}
-              onPick={(i) => void change(0, i)}
-            />
-          </div>
-          <div>
-            <h3>צורת המשפט</h3>
-            <Choices
-              rtl
-              items={forms}
-              selected={f}
-              onPick={(i) => void change(2, i)}
-            />
-          </div>
-        </div>
-        <div>
-          <h3>בחירת פועל</h3>
-          <Choices
-            items={[...verbs.slice(0, 11).map((w) => w[0]), 'be']}
-            selected={be ? 11 : v}
-            onPick={(i) => void change(1, i === 11 ? 16 : i)}
-          />
-        </div>
-      </fieldset>
-      <h2 className="section">אותו רעיון בצורות שונות</h2>
-      <div className="stack">
-        {forms.map((x, i) => (
-          <div key={x} className="between listitem">
-            <b>{x}</b>
-            <bdi>{sentence([s, v, i, t]).text}</bdi>
-          </div>
+      <div className="between section">
+        <h2>
+          כל ההטיות של <bdi>{verbs[v][0]}</bdi>
+        </h2>
+        <button
+          className="btn"
+          onClick={() => start('תרגול · ' + verbs[v][0], drillVerb(v))}
+        >
+          תרגול בכל הזמנים
+        </button>
+      </div>
+      <p>
+        בכל שורה אפשר לפתוח את שבעת הגופים בחיוב, בשלילה ובשאלה. הצורות הנדירות
+        מסומנות ומוחרגות מסבבי המשפטים.
+      </p>
+      <div className="stack block">
+        {order.map((i) => (
+          <details key={i} className={i === t ? 'current' : ''}>
+            <summary>
+              <bdi>{tenses[i]}</bdi> · {tenseInfo[i][0]}
+              <div dir="ltr" className="matrix-title">
+                {buildSentence(s, i, v, f).clause}
+              </div>
+              {uncommon(v, i) && <small>שימוש נדיר</small>}
+            </summary>
+            <p className="block">
+              {tenseInfo[i][1]}{' '}
+              {uncommon(v, i) && buildSentence(s, i, v, f).note}
+            </p>
+            <div className="verb-grid" dir="ltr">
+              {people.map(([person], j) => (
+                <div key={person}>
+                  {modes.map((label, k) => (
+                    <div key={k}>
+                      <small dir="rtl">{label}</small>
+                      {buildSentence(j, i, v, k).clause}
+                      {k === 2 ? '?' : ''}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </details>
         ))}
       </div>
     </>
   );
 }
+export function Lab() {
+  const { state, view, user, send, busy, start } = useGrammar(),
+    arg = view.split('/')[1],
+    idx = Number(arg),
+    fromLesson = Number.isInteger(idx) && idx >= 0 && idx < 12;
+  const [local, set] = useState<Combo | undefined>(() => {
+      if (arg && /^pick[0-6]-[0-9]{1,2}-(?:[0-9]|1[01])$/.test(arg)) {
+        const [s, v, t] = arg.slice(4).split('-').map(Number);
+        return [s, v, 0, t];
+      }
+      if (fromLesson)
+        return [
+          idx === 1 ? 6 : 2,
+          idx === 7 ? 16 : idx === 3 ? 2 : 0,
+          idx === 4 ? 1 : [5, 6].includes(idx) ? 2 : 0,
+          0,
+        ];
+      if (arg && /^verb\d{1,2}$/.test(arg))
+        return [state.lab[0], Number(arg.slice(4)), state.lab[2], state.lab[3]];
+      return undefined;
+    }),
+    [role, explain] = useState<number>();
+  const combo = local ?? state.lab,
+    [s, v, f, t] = combo,
+    z = buildSentence(s, t, v, f),
+    period = group(t);
+  async function change(i: number, n: number) {
+    const lab: Combo = [...combo];
+    lab[i] = n;
+    set(lab);
+    explain(undefined);
+    if (user) {
+      const saved = await send({ action: 'lab', lab });
+      if (saved) set(undefined);
+    }
+  }
+  const labels = [
+    'פועל עזר',
+    'נושא',
+    'פועל עזר',
+    'שלילה',
+    'פועל',
+    'השלמה',
+    'זמן',
+  ];
+  const notes = [
+    'בשאלה מעבירים את פועל העזר הראשון לפני הנושא.',
+    people[s][1] + ' · הנושא קובע את ההתאמה לפועל.',
+    z.note,
+    'המילה not באה אחרי פועל העזר הראשון.',
+    verbs[v][5] + ' · ' + z.note,
+    'המשך המשפט משלים את משמעות הפועל.',
+    'ביטוי הזמן מתאים להקשר. הוא אינו קובע לבדו את הזמן הדקדוקי.',
+  ];
+  if (v === 16 && [0, 2].includes(t)) {
+    labels[0] = 'פועל';
+    labels[2] = 'פועל';
+    notes[0] = z.note;
+  }
+  return (
+    <>
+      {fromLesson ? <Back to={'lesson/' + idx} text="חזרה לשיעור" /> : <Back />}
+      <Heading
+        title="מעבדת משפטים"
+        sub="בחרו זמן, גוף ופועל. לחיצה על חלק במשפט תסביר את תפקידו."
+      >
+        <To to="people" cls="btn outline">
+          גופים ושייכות
+        </To>
+      </Heading>
+      <fieldset className="card lab stack" disabled={busy}>
+        <Choose
+          rtl
+          list={periods}
+          idx={period}
+          onPick={(p) =>
+            void change(3, tenseGroups[p][tenseGroups[period].indexOf(t)])
+          }
+        />
+        <Choose
+          list={tenseGroups[period].map((i) => tenses[i])}
+          idx={tenseGroups[period].indexOf(t)}
+          onPick={(i) => void change(3, tenseGroups[period][i])}
+        />
+        <div className="focus">
+          <strong>
+            {tenseInfo[t][0]} · {modes[f]}
+          </strong>
+          <div className="formula" dir="ltr">
+            {z.template}
+          </div>
+          <div className="tokens" dir="ltr">
+            {z.parts.map(
+              (part, k) =>
+                part && (
+                  <button
+                    key={k}
+                    style={{
+                      background: [
+                        '#ffd9c3',
+                        '#d4e7fa',
+                        '#ffd9c3',
+                        '#f8d2cf',
+                        '#dbedbb',
+                        '#ffe2a9',
+                        '#e8def7',
+                      ][k],
+                    }}
+                    onClick={() => explain(k)}
+                  >
+                    {part}
+                    {k === 6 ? z.end : ''}
+                    <small dir="rtl">{labels[k]}</small>
+                  </button>
+                ),
+            )}
+          </div>
+          <p aria-live="polite">{role === undefined ? z.note : notes[role]}</p>
+        </div>
+        <div className="dual stack">
+          <div>
+            <h3>מי הנושא?</h3>
+            <Choose
+              list={people.map((p) => p[0])}
+              idx={s}
+              onPick={(n) => void change(0, n)}
+            />
+          </div>
+          <div>
+            <h3>צורת המשפט</h3>
+            <Choose
+              rtl
+              list={modes}
+              idx={f}
+              onPick={(n) => void change(2, n)}
+            />
+          </div>
+        </div>
+        <VerbSelect value={v} change={(n) => void change(1, n)} />
+        <div className="forms" dir="ltr">
+          {verbs[v].slice(0, 5).map((x, i) => (
+            <div className="pill" key={i}>
+              <small>{['V1', 'V2', 'V3', 'He / She / It', 'V-ing'][i]}</small>
+              {x}
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <div className="between section">
+        <h2>אותו רעיון בשלוש צורות</h2>
+        {!uncommon(v, t) && (
+          <button
+            className="btn"
+            onClick={() => start(tenses[t] + ' · ' + verbs[v][0], drill(t, v))}
+          >
+            תרגול בזמן הזה
+          </button>
+        )}
+      </div>
+      <Examples s={s} t={t} v={v} />
+      <Matrix s={s} t={t} v={v} f={f} />
+    </>
+  );
+}
 export function Times() {
-  const { start, user, send, go } = useGrammar();
+  const { state, start, user, send, go } = useGrammar(),
+    [s, set] = useState(state.lab[0]),
+    [v, choose] = useState(0),
+    [period, select] = useState(0);
   return (
     <>
       <Back />
       <Heading
-        title="זמנים באנגלית"
-        sub="מסלול מלא בהווה פשוט וארבע טעימות להשוואה."
-      />
-      <div className="stack">
-        <To to="path" cls="listitem between current">
-          <b>Present Simple</b>הווה פשוט · 12 שיעורים ←
-        </To>
-        {tenses.slice(1).map((name, i) => (
-          <section className="card stack" key={name}>
+        title="12 הזמנים באנגלית"
+        sub="בחרו גוף ופועל כדי להשוות בין התבניות והדוגמאות."
+      >
+        <To to="path">מסלול הווה פשוט</To>
+      </Heading>
+      <div className="card stack">
+        <Choose rtl list={periods} idx={period} onPick={select} />
+        <Choose list={people.map((p) => p[0])} idx={s} onPick={set} />
+        <VerbSelect value={v} change={choose} />
+        <div className="soft round">
+          Subject הוא הנושא. V1 היא צורת הבסיס, V2 היא צורת העבר, V3 היא צורת
+          הבינוני השלישי ו־V-ing היא צורת הפועל בסיומת ing. שלוש הנקודות מייצגות
+          את המשך המשפט.
+        </div>
+      </div>
+      <div className="stack block">
+        {tenseGroups[period].map((t) => (
+          <section className="card stack" key={t}>
             <div className="between">
-              <h2>{name}</h2>
-              <span className="tag">
-                {['הווה ממושך', 'עבר פשוט', 'עתיד פשוט', 'הווה מושלם'][i]}
-              </span>
+              <h2>{tenses[t]}</h2>
+              <span className="tag">{tenseInfo[t][0]}</span>
             </div>
-            <p>{sentence([2, 0, 0, i + 1]).why}</p>
-            {forms.map((x, f) => (
-              <div dir="ltr" key={x}>
-                {sentence([2, 0, f, i + 1]).text}
-              </div>
-            ))}
+            <p>{tenseInfo[t][1]}</p>
+            {uncommon(v, t) && (
+              <div className="round bad">{buildSentence(s, t, v, 0).note}</div>
+            )}
+            <Examples s={s} t={t} v={v} />
             <div className="links">
               <button
-                className="btn"
-                onClick={() => start(name, ['time:' + i])}
+                className="btn outline"
+                onClick={() => start(tenses[t], gaps(t))}
               >
-                שאלת תרגול
+                השלמת 10 משפטים
+              </button>
+              <button
+                className="btn"
+                onClick={() => start(tenses[t], drill(t))}
+              >
+                כתיבת 12 משפטים
               </button>
               <button
                 className="btn outline"
                 onClick={() => {
                   if (user)
-                    void send({ action: 'lab', lab: [2, 0, 0, i + 1] }).then(
+                    void send({ action: 'lab', lab: [s, v, 0, t] }).then(
                       (ok) => {
                         if (ok) void go('lab');
                       },
                     );
-                  else void go('lab/time' + (i + 1));
+                  else void go('lab/pick' + [s, v, t].join('-'));
                 }}
               >
                 פתיחה במעבדה
@@ -274,6 +408,113 @@ export function Times() {
             </div>
           </section>
         ))}
+      </div>
+    </>
+  );
+}
+export function People() {
+  const { start, data } = useGrammar(),
+    [s, pick] = useState(0),
+    p = people[s];
+  const ids = data.questions
+    .filter((q) => q.id.startsWith('person:'))
+    .map((q) => q.id);
+  return (
+    <>
+      <Back />
+      <Heading
+        title="גופים, כינויי גוף ושייכות"
+        sub="בחרו גוף כדי לראות איך הוא משתנה לפי התפקיד שלו במשפט."
+      >
+        <button
+          className="btn"
+          disabled={!ids.length}
+          onClick={() => start('גופים ושייכות', shuffle(ids))}
+        >
+          תרגול כל הגופים
+        </button>
+      </Heading>
+      <div className="card stack">
+        <Choose list={people.map((row) => row[0])} idx={s} onPick={pick} />
+        <h2>
+          {p[0]} · {p[1]}
+        </h2>
+        {[
+          'נושא · מי עושה את הפעולה?',
+          'מושא · על מי פועלים?',
+          'שייכות לפני שם עצם',
+          'שייכות עצמאית',
+          'כינוי חוזר או מדגיש',
+        ].map((x, i) => (
+          <div className="between sample" key={x}>
+            <div>
+              <small>{x}</small>
+              <h3 dir="ltr">{p[[0, 2, 3, 4, 5][i]]}</h3>
+            </div>
+            <bdi>
+              {
+                [
+                  p[0] + (s >= 2 && s <= 4 ? ' plays.' : ' play.'),
+                  'Look at ' + p[2] + '.',
+                  p[3] + ' book',
+                  s === 4
+                    ? 'בדרך כלל אין צורה עצמאית'
+                    : 'The book is ' + p[4] + '.',
+                  p[0] + ' did it ' + p[5].split(' / ')[0] + '.',
+                ][i]
+              }
+            </bdi>
+          </div>
+        ))}
+        <div className="round soft">
+          לפני שם עצם אומרים <bdi>my book</bdi>. כשהשם כבר מובן אומרים{' '}
+          <bdi>It is mine.</bdi> הצורה <bdi>its</bdi> מציינת שייכות, ואילו{' '}
+          <bdi>it's</bdi> היא קיצור של <bdi>it is</bdi> או <bdi>it has</bdi>.
+        </div>
+        <button
+          className="btn outline"
+          disabled={!ids.length}
+          onClick={() =>
+            start(
+              'תרגול · ' + p[0],
+              ids.filter((id) => id.startsWith('person:' + s + ':')),
+            )
+          }
+        >
+          תרגול הגוף שנבחר
+        </button>
+      </div>
+      <h2 className="section">טבלת הגופים</h2>
+      <div className="card tablebox">
+        <table dir="ltr">
+          <thead>
+            <tr>
+              {['נושא', 'מושא', 'לפני שם עצם', 'שייכות עצמאית', 'חוזר'].map(
+                (x) => (
+                  <th key={x}>{x}</th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {people.map((row, i) => (
+              <tr key={i} className={i === s ? 'soft' : ''}>
+                {[0, 2, 3, 4, 5].map((j) => (
+                  <td key={j}>{row[j]}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="card stack block">
+        <h3>שייכות עם שמות</h3>
+        <p>
+          ביחיד מוסיפים גרש ו־s כמו <bdi>Maya’s book</bdi>. ברבים שמסתיימים ב־s
+          מוסיפים גרש בלבד כמו <bdi>the students’ books</bdi>. ברבים חריגים
+          מוסיפים גרש ו־s כמו <bdi>the children’s room</bdi>.
+        </p>
+        <To to="lab">למעבדת המשפטים</To>
       </div>
     </>
   );

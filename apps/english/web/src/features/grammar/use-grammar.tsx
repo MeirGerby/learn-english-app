@@ -9,6 +9,7 @@ import {
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+  sentencePrompt,
   emptyGrammar,
   type GrammarAction,
   type GrammarFeedback,
@@ -60,6 +61,14 @@ export function useModel() {
   const state = snapshot.data?.state ?? emptyGrammar();
   const data = catalog.data ?? { questions: [], lessons: [], custom: [] };
   const questions = new Map(data.questions.map((q) => [q.id, q]));
+  const savedIds = [
+    ...Object.keys(state.review),
+    ...Object.values(state.active).flatMap((r) => r.ids),
+  ];
+  for (const id of savedIds) {
+    const q = sentencePrompt(id);
+    if (q) questions.set(id, q);
+  }
   async function send(action: GrammarAction) {
     if (!user) {
       await nav({ to: '/login', search: { redirect: '/grammar' } });

@@ -4,7 +4,7 @@ import type {
   GrammarAction,
 } from '@learn-english/english-contract';
 import { TRPCError } from '@trpc/server';
-import { course, type Keyed } from './grammar-content.js';
+import { course, sentenceKey, type Keyed } from './grammar-content.js';
 export const conflict = () =>
   new TRPCError({
     code: 'CONFLICT',
@@ -15,6 +15,12 @@ const norm = (v: string) =>
     .trim()
     .toLowerCase()
     .replace(/[’]/g, "'")
+    .replace(/\bwon't\b/g, 'will not')
+    .replace(/\b(did|was|were|have|has|had)n't\b/g, '$1 not')
+    .replace(/\b(i|you|we|they|he|she|it)'ll\b/g, '$1 will')
+    .replace(/\b(i|you|we|they)'ve\b/g, '$1 have')
+    .replace(/\b(you|we|they)'re\b/g, '$1 are')
+    .replace(/\bi'm\b/g, 'i am')
     .replace(/\bdoesn't\b/g, 'does not')
     .replace(/\bdon't\b/g, 'do not')
     .replace(/\bisn't\b/g, 'is not')
@@ -55,7 +61,6 @@ export function applyAction(
   at = Date.now(),
 ): GrammarFeedback | undefined {
   if (a.action === 'lab') {
-    if (a.lab[1] === 16 && ![0, 2].includes(a.lab[3])) throw conflict();
     s.lab = a.lab;
     return;
   }
@@ -66,7 +71,7 @@ export function applyAction(
   }
   if (a.action === 'start') {
     const ids = a.lesson === undefined ? a.ids : course[a.lesson].ids;
-    if (ids.some((id) => !bank.has(id))) throw conflict();
+    if (ids.some((id) => !bank.has(id) && !sentenceKey(id))) throw conflict();
     const slot = String(a.lesson ?? 'practice');
     if (s.active[slot]?.id === a.run || s.result?.id === a.run) return;
     if (a.lesson !== undefined && s.active[slot]) throw conflict();
@@ -80,7 +85,7 @@ export function applyAction(
     s.last = slot;
     return;
   }
-  const q = bank.get(a.question);
+  const q = bank.get(a.question) ?? sentenceKey(a.question);
   if (!q) throw conflict();
   const slot = Object.keys(s.active).find(
     (key) => s.active[key].id === a.session,

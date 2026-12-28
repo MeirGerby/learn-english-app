@@ -82,9 +82,9 @@ export const GrammarState = z.object({
   counts: dictionary(z.object({ right: z.number(), total: z.number() })),
   lab: z.tuple([
     z.number().int().min(0).max(6),
-    z.union([z.number().int().min(0).max(10), z.literal(16)]),
+    verb,
     z.number().int().min(0).max(2),
-    z.number().int().min(0).max(4),
+    z.number().int().min(0).max(11),
   ]),
 });
 export type GrammarState = z.infer<typeof GrammarState>;

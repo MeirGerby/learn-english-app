@@ -1,4 +1,10 @@
 import {
+  people,
+  parseForm,
+  buildSentence,
+  sentencePrompt,
+} from '@learn-english/english-contract';
+import {
   verbs,
   parts,
   tails,
@@ -228,12 +234,15 @@ extra.forEach(([text, answer, other, why], i) => {
   });
 });
 verbs.forEach((v, i) => {
-  for (let j = 1; j <= 4; j++) {
+  for (let j = 0; j <= 4; j++) {
     const id = 'verb:' + i + ':' + j;
     questions.set(id, {
       id,
       skill: 'צורות הפועל · ' + v[0],
-      text: v[0] + ' → ' + ['', 'V2', 'V3', 'he / she / it', 'ING'][j],
+      text:
+        j === 0
+          ? v[1] + ' → V1 (' + v[5] + ')'
+          : v[0] + ' → ' + ['', 'V2', 'V3', 'he / she / it', 'ING'][j],
       accepted: v[j].split('/'),
       why: v[5] + ' · ' + v.slice(0, 5).join(' / '),
       verb: i,
@@ -271,3 +280,98 @@ export function studentQuestion(q: Keyed): GrammarQuestion {
     hint: q.hint,
   };
 }
+
+export function sentenceKey(id: string): Keyed | undefined {
+  const p = parseForm(id),
+    prompt = sentencePrompt(id);
+  if (!p || !prompt) return;
+  const { s, t, v, f } = p,
+    x = buildSentence(s, t, v, f);
+  const accepted = [
+    ...new Set(
+      [x, buildSentence(s, t, v, f, 1)].map((y) =>
+        p.gap ? y.parts.slice(2, 5).filter(Boolean).join(' ') : y.text,
+      ),
+    ),
+  ];
+  return { ...prompt, accepted, why: x.template + ' · ' + x.note };
+}
+const examples = [
+  [
+    'My name is Dan. Please help ___.',
+    '___ book is here. (I)',
+    'This book is ___. (I)',
+    'I did it ___.',
+  ],
+  [
+    'I can see ___. (you)',
+    'Is this ___ bag? (you)',
+    'This seat is ___. (you)',
+    'You did it ___. (one person)',
+  ],
+  [
+    'We saw ___. (she)',
+    '___ dog is friendly. (she)',
+    'The bike is ___. (she)',
+    'She made it ___.',
+  ],
+  [
+    'I called ___. (he)',
+    '___ sister is here. (he)',
+    'This pen is ___. (he)',
+    'He cut ___ while cooking.',
+  ],
+  [
+    'The box is heavy. Lift ___.',
+    'The dog wagged ___ tail.',
+    '',
+    'The door closed by ___.',
+  ],
+  [
+    'Please join ___. (we)',
+    '___ teacher is kind. (we)',
+    'The house is ___. (we)',
+    'We made it ___.',
+  ],
+  [
+    'Look at ___. (they)',
+    '___ car is new. (they)',
+    'These keys are ___. (they)',
+    'They introduced ___.',
+  ],
+];
+examples.forEach((row, s) =>
+  row.forEach((text, k) => {
+    if (!text) return;
+    const id = 'person:' + s + ':' + k;
+    const accepted = [people[s][k + 2].split(' / ')[0]];
+    const options = [
+      ...new Set([
+        accepted[0],
+        ...people[s].slice(0, 5),
+        people[(s + 2) % 7][k + 2],
+      ]),
+    ]
+      .filter((x) => x !== '—' && !x.includes('/') && x !== people[s][1])
+      .slice(0, 4);
+    questions.set(id, {
+      id,
+      skill: [
+        'כינויי מושא',
+        'שייכות לפני שם עצם',
+        'שייכות עצמאית',
+        'כינוי חוזר',
+      ][k],
+      text,
+      type: 'choice',
+      options,
+      accepted,
+      why: [
+        'המילה מקבלת את הפעולה או באה אחרי מילת יחס.',
+        'לפני שם עצם צריך צורת שייכות שמתאימה לבעלים.',
+        'צורת השייכות מחליפה את שם העצם, ולכן היא עומדת לבדה.',
+        'הכינוי מתייחס בחזרה לנושא או מדגיש מי ביצע את הפעולה.',
+      ][k],
+    });
+  }),
+);

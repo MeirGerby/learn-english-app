@@ -984,3 +984,95 @@
     flex: 1.65;
   }
 }
+
+@scope (.grammar) {
+  .sample {
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .sample [lang='en'],
+  .matrix-title {
+    font-size: 1.18rem;
+    font-weight: 550;
+  }
+  .sample small,
+  .formula {
+    color: #506646;
+    font-weight: 500;
+  }
+  .formula {
+    margin-top: 10px;
+    font-size: clamp(16px, 2vw, 21px);
+    overflow-wrap: anywhere;
+  }
+  .verb-grid {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .verb-grid > div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f1f4eb;
+  }
+  .verb-grid small {
+    display: block;
+    color: #557147;
+  }
+  .tablebox {
+    overflow-x: auto;
+  }
+  .tablebox table {
+    width: 100%;
+    text-align: left;
+  }
+  .tablebox td,
+  .tablebox th {
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  details.current {
+    border-color: #87a458;
+  }
+  .matrix-title {
+    margin-top: 6px;
+  }
+  .lab select {
+    width: 100%;
+  }
+  @media (max-width: 650px) {
+    .verb-grid > div {
+      grid-template-columns: 1fr;
+    }
+    .verb-grid > div > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-direction: row-reverse;
+      gap: 8px;
+    }
+    .sample {
+      padding: 14px;
+      gap: 8px;
+    }
+    .sample > div {
+      overflow-wrap: anywhere;
+    }
+    .lab .chips button {
+      white-space: normal;
+    }
+    .tablebox {
+      padding: 8px;
+    }
+  }
+}

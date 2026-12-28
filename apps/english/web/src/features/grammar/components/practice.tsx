@@ -1,5 +1,12 @@
+import { drill } from './lab';
 import { useState, type CSSProperties } from 'react';
-import { verbs, tails, parts } from '@learn-english/english-contract';
+import {
+  verbs,
+  parts,
+  tenses,
+  gapId,
+  subjectForm,
+} from '@learn-english/english-contract';
 import {
   Back,
   Heading,
@@ -12,11 +19,18 @@ import {
 const verbQs = (indices: number[]) =>
   shuffle(
     indices.flatMap((i) =>
-      [1, 2, 3, 4]
+      [0, 1, 2, 3, 4]
         .map((j) => 'verb:' + i + ':' + j)
-        .concat(tails[i] ? ['use:' + i] : []),
+        .concat([
+          gapId(2, 0, i),
+          gapId(5, 2, i),
+          gapId(3, 4, i),
+          subjectForm(2, 0, i, 0),
+          subjectForm(6, 2, i, 1),
+          subjectForm(3, 3, i, 2),
+        ]),
     ),
-  ).slice(0, 10);
+  ).slice(0, indices.length === 1 ? 11 : 20);
 export function Dictionary() {
   const { state: s, send, start, busy } = useGrammar(),
     [term, search] = useState(''),
@@ -120,6 +134,9 @@ export function Dictionary() {
                 >
                   תרגול ←
                 </button>
+                <To to={'lab/verb' + i} cls="btn outline full">
+                  כל ההטיות של <bdi>{v[0]}</bdi>
+                </To>
               </div>
             </div>
           ))}
@@ -162,6 +179,25 @@ export function Practice() {
     <>
       <Back />
       <Heading title="תרגול אישי" sub="בחרו מה לחזק היום." />
+      <div className="links">
+        <To to="times" cls="btn outline">
+          12 הזמנים
+        </To>
+        <To to="people" cls="btn outline">
+          גופים ושייכות
+        </To>
+        <button
+          className="btn"
+          onClick={() =>
+            start(
+              'כל הזמנים',
+              shuffle(tenses.map((_, i) => shuffle(drill(i))[0])),
+            )
+          }
+        >
+          משפט מכל זמן
+        </button>
+      </div>
       <div className="stack block">
         {Object.entries(s.active).map(([k, r]) => (
           <To key={k} to={'quiz/' + k} cls="listitem between current">
@@ -197,7 +233,7 @@ export function Practice() {
         </To>
       </div>
       <div className="card stack">
-        <p>תרגול צורות הפועל מתוך המילון. ל־11 פעלים יש גם תרגילי משפטים.</p>
+        <p>לכל 100 הפעלים יש תרגילי הטיה וכתיבת משפטים.</p>
         <div className="chips">
           {['כל הפעלים', 'יודע/ת', 'לא יודע/ת', 'פעלים שטעיתי בהם'].map(
             (x, i) =>
@@ -343,9 +379,11 @@ export function Stats() {
         {counts.map(([k, v]) => {
           const skill = k.slice(6),
             p = Math.round((100 * v.right) / v.total),
-            ids = data.questions
-              .filter((q) => q.skill === skill)
-              .map((q) => q.id);
+            ids = tenses.includes(skill)
+              ? drill(tenses.indexOf(skill))
+              : data.questions
+                  .filter((q) => q.skill === skill)
+                  .map((q) => q.id);
           return (
             <div key={k} className="card stack">
               <div className="between">

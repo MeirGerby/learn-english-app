@@ -28,7 +28,7 @@ import {
   colors,
 } from '../use-grammar';
 import { Course, Lesson, Quiz, Result } from './course';
-import { Lab, Parts, Structure, Times } from './lab';
+import { Lab, Parts, Structure, Times, People } from './lab';
 import { Dictionary, Practice, Review, Stats, Match } from './practice';
 import { Studio, Custom } from './studio';
 import art from '../clock.svg';
@@ -41,7 +41,7 @@ const nav = [
   ['stats', 'התקדמות', ChartNoAxesCombined],
 ] as const;
 const areas = [
-  ['זמנים', 'Tenses', Clock3, 'times', 'הווה, עבר ועתיד'],
+  ['זמנים', 'Tenses', Clock3, 'times', '12 זמנים · תבניות ותרגול'],
   ['צורות הפועל', 'Verb Forms', BookOpen, 'verbs', 'מילון ותרגול של 100 פעלים'],
   [
     'חלקי הדיבר',
@@ -204,6 +204,13 @@ function Home() {
           </div>
         ))}
       </div>
+      <div className="block">
+        <To to="people" cls="listitem between lift">
+          <strong>גופים, כינויי גוף ושייכות</strong>
+          <bdi>I · me · my · mine · myself</bdi>
+          <ArrowLeft />
+        </To>
+      </div>
       <div className="between section">
         <h2>תרגול אישי</h2>
         <To to="practice" cls="textlink">
@@ -261,6 +268,7 @@ const pages: Record<string, React.ComponentType> = {
   parts: Parts,
   structure: Structure,
   times: Times,
+  people: People,
   practice: Practice,
   verbs: Dictionary,
   review: Review,
