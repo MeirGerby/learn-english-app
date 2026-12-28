@@ -1,3 +1,4 @@
+import { StoryRead } from '../../daily/daily-plan';
 import './stories.css';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { cn } from '@learn-english/ui/lib/utils';
@@ -169,6 +170,7 @@ export function StoriesPage() {
           next={STORIES[index + 1]}
         />
       )}
+      {user && <StoryRead key={user.id + story.letter} letter={story.letter} />}
     </main>
   );
 }

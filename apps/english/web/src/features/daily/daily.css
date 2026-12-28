@@ -1,0 +1,73 @@
+.daily-quiz {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.daily-quiz p {
+  margin: 10px 0;
+}
+.ht .daily-quiz h3[lang] {
+  font-size: 1.8rem;
+  margin: 10px auto 16px;
+  overflow-wrap: anywhere;
+}
+.daily-answers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.daily button,
+.daily-read button {
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-weight: 550;
+  background: var(--paper);
+  color: var(--ink);
+}
+.daily button:hover,
+.daily button:focus-visible {
+  background: var(--wash);
+  border-color: var(--mark);
+}
+.daily button:disabled {
+  opacity: 0.6;
+}
+.daily-read,
+.daily-read button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.daily-read {
+  margin: 20px 0 32px;
+}
+.daily-read button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.daily-read a {
+  padding: 12px;
+  text-decoration: underline;
+}
+.daily .item span:nth-child(2) {
+  flex: 1;
+}
+.daily .item .disc {
+  color: #15375f;
+}
+@media (max-width: 700px) {
+  .daily-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .daily button {
+    overflow-wrap: anywhere;
+    padding: 9px;
+  }
+  .daily .line {
+    flex-wrap: wrap;
+  }
+}

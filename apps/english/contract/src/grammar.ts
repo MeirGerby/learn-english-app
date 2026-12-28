@@ -75,6 +75,19 @@ export const GrammarState = z.object({
   done: z.array(lesson),
   marks: dictionary(z.enum(['known', 'unknown'])),
   active: dictionary(GrammarRun),
+  daily: z
+    .object({
+      words: dictionary(
+        z.object({
+          step: z.number(),
+          day: z.number(),
+          due: z.number(),
+          at: z.number(),
+        }),
+      ),
+      stories: dictionary(z.number()),
+    })
+    .optional(),
   last: z.string().optional(),
   result: GrammarRun.optional(),
   review: dictionary(z.object({ step: z.number(), time: z.number() })),
@@ -98,6 +111,16 @@ export const emptyGrammar = (): GrammarState => ({
   lab: [2, 2, 0, 0],
 });
 export const GrammarAction = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('readStory'),
+    letter: z.string().regex(/^[A-Z]$/),
+  }),
+  z.object({
+    action: z.literal('dailyWord'),
+    key: z.string().max(500),
+    choice: z.string().min(1).max(250),
+    previous: z.number().nullable(),
+  }),
   z.object({
     action: z.literal('mark'),
     verb,

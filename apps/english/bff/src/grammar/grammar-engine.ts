@@ -1,3 +1,10 @@
+import {
+  WORD_DATA,
+  learningDay,
+  dailyKey,
+  dailyCount,
+  dailyGoal,
+} from '@learn-english/english-contract';
 import type {
   GrammarFeedback,
   GrammarState,
@@ -75,12 +82,46 @@ function diagnosis(q: Keyed, v: string) {
   return q.why;
 }
 
+const dailyBank = new Map(
+  Object.values(WORD_DATA)
+    .flat()
+    .map((w) => [dailyKey(w), w.translation]),
+);
 export function applyAction(
   s: GrammarState,
   a: GrammarAction,
   bank: Map<string, Keyed>,
   at = Date.now(),
 ): GrammarFeedback | undefined {
+  if (a.action === 'readStory' || a.action === 'dailyWord') {
+    const day = learningDay(at);
+    const daily: NonNullable<GrammarState['daily']> = s.daily ?? {
+      words: {},
+      stories: {},
+    };
+    if (a.action === 'readStory') {
+      daily.stories[a.letter] = day;
+    } else {
+      const correct = dailyBank.get(a.key);
+      const old = daily.words[a.key];
+      if (
+        !correct ||
+        (old?.at ?? null) !== a.previous ||
+        (old && old.due > day) ||
+        dailyCount(s, day) >= dailyGoal
+      )
+        throw conflict();
+      const step = a.choice === correct ? Math.min(5, (old?.step ?? 0) + 1) : 0;
+      daily.words[a.key] = {
+        step,
+        day,
+        due: day + [0, 1, 3, 7, 14, 30][step],
+        at: Math.max(at, (old?.at ?? 0) + 1),
+      };
+    }
+    s.daily = daily;
+    return;
+  }
   if (a.action === 'lab') {
     s.lab = a.lab;
     return;

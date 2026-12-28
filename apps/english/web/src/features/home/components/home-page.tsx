@@ -1,3 +1,4 @@
+import { DailyPlan } from '../../daily/daily-plan';
 import { LESSONS } from '@learn-english/english-contract';
 import {
   BookOpen,
@@ -368,6 +369,7 @@ export function HomePage() {
           </section>
         )}
       </div>
+      {user && state && <DailyPlan key={user.id} state={state} />}
       <section>
         <h2>מה בא לך ללמוד?</h2>
         <div className="grid">
@@ -387,7 +389,7 @@ export function HomePage() {
       </section>
       <section>
         <div className="line">
-          <h2>מומלץ להיום</h2>
+          <h2>כל מסלולי הלימוד</h2>
           <Link className="link" to="/grammar" search={{ view: 'practice' }}>
             תרגולים שמורים <ChevronLeft size={18} />
           </Link>

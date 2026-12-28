@@ -9,3 +9,4 @@ export * from './schemas.js';
 export * from './grammar.js';
 export * from './grammar-library.js';
 export * from './conjugation.js';
+export * from './daily.js';
