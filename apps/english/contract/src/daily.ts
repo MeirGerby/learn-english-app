@@ -61,6 +61,9 @@ export function dailyWords<T extends WordEntry>(
       priority = 0;
       reason = 'חיזוק מילה מוכרת';
     }
+    // כשהמילה חוזרת בכמה קטגוריות, נשמור על צורת הכתיבה שסומנה לתרגול.
+    if (status === 'unknown' && (difficulty || last?.step === 0))
+      priority += 0.01;
     const previous = choices.get(key);
     if (!previous || priority > previous.priority)
       choices.set(key, { word, priority, reason });

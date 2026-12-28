@@ -96,3 +96,23 @@ it('מאפשר קריאה חוזרת ביום חדש גם אחרי סיום כל
   expect(s.daily?.stories[next]).toBe(day + 1);
   expect(Object.keys(s.daily!.stories)).toHaveLength(26);
 });
+
+it('שומר על הכתיב של המילה המסומנת גם אחרי טעות כשיש כפילות בין קטגוריות', () => {
+  const state = emptyGrammar();
+  const marked = pool[0],
+    other = { ...marked, word: marked.word.toLowerCase() };
+  applyAction(state, { ...answer(0), choice: 'טעות' }, new Map(), at);
+  for (const candidates of [
+    [other, marked],
+    [marked, other],
+  ])
+    expect(
+      dailyWords(
+        candidates,
+        (w) => (w === marked ? 'unknown' : 'unmarked'),
+        state,
+        [],
+        day,
+      )[0].word,
+    ).toBe(marked);
+});
