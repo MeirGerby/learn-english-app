@@ -143,6 +143,7 @@ export function Arcade({ game }: { game: Game }) {
         <>
           <div
             className="arc-track"
+            data-hold-update=""
             role="progressbar"
             aria-label={'משימה ' + (index + 1) + ' מתוך ' + round.deck.length}
             aria-valuenow={answers.length}

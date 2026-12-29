@@ -87,15 +87,13 @@
             !pending ||
             document.hidden ||
             Date.now() - touched < 3000 ||
-            document.querySelector(
-              '[data-hold-update], .arc-track, .quiz, [role="dialog"]',
-            ) ||
+            document.querySelector('[data-hold-update], [role="dialog"]') ||
             [
               ...document.querySelectorAll(
                 'input, textarea, [contenteditable]',
               ),
             ].some((el) => edited.has(el)) ||
-            (touched && /\/(admin|placement)(\/|$)/.test(location.pathname))
+            (touched && /\/admin(\/|$)/.test(location.pathname))
           )
             return;
           try {

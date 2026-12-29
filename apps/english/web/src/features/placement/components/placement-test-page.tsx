@@ -116,7 +116,10 @@ export function PlacementTestPage() {
       !!current,
   );
   return (
-    <main className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main
+      data-hold-update={current && !state.done ? '' : undefined}
+      className="app mx-auto max-w-xl w-full px-4 py-6"
+    >
       {!state.done && (
         <Link
           className="inline-flex items-center min-h-11 text-primary underline"

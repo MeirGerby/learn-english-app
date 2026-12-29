@@ -331,7 +331,11 @@ export function GrammarPage() {
             {error}
           </div>
         )}
-        <main>
+        <main
+          data-hold-update={
+            ['quiz', 'match', 'daily', 'review'].includes(name) ? '' : undefined
+          }
+        >
           {loading ? (
             <p>טוען את מסלול הלמידה…</p>
           ) : failed ? (
