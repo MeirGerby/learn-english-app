@@ -30,7 +30,12 @@ function hashToken(token: string): string {
 }
 
 function toAuthUser(user: User): AuthUser {
-  return { id: user.id, email: user.email, isAdmin: user.isAdmin };
+  return {
+    id: user.id,
+    email: user.email,
+    isAdmin: user.isAdmin,
+    displayName: user.displayName ?? undefined,
+  };
 }
 
 export class AuthService {
@@ -58,7 +63,11 @@ export class AuthService {
 
   private signIn(user: User): AuthResult {
     const authUser = toAuthUser(user);
-    const tokenUser: AuthTokenUser = authUser;
+    const tokenUser: AuthTokenUser = {
+      id: authUser.id,
+      email: authUser.email,
+      isAdmin: authUser.isAdmin,
+    };
 
     return {
       user: authUser,
@@ -111,7 +120,12 @@ export class AuthService {
 
   // The user and their stats row are created together, so every other
   // service can assume a stats row exists for a signed-in user.
-  async register(email: string, password: string): Promise<AuthResult> {
+  async register(
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string,
+  ): Promise<AuthResult> {
     if (await this.findByEmail(email)) {
       throw new TRPCError({
         code: 'CONFLICT',
@@ -121,11 +135,12 @@ export class AuthService {
 
     const passwordHash = await argon2.hash(password);
     const isAdmin = this.config.ADMIN_EMAILS.includes(email.toLowerCase());
+    const displayName = `${firstName.trim()} ${lastName.trim()}`;
 
     const user = await this.db.transaction(async (tx) => {
       const [created] = await tx
         .insert(users)
-        .values({ email, passwordHash, isAdmin })
+        .values({ email, passwordHash, isAdmin, displayName })
         .returning();
 
       if (!created) throw new Error('The user insert returned no row');

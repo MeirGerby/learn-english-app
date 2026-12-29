@@ -12,7 +12,8 @@ import { UserPlus } from 'lucide-react';
 
 const ERROR_MESSAGES: Record<string, string> = {
   CONFLICT: 'כתובת האימייל כבר רשומה במערכת.',
-  BAD_REQUEST: 'בדקו שהאימייל תקין וכי הסיסמה באורך 8 תווים לפחות.',
+  BAD_REQUEST:
+    'בדקו שהשם הפרטי, שם המשפחה והאימייל תקינים וכי הסיסמה באורך 8 תווים לפחות.',
 };
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -21,6 +22,8 @@ const routeApi = getRouteApi('/register');
 
 export function RegisterPage() {
   useDocumentTitle("הרשמה | הודיה ג'רבי");
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -35,6 +38,12 @@ export function RegisterPage() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
+    const trimmedFirstName = firstName.trim();
+    const trimmedLastName = lastName.trim();
+    if (!trimmedFirstName || !trimmedLastName) {
+      form.setError('יש למלא שם פרטי ושם משפחה.');
+      return;
+    }
     if (password !== confirm) {
       form.setError('הסיסמאות אינן תואמות.');
       return;
@@ -45,7 +54,13 @@ export function RegisterPage() {
     }
 
     void form.execute(
-      () => trpcClient.auth.register.mutate({ email, password }),
+      () =>
+        trpcClient.auth.register.mutate({
+          email,
+          password,
+          firstName: trimmedFirstName,
+          lastName: trimmedLastName,
+        }),
       {
         onSuccess: ({ token, user }) => {
           signIn(token, user);
@@ -76,6 +91,44 @@ export function RegisterPage() {
 
           <div className="flight-card p-6 sm:p-8">
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label
+                    htmlFor="reg-first-name"
+                    className="text-foreground text-sm font-medium mb-1.5 block"
+                  >
+                    שם פרטי
+                  </Label>
+                  <Input
+                    id="reg-first-name"
+                    type="text"
+                    required
+                    autoComplete="given-name"
+                    className="h-11"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <Label
+                    htmlFor="reg-last-name"
+                    className="text-foreground text-sm font-medium mb-1.5 block"
+                  >
+                    שם משפחה
+                  </Label>
+                  <Input
+                    id="reg-last-name"
+                    type="text"
+                    required
+                    autoComplete="family-name"
+                    className="h-11"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                  />
+                </div>
+              </div>
+
               <div>
                 <Label
                   htmlFor="reg-email"

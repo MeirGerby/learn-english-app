@@ -15,13 +15,19 @@ export const AuthUser = z.object({
   id: z.uuid(),
   email: z.email(),
   isAdmin: z.boolean(),
+  displayName: z.string().optional(),
 });
 
 export type AuthUser = z.infer<typeof AuthUser>;
 
 export const AuthOutput = z.object({ user: AuthUser, token: z.string() });
 
-export const RegisterInput = z.object({ email: z.email(), password: Password });
+export const RegisterInput = z.object({
+  email: z.email(),
+  password: Password,
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
+});
 
 export const LoginInput = z.object({
   email: z.email(),

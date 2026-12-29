@@ -15,7 +15,12 @@ export const authRouter = router({
     .input(RegisterInput)
     .output(AuthOutput)
     .mutation(({ input, ctx }) =>
-      ctx.cradle.authService.register(input.email, input.password),
+      ctx.cradle.authService.register(
+        input.email,
+        input.password,
+        input.firstName,
+        input.lastName,
+      ),
     ),
 
   login: publicProcedure
