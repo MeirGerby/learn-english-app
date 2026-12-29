@@ -41,7 +41,11 @@ function toBand(value: number | null): Band | undefined {
 export class UserStatsService {
   private readonly db: Db;
   private readonly progressService: ProgressService;
-  // רק ניסיונות שהסתיימו בתהליך הנוכחי. אין הגנה מבקשות מקבילות, מהפעלה מחדש או בין שרתים.
+  // ההגנה מוגבלת לתהליך יחיד ואינה שורדת הפעלה מחדש.
+  private readonly pendingAttempts = new Map<
+    string,
+    Promise<StatsWithUnlocks>
+  >();
   private readonly recentAttempts = new Map<string, StatsWithUnlocks>();
 
   constructor({
@@ -55,8 +59,11 @@ export class UserStatsService {
     this.progressService = progressService;
   }
 
-  async getStats(userId: string): Promise<UserStatsOutput> {
-    const [row] = await this.db
+  async getStats(
+    userId: string,
+    db: Pick<Db, 'select'> = this.db,
+  ): Promise<UserStatsOutput> {
+    const [row] = await db
       .select()
       .from(userStats)
       .where(eq(userStats.userId, userId))
@@ -74,52 +81,66 @@ export class UserStatsService {
 
   async recordAnswer(
     userId: string,
+    input: RecordAnswerInput,
+  ): Promise<StatsWithUnlocks> {
+    if (!input.attemptId) return this.saveAnswer(userId, input);
+    const key = userId + ':' + input.attemptId;
+    const cached =
+      this.recentAttempts.get(key) ?? this.pendingAttempts.get(key);
+    if (cached) return cached;
+    const pending = this.saveAnswer(userId, input);
+    this.pendingAttempts.set(key, pending);
+    try {
+      const result = await pending;
+      if (this.recentAttempts.size >= 500) {
+        const oldest = this.recentAttempts.keys().next().value;
+        if (oldest) this.recentAttempts.delete(oldest);
+      }
+      this.recentAttempts.set(key, result);
+      return result;
+    } finally {
+      this.pendingAttempts.delete(key);
+    }
+  }
+
+  private saveAnswer(
+    userId: string,
     {
       points = 0,
       correct,
       currentStreak = 0,
       wordId,
       wordKey,
-      attemptId,
     }: RecordAnswerInput,
-  ): Promise<StatsWithUnlocks> {
-    const attemptKey = attemptId ? `${userId}:${attemptId}` : undefined;
-    if (attemptKey) {
-      const cached = this.recentAttempts.get(attemptKey);
-      if (cached) return cached;
-    }
+  ) {
+    return this.db.transaction(async (tx) => {
+      await tx
+        .update(userStats)
+        .set({
+          totalScore: sql`${userStats.totalScore} + ${points}`,
+          totalCorrect: sql`${userStats.totalCorrect} + ${correct ? 1 : 0}`,
+          totalIncorrect: sql`${userStats.totalIncorrect} + ${correct ? 0 : 1}`,
+          bestStreak: sql`GREATEST(${userStats.bestStreak}, ${currentStreak})`,
+        })
+        .where(eq(userStats.userId, userId));
 
-    await this.db
-      .update(userStats)
-      .set({
-        totalScore: sql`${userStats.totalScore} + ${points}`,
-        totalCorrect: sql`${userStats.totalCorrect} + ${correct ? 1 : 0}`,
-        totalIncorrect: sql`${userStats.totalIncorrect} + ${correct ? 0 : 1}`,
-        bestStreak: sql`GREATEST(${userStats.bestStreak}, ${currentStreak})`,
-      })
-      .where(eq(userStats.userId, userId));
+      const resolvedWordId =
+        wordId ??
+        (wordKey
+          ? await this.progressService.resolveWordId(wordKey, tx)
+          : undefined);
 
-    const resolvedWordId =
-      wordId ??
-      (wordKey ? await this.progressService.resolveWordId(wordKey) : undefined);
-
-    if (resolvedWordId) {
-      await this.progressService.recordWordAnswer(
-        userId,
-        resolvedWordId,
-        correct,
-      );
-    }
-
-    const result = await this.withAchievementCheck(userId);
-    if (attemptKey) {
-      if (this.recentAttempts.size >= 500) {
-        const oldest = this.recentAttempts.keys().next().value;
-        if (oldest) this.recentAttempts.delete(oldest);
+      if (resolvedWordId) {
+        await this.progressService.recordWordAnswer(
+          userId,
+          resolvedWordId,
+          correct,
+          tx,
+        );
       }
-      this.recentAttempts.set(attemptKey, result);
-    }
-    return result;
+
+      return this.withAchievementCheck(userId, tx);
+    });
   }
 
   async recordGameCompleted(
@@ -179,8 +200,9 @@ export class UserStatsService {
   // Achievements are checked here, once, on every stats write.
   private async withAchievementCheck(
     userId: string,
+    db: Pick<Db, 'update' | 'select'> = this.db,
   ): Promise<StatsWithUnlocks> {
-    const stats = await this.getStats(userId);
+    const stats = await this.getStats(userId, db);
 
     const newlyUnlocked = ACHIEVEMENTS.filter(
       (achievement) =>
@@ -194,7 +216,7 @@ export class UserStatsService {
         sql`, `,
       )}]::text[]`;
 
-      await this.db
+      await db
         .update(userStats)
         .set({
           achievements: sql`array_cat(${userStats.achievements}, ${ids})`,

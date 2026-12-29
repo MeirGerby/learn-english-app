@@ -14,7 +14,13 @@ function fixture() {
   const dialect = new PgDialect();
   const score = vi.fn<(params: unknown[]) => void>();
   const write = vi.fn<(row: unknown) => void>();
+  const committed: unknown[] = [];
   const db = {
+    transaction: async (run: (tx: Db) => Promise<unknown>) => {
+      const result = await run(db as unknown as Db);
+      committed.push(result);
+      return result;
+    },
     select: () => ({
       from: (table: unknown) => ({
         where: (condition: SQL) => ({
@@ -70,10 +76,40 @@ function fixture() {
     db,
     progressService: new ProgressService({ db }),
   });
-  return { service, score, write };
+  return { service, score, write, committed };
 }
 
 describe('שמירת תשובה לפי מפתח מילה', () => {
+  it('מאחדת בקשות זהות במקביל ובחזרה לאחר הצלחה', async () => {
+    const { service, score, write, committed } = fixture();
+    const input = {
+      wordKey,
+      correct: true,
+      points: 10,
+      attemptId: crypto.randomUUID(),
+    };
+    const send = () => service.recordAnswer('learner', input);
+    await Promise.all([send(), send()]);
+    await send();
+    expect(score).toHaveBeenCalledTimes(1);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(committed).toHaveLength(1);
+    await service.recordAnswer('another', input);
+    expect(committed).toHaveLength(2);
+  });
+  it('מאפשרת ניסיון חוזר לאחר כשל בכתיבת המילה', async () => {
+    const { service, write, committed } = fixture();
+    const input = { wordKey, correct: true, attemptId: crypto.randomUUID() };
+    write.mockImplementationOnce(() => {
+      throw new Error('כשל כתיבה');
+    });
+    await expect(service.recordAnswer('learner', input)).rejects.toThrow(
+      'כשל כתיבה',
+    );
+    expect(committed).toHaveLength(0);
+    await service.recordAnswer('learner', input);
+    expect(committed).toHaveLength(1);
+  });
   it('מעדכנת את המילה הפעילה לפי התרגום גם כשהאותיות שונות בגודלן', async () => {
     const { service, write } = fixture();
     await service.recordAnswer('learner', {

@@ -100,8 +100,6 @@ export function SpeedRoundPage() {
   } = useGameWords(unlockedCategories, roundKey);
   const [listOpen, setListOpen] = useState(false);
   const answeringRef = useRef(false);
-  const promptRef = useRef<HTMLHeadingElement>(null);
-  const feedbackRef = useRef<HTMLParagraphElement>(null);
   const pendingPracticeRef = useRef<{
     category: GameCategory;
     words: WordEntryWithId[];
@@ -117,7 +115,12 @@ export function SpeedRoundPage() {
     saveTimingPreference(next);
   }
 
+  // שינויים בסימונים מעדכנים את המונים, אך רשימת השאלות נשמרת עד לסבב הבא.
+  const activeSelection = useRef<string | null>(null);
+  const selection = JSON.stringify([category, filter, roundKey]);
   useEffect(() => {
+    if (activeSelection.current === selection) return;
+    activeSelection.current = null;
     if (!ready) {
       setLoading(true);
       return;
@@ -144,7 +147,7 @@ export function SpeedRoundPage() {
     setLoading(false);
     if (nextOrder.length) startQuestion(nextOrder[0], choices);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, roundKey, words, ready, allWords]);
+  }, [category, selection, words, ready, allWords]);
 
   function buildOptions(current: WordEntryWithId, words: WordEntryWithId[]) {
     const wrong = pickDistractors(words, current, 3);
@@ -161,7 +164,16 @@ export function SpeedRoundPage() {
   }
 
   const current = order[index];
-  useActiveRound(roundStarted && !loading && !showResults && !!current);
+  const active = roundStarted && !loading && !showResults && !!current;
+  useActiveRound(active);
+  const promptRef = useRoundFocus<HTMLHeadingElement>(
+    index,
+    active && !answered,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(
+    feedback,
+    active && !!feedback,
+  );
   const readRemaining = useEffectEvent(() => remainingMs);
   const onTimeout = useEffectEvent(handleTimeout);
 
@@ -203,10 +215,10 @@ export function SpeedRoundPage() {
   function startRound() {
     if (!order.length) return;
     roundStartRef.current = Date.now();
+    activeSelection.current = selection;
     setRoundStarted(true);
     setPaused(false);
     setRemainingMs(timingPref.seconds * 1000);
-    requestAnimationFrame(() => promptRef.current?.focus());
   }
 
   function advance() {
@@ -226,7 +238,6 @@ export function SpeedRoundPage() {
     }
     setIndex(next);
     startQuestion(order[next], pool);
-    requestAnimationFrame(() => promptRef.current?.focus());
   }
 
   function handlePracticeMissed() {
@@ -250,7 +261,6 @@ export function SpeedRoundPage() {
       word: currentWord,
     });
     setMissedWords((m) => [...m, currentWord]);
-    requestAnimationFrame(() => feedbackRef.current?.focus());
   }
 
   function handleAnswer(opt: WordEntryWithId) {
@@ -278,7 +288,6 @@ export function SpeedRoundPage() {
       currentStreak: isCorrect ? streak + 1 : 0,
       word: current,
     });
-    requestAnimationFrame(() => feedbackRef.current?.focus());
   }
 
   const totalMs = timingPref.seconds * 1000;

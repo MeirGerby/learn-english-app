@@ -37,12 +37,15 @@ export class ProgressService {
     this.db = db;
   }
 
-  async resolveWordId(key: {
-    category: string;
-    word: string;
-    translation: string;
-  }): Promise<string | undefined> {
-    const [row] = await this.db
+  async resolveWordId(
+    key: {
+      category: string;
+      word: string;
+      translation: string;
+    },
+    db: Pick<Db, 'select'> = this.db,
+  ): Promise<string | undefined> {
+    const [row] = await db
       .select({ id: words.id })
       .from(words)
       .where(
@@ -58,8 +61,13 @@ export class ProgressService {
     return row?.id;
   }
 
-  async recordWordAnswer(userId: string, wordId: string, correct: boolean) {
-    await this.db
+  async recordWordAnswer(
+    userId: string,
+    wordId: string,
+    correct: boolean,
+    db: Pick<Db, 'insert'> = this.db,
+  ) {
+    await db
       .insert(userWordProgress)
       .values({
         userId,

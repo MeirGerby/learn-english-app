@@ -53,6 +53,7 @@ export function PlacementTestPage() {
   const [loading, setLoading] = useState(true);
   const [questions, setQuestions] = useState<PlacementQuestion[]>([]);
   const [state, setState] = useState<TestState>(INITIAL_STATE);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const answeringRef = useRef(false);
 
   useEffect(() => {
@@ -64,6 +65,7 @@ export function PlacementTestPage() {
     });
     return () => {
       cancelled = true;
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
   }, []);
 
@@ -78,7 +80,7 @@ export function PlacementTestPage() {
 
     setState((prev) => ({ ...prev, answered: opt, correctCount: nextCorrect }));
 
-    setTimeout(() => {
+    advanceTimer.current = setTimeout(() => {
       const nextIndex = state.index + 1;
 
       if (nextIndex >= questions.length) {
@@ -115,6 +117,14 @@ export function PlacementTestPage() {
   );
   return (
     <main className="app mx-auto max-w-xl w-full px-4 py-6">
+      {!state.done && (
+        <Link
+          className="inline-flex items-center min-h-11 text-primary underline"
+          to={from}
+        >
+          יציאה מהמבחן
+        </Link>
+      )}
       <h1 className="text-center font-bold text-2xl mb-2">מבחן רמה</h1>
       <p className="text-center text-muted-foreground text-sm mb-6">
         ענו על השאלות כדי שנתאים לכם את רמת המשחקים הנכונה. אפשר לחזור על המבחן
