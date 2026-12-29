@@ -170,6 +170,7 @@
     border-radius: 9px;
     gap: 6px;
     background: #dbf6f2;
+    color: var(--green);
   }
   .tag svg.lucide {
     width: 16px;
@@ -341,7 +342,8 @@
   .opt {
     padding: 13px;
     border: 1px solid #ccd3c7;
-    background: #fff;
+    background: var(--sheet);
+    color: var(--ink);
     border-radius: 13px;
     flex: auto;
     font-weight: 500;
@@ -434,6 +436,7 @@
     height: 42px;
     border-radius: 14px;
     background: #dbf6f2;
+    color: var(--green);
     font-weight: 600;
   }
   .listitem {
@@ -494,8 +497,9 @@
     max-width: 100%;
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px solid var(--line);
-    background: white;
+    border: 1px solid var(--input);
+    background: var(--sheet);
+    color: var(--ink);
   }
   input,
   textarea {
@@ -518,6 +522,8 @@
     padding: 10px 14px;
     font-size: clamp(18px, 2.4vw, 28px);
     font-weight: 550;
+    background: var(--token-color);
+    color: var(--ink);
   }
   .tokens small {
     display: block;
@@ -955,7 +961,7 @@
   }
   .sync {
     font-size: 13px;
-    color: #516783;
+    color: var(--dim);
   }
   .active-link {
     text-decoration: underline;
@@ -1010,7 +1016,7 @@
   }
   .sample small,
   .formula {
-    color: #506646;
+    color: var(--dim);
     font-weight: 500;
   }
   .formula {
@@ -1033,7 +1039,7 @@
   }
   .verb-grid small {
     display: block;
-    color: #557147;
+    color: var(--dim);
   }
   .tablebox {
     overflow-x: auto;
@@ -1083,10 +1089,47 @@
   }
 }
 
-.dark .grammar :is(.tile, .soft, .tag, .sample, .example, .good, .bad) {
+.dark .grammar :is(.tile, .soft) {
   color: #15375f;
 }
-.dark .grammar .card .example {
-  background: var(--sheet);
+.dark .grammar .opt {
+  border-color: var(--input);
+}
+.dark
+  .grammar
+  :is(.opt:hover:enabled, .chips button:hover, .chips a:hover) {
+  border-color: var(--lime);
+  background: var(--wash);
   color: var(--ink);
+}
+.dark .grammar :is(.chips .on, .opt.on) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.dark .grammar :is(.good, .opt.good) {
+  background: #143322;
+  border-color: #55b878;
+  color: #d6f5e0;
+}
+.dark .grammar :is(.bad, .opt.bad) {
+  background: #3b1c17;
+  border-color: #e87c66;
+  color: #ffd9d1;
+}
+.dark .grammar .tokens button {
+  background: #16273d;
+  border: 2px solid var(--token-color);
+  color: var(--ink);
+}
+.dark .grammar .tokens button:hover {
+  box-shadow: none;
+  filter: brightness(1.1);
+}
+.dark .grammar .quiz .example u {
+  color: var(--lime);
+}
+.dark .grammar .error {
+  background: #3b1c17;
+  color: #ffd9d1;
 }

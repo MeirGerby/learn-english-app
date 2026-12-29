@@ -26,6 +26,15 @@
           ]
         }
       ]
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run",
+        "cwd": "apps/english/web"
+      },
+      "cache": true,
+      "inputs": ["default", "^production"]
     }
   }
 }

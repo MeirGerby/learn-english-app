@@ -1,6 +1,6 @@
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
 import { BandBadge } from '../../../components/band-badge';
@@ -17,13 +17,15 @@ import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
 import {
-  getCategoryKeysForBand,
+  getCategoryBand,
+  getCategoryKeys,
+  getCategoryKeysUpToBand,
   shuffle,
 } from '@learn-english/english-contract';
 import type { GameCategory } from '../../../lib/words';
 
 const ROUND_SIZE = 10;
-const CATEGORIES = getCategoryKeysForBand(2);
+const CATEGORIES = getCategoryKeys();
 
 function blankOutWord(example: string, word: string): string {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -37,10 +39,9 @@ function normalize(text: string): string {
 
 export function TypeWordPage() {
   useDocumentTitle('כתבו את המילה');
-  const location = useLocation();
   const { score, streak, recordLocal } = useGameScore('typeWord');
-  const { unlockedBand, loading: placementLoading } = usePlacement();
-  const gameLocked = placementLoading || unlockedBand < 2;
+  const { unlockedBand } = usePlacement();
+  const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
   const [index, setIndex] = useState(0);
@@ -64,7 +65,7 @@ export function TypeWordPage() {
     counts,
     visible: words,
     ready,
-  } = useGameWords(CATEGORIES, roundKey, !gameLocked);
+  } = useGameWords(unlockedCategories, roundKey);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const answeringRef = useRef(false);
@@ -157,7 +158,7 @@ export function TypeWordPage() {
         points,
         correct: true,
         currentStreak: streak + 1,
-        wordId: current.id,
+        word: current,
       });
       advanceTimer.current = setTimeout(advance, 900);
     } else {
@@ -167,7 +168,7 @@ export function TypeWordPage() {
         points: 0,
         correct: false,
         currentStreak: 0,
-        wordId: current.id,
+        word: current,
       });
       inputRef.current?.select();
     }
@@ -197,7 +198,7 @@ export function TypeWordPage() {
       points: 0,
       correct: false,
       currentStreak: 0,
-      wordId: current.id,
+      word: current,
     });
     setDisabled(true);
     answeringRef.current = true;
@@ -217,42 +218,23 @@ export function TypeWordPage() {
       <GameHeader
         title={
           <>
-            ⌨️ כתבו את המילה <BandBadge band={2} />
+            ⌨️ כתבו את המילה{' '}
+            {category !== 'mixed' && (
+              <BandBadge band={getCategoryBand(category)} />
+            )}
           </>
         }
         score={score}
         streak={streak}
       />
 
-      {gameLocked ? (
-        <section className="text-center py-10">
-          <p className="text-4xl mb-3">🔒</p>
-          <h2 className="text-primary font-bold text-xl mb-2">
-            משחק זה דורש רמה 2 - בינוני
-          </h2>
-          <p className="text-muted-foreground mb-6">
-            עברו את מבחן הרמה בהצלחה גבוהה יותר, או תרגלו במשחקים אחרים כדי
-            להתקדם לרמה הבינונית.
-          </p>
-          <div className="flex gap-2.5 justify-center">
-            <Link to="/placement-test" search={{ redirect: location.pathname }}>
-              <Button className="h-11">מבחן רמה</Button>
-            </Link>
-            <Link to="/games">
-              <Button variant="outline" className="h-11">
-                חזרה למשחקים
-              </Button>
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <>
-          <CategorySelect
-            categories={CATEGORIES}
-            value={category}
-            onChange={setCategory}
-          />
-          <WordFilters value={filter} counts={counts} onChange={setFilter} />
+      <CategorySelect
+        categories={CATEGORIES}
+        value={category}
+        onChange={setCategory}
+        unlockedCategories={unlockedCategories}
+      />
+      <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
           {loading ? (
             <p className="text-center text-muted-foreground text-sm">
@@ -393,8 +375,6 @@ export function TypeWordPage() {
           ) : (
             <EmptyGameState />
           )}
-        </>
-      )}
     </div>
   );
 }

@@ -41,6 +41,7 @@ function toBand(value: number | null): Band | undefined {
 export class UserStatsService {
   private readonly db: Db;
   private readonly progressService: ProgressService;
+  private readonly recentAttempts = new Map<string, StatsWithUnlocks>();
 
   constructor({
     db,
@@ -72,8 +73,21 @@ export class UserStatsService {
 
   async recordAnswer(
     userId: string,
-    { points = 0, correct, currentStreak = 0, wordId }: RecordAnswerInput,
+    {
+      points = 0,
+      correct,
+      currentStreak = 0,
+      wordId,
+      wordKey,
+      attemptId,
+    }: RecordAnswerInput,
   ): Promise<StatsWithUnlocks> {
+    const attemptKey = attemptId ? `${userId}:${attemptId}` : undefined;
+    if (attemptKey) {
+      const cached = this.recentAttempts.get(attemptKey);
+      if (cached) return cached;
+    }
+
     await this.db
       .update(userStats)
       .set({
@@ -84,11 +98,27 @@ export class UserStatsService {
       })
       .where(eq(userStats.userId, userId));
 
-    if (wordId) {
-      await this.progressService.recordWordAnswer(userId, wordId, correct);
+    const resolvedWordId =
+      wordId ??
+      (wordKey ? await this.progressService.resolveWordId(wordKey) : undefined);
+
+    if (resolvedWordId) {
+      await this.progressService.recordWordAnswer(
+        userId,
+        resolvedWordId,
+        correct,
+      );
     }
 
-    return this.withAchievementCheck(userId);
+    const result = await this.withAchievementCheck(userId);
+    if (attemptKey) {
+      if (this.recentAttempts.size >= 500) {
+        const oldest = this.recentAttempts.keys().next().value;
+        if (oldest) this.recentAttempts.delete(oldest);
+      }
+      this.recentAttempts.set(attemptKey, result);
+    }
+    return result;
   }
 
   async recordGameCompleted(

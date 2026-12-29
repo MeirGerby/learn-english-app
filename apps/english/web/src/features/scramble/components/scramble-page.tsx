@@ -166,7 +166,7 @@ export function ScramblePage() {
         points,
         correct: true,
         currentStreak: streak + 1,
-        wordId: current.id,
+        word: current,
       });
       advanceTimer.current = setTimeout(advance, 900);
     } else {
@@ -176,7 +176,7 @@ export function ScramblePage() {
         points: 0,
         correct: false,
         currentStreak: 0,
-        wordId: current.id,
+        word: current,
       });
       inputRef.current?.select();
     }
@@ -206,7 +206,7 @@ export function ScramblePage() {
       points: 0,
       correct: false,
       currentStreak: 0,
-      wordId: current.id,
+      word: current,
     });
     setDisabled(true);
     answeringRef.current = true;

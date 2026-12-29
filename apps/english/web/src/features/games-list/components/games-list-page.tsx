@@ -11,8 +11,8 @@ import { useDocumentTitle } from '../../../hooks/use-document-title';
 import { cn } from '@learn-english/ui/lib/utils';
 import { getBandLabel, ACHIEVEMENTS } from '@learn-english/english-contract';
 import type { Band } from '@learn-english/english-contract';
+import { Button } from '@learn-english/ui/components/ui/button';
 import {
-  Lock,
   Info,
   RefreshCw,
   Trophy,
@@ -97,18 +97,49 @@ const GAMES: {
   },
 ];
 
+const PLACEMENT_DISMISS_KEY = 'hightalk-placement-dismissed-at';
+const PLACEMENT_DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
+
+function isPlacementDismissed(): boolean {
+  try {
+    const raw = localStorage.getItem(PLACEMENT_DISMISS_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    return Number.isFinite(ts) && Date.now() - ts < PLACEMENT_DISMISS_MS;
+  } catch {
+    return false;
+  }
+}
+
 export function GamesListPage() {
   useDocumentTitle("משחקים | הודיה ג'רבי");
   const { filter, setFilter, category, setCategory } = useGameFilter();
   const mixedCount = useMixedUnknownCount();
   const mixed = category === 'mixed';
   const { user, admin } = useAuth();
-  const { unlockedBand, stats, loading: placementLoading } = usePlacement();
+  const {
+    unlockedBand,
+    completedPlacement,
+    stats,
+    loading: placementLoading,
+  } = usePlacement();
   const loggedIn = !!user;
+  const [placementDismissed, setPlacementDismissed] = useState(
+    isPlacementDismissed,
+  );
   const [expandedAchievementId, setExpandedAchievementId] = useState<
     string | null
   >(null);
   const [expandedGameHref, setExpandedGameHref] = useState<string | null>(null);
+
+  function dismissPlacementSuggestion() {
+    setPlacementDismissed(true);
+    try {
+      localStorage.setItem(PLACEMENT_DISMISS_KEY, String(Date.now()));
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
+  }
 
   return (
     <div className="app mx-auto max-w-4xl w-full px-4 py-6">
@@ -143,10 +174,40 @@ export function GamesListPage() {
               >
                 התחברו
               </Link>{' '}
-              ועברו מבחן רמה כדי לפתוח את כל המשחקים
+              כדי לשמור את ההתקדמות שלכם
             </p>
           )}
         </header>
+
+        {!completedPlacement &&
+          !admin &&
+          !placementLoading &&
+          !placementDismissed && (
+            <section
+              aria-label="התאמת רמה"
+              className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+            >
+              <p className="text-sm font-medium">
+                רוצים שנתאים את הרמה? 24 שאלות.
+              </p>
+              <div className="flex items-center gap-2">
+                <Link to="/placement-test">
+                  <Button size="sm" className="h-10">
+                    לבדיקת רמה
+                  </Button>
+                </Link>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-10"
+                  onClick={dismissPlacementSuggestion}
+                >
+                  לא עכשיו
+                </Button>
+              </div>
+            </section>
+          )}
 
         <section className="w-full max-w-xl mx-auto text-center">
           <h2 className="font-bold mb-2">עם אילו מילים נשחק?</h2>
@@ -196,17 +257,13 @@ export function GamesListPage() {
         </Link>
 
         {ZONES.map((band) => {
-          const zoneLocked = !placementLoading && band > unlockedBand;
-
           return (
             <section key={band} aria-labelledby={`zone-${band}`}>
               <div className="mb-3 flex items-baseline justify-between gap-2">
                 <h2 id={`zone-${band}`} className="text-xl font-black">
                   {getBandLabel(band)}
                 </h2>
-                <span className="text-sm text-muted-foreground">
-                  {band === 1 ? 'פתוח לכולם' : zoneLocked ? 'נעול' : 'פתוח'}
-                </span>
+                <span className="text-sm text-muted-foreground">פתוח</span>
               </div>
 
               <ul className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
@@ -217,12 +274,7 @@ export function GamesListPage() {
                   return (
                     <li
                       key={game.href}
-                      className={cn(
-                        'game-tile flight-card relative overflow-hidden transition-transform',
-                        zoneLocked
-                          ? 'text-muted-foreground'
-                          : 'hover:-translate-y-0.5',
-                      )}
+                      className="game-tile flight-card relative overflow-hidden transition-transform hover:-translate-y-0.5"
                     >
                       <Link
                         to={game.href}
@@ -236,23 +288,10 @@ export function GamesListPage() {
                         </span>
                       </Link>
 
-                      {zoneLocked && (
-                        <span
-                          title="נדרשת רמה גבוהה יותר"
-                          className="absolute top-3 right-3"
-                        >
-                          <Lock className="size-4" aria-hidden="true" />
-                        </span>
-                      )}
-
                       <button
                         type="button"
                         title={game.desc}
-                        aria-label={
-                          zoneLocked
-                            ? 'מידע על המשחק ועל הנעילה'
-                            : 'מידע על המשחק'
-                        }
+                        aria-label="מידע על המשחק"
                         aria-expanded={isExpanded}
                         aria-controls={descId}
                         onClick={() =>
@@ -268,12 +307,6 @@ export function GamesListPage() {
                           id={descId}
                           className="border-t bg-accent px-3 py-3 text-center text-xs"
                         >
-                          {zoneLocked && (
-                            <span className="mb-1 flex items-center justify-center gap-1 font-bold">
-                              <Lock className="size-3" aria-hidden="true" />{' '}
-                              נדרשת רמה גבוהה יותר
-                            </span>
-                          )}
                           {game.desc}
                         </div>
                       )}

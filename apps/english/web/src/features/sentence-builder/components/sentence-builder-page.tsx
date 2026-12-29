@@ -1,6 +1,6 @@
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
 import { BandBadge } from '../../../components/band-badge';
@@ -16,23 +16,28 @@ import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
 import {
-  getCategoryKeysForBand,
+  getCategoryBand,
+  getCategoryKeys,
+  getCategoryKeysUpToBand,
   shuffle,
 } from '@learn-english/english-contract';
 import type { GameCategory } from '../../../lib/words';
+import {
+  findNextHintChipId,
+  isSentenceOrderCorrect,
+} from '../sentence-builder-grading';
 
 const ROUND_SIZE = 8;
 const POINTS_PER_CORRECT = 15;
 const MIN_TOKENS = 4;
 const MAX_TOKENS = 14;
-const CATEGORIES = getCategoryKeysForBand(2);
+const CATEGORIES = getCategoryKeys();
 
 export function SentenceBuilderPage() {
   useDocumentTitle('בניית משפטים');
-  const location = useLocation();
   const { score, streak, recordLocal } = useGameScore('sentenceBuilder');
-  const { unlockedBand, loading: placementLoading } = usePlacement();
-  const gameLocked = placementLoading || unlockedBand < 2;
+  const { unlockedBand } = usePlacement();
+  const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
   const [index, setIndex] = useState(0);
@@ -52,7 +57,7 @@ export function SentenceBuilderPage() {
     counts,
     visible: words,
     ready,
-  } = useGameWords(CATEGORIES, roundKey, !gameLocked);
+  } = useGameWords(unlockedCategories, roundKey);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [missedWords, setMissedWords] = useState<WordEntryWithId[]>([]);
   const busyRef = useRef(false);
@@ -145,7 +150,7 @@ export function SentenceBuilderPage() {
     setAnswerIds((ids) => {
       const next = [...ids, id];
       if (next.length === tokens.length) {
-        const isCorrect = next.every((chipId, i) => chipId === i);
+        const isCorrect = isSentenceOrderCorrect(tokens, next);
         setResult(isCorrect ? 'correct' : 'incorrect');
         recordLocal(
           isCorrect ? Math.max(POINTS_PER_CORRECT - hintsUsed * 3, 2) : 0,
@@ -165,7 +170,7 @@ export function SentenceBuilderPage() {
             : 0,
           correct: isCorrect,
           currentStreak: isCorrect ? streak + 1 : 0,
-          wordId: current.id,
+          word: current,
         });
         advanceTimer.current = setTimeout(advance, isCorrect ? 900 : 2200);
       }
@@ -191,7 +196,7 @@ export function SentenceBuilderPage() {
 
   function handleHint() {
     if (result || busyRef.current) return;
-    const nextId = bankIds.find((id) => id === answerIds.length);
+    const nextId = findNextHintChipId(tokens, bankIds, answerIds.length);
     if (nextId === undefined) return;
     setHintsUsed((h) => h + 1);
     placeChip(nextId);
@@ -206,7 +211,7 @@ export function SentenceBuilderPage() {
       points: 0,
       correct: false,
       currentStreak: 0,
-      wordId: current.id,
+      word: current,
     });
     setMissedWords((m) => [...m, current]);
     advanceTimer.current = setTimeout(advance, 2200);
@@ -220,42 +225,23 @@ export function SentenceBuilderPage() {
       <GameHeader
         title={
           <>
-            🧱 בניית משפטים <BandBadge band={2} />
+            🧱 בניית משפטים{' '}
+            {category !== 'mixed' && (
+              <BandBadge band={getCategoryBand(category)} />
+            )}
           </>
         }
         score={score}
         streak={streak}
       />
 
-      {gameLocked ? (
-        <section className="text-center py-10">
-          <p className="text-4xl mb-3">🔒</p>
-          <h2 className="text-primary font-bold text-xl mb-2">
-            משחק זה דורש רמה 2 - בינוני
-          </h2>
-          <p className="text-muted-foreground mb-6">
-            עברו את מבחן הרמה בהצלחה גבוהה יותר, או תרגלו במשחקים אחרים כדי
-            להתקדם לרמה הבינונית.
-          </p>
-          <div className="flex gap-2.5 justify-center">
-            <Link to="/placement-test" search={{ redirect: location.pathname }}>
-              <Button className="h-11">מבחן רמה</Button>
-            </Link>
-            <Link to="/games">
-              <Button variant="outline" className="h-11">
-                חזרה למשחקים
-              </Button>
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <>
-          <CategorySelect
-            categories={CATEGORIES}
-            value={category}
-            onChange={setCategory}
-          />
-          <WordFilters value={filter} counts={counts} onChange={setFilter} />
+      <CategorySelect
+        categories={CATEGORIES}
+        value={category}
+        onChange={setCategory}
+        unlockedCategories={unlockedCategories}
+      />
+      <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
           {loading ? (
             <p className="text-center text-muted-foreground text-sm">
@@ -415,16 +401,18 @@ export function SentenceBuilderPage() {
                       נקו והתחילו מחדש
                     </Button>
                   )}
-                  {bankIds.length > 1 && bankIds.includes(answerIds.length) && (
-                    <Button
-                      variant="outline"
-                      className="flex-1 h-11"
-                      type="button"
-                      onClick={handleHint}
-                    >
-                      💡 רמז
-                    </Button>
-                  )}
+                  {bankIds.length > 1 &&
+                    findNextHintChipId(tokens, bankIds, answerIds.length) !==
+                      undefined && (
+                      <Button
+                        variant="outline"
+                        className="flex-1 h-11"
+                        type="button"
+                        onClick={handleHint}
+                      >
+                        💡 רמז
+                      </Button>
+                    )}
                   <Button
                     variant="outline"
                     className="flex-1 h-11"
@@ -439,8 +427,6 @@ export function SentenceBuilderPage() {
           ) : (
             <EmptyGameState />
           )}
-        </>
-      )}
     </div>
   );
 }

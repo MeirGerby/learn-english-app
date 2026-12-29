@@ -10,7 +10,7 @@ import {
   type GameKey,
   type ProgressSummaryOutput,
 } from '@learn-english/english-contract';
-import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 
 type SessionInput = {
   category?: string;
@@ -35,6 +35,27 @@ export class ProgressService {
 
   constructor({ db }: { db: Db }) {
     this.db = db;
+  }
+
+  async resolveWordId(key: {
+    category: string;
+    word: string;
+    translation: string;
+  }): Promise<string | undefined> {
+    const [row] = await this.db
+      .select({ id: words.id })
+      .from(words)
+      .where(
+        and(
+          eq(words.category, key.category),
+          sql`lower(${words.word}) = ${key.word.toLowerCase()}`,
+          eq(words.translation, key.translation),
+          isNull(words.archivedAt),
+        ),
+      )
+      .limit(1);
+
+    return row?.id;
   }
 
   async recordWordAnswer(userId: string, wordId: string, correct: boolean) {

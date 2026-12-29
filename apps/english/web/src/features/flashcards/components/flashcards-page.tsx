@@ -112,7 +112,7 @@ export function FlashcardsPage() {
       points: known ? 1 : 0,
       correct: known,
       currentStreak: known ? streak + 1 : 0,
-      wordId: card.id,
+      word: card,
     });
     moveCard(1);
   }
@@ -158,7 +158,7 @@ export function FlashcardsPage() {
       points: isCorrect ? 10 : 0,
       correct: isCorrect,
       currentStreak: isCorrect ? streak + 1 : 0,
-      wordId: current.id,
+      word: current,
     });
   }
 

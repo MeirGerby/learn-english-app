@@ -95,6 +95,6 @@ export function MaterialsPage() {
           ))}
         </ul>
       )}
-    </div>
+    </main>
   );
 }

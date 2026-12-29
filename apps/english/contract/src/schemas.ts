@@ -80,6 +80,14 @@ export const StatsWithUnlocksOutput = z.object({
   newlyUnlocked: z.array(z.string()),
 });
 
+export const WordLookupKey = z.object({
+  category: CategoryKeySchema,
+  word: z.string().min(1),
+  translation: z.string().min(1),
+});
+
+export type WordLookupKey = z.infer<typeof WordLookupKey>;
+
 export const RecordAnswerInput = z.object({
   points: z.number().optional(),
   correct: z.boolean(),
@@ -87,6 +95,10 @@ export const RecordAnswerInput = z.object({
   // Absent when the round came from the bundled fallback list, which has
   // no database ids. When present, the word's progress row is updated.
   wordId: z.uuid().optional(),
+  // Stable fallback key when wordId is not yet cached client-side.
+  wordKey: WordLookupKey.optional(),
+  // Client-generated UUID for idempotent retries.
+  attemptId: z.uuid().optional(),
 });
 
 export type RecordAnswerInput = z.infer<typeof RecordAnswerInput>;

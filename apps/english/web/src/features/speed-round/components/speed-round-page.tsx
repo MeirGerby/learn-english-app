@@ -15,6 +15,7 @@ import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
+import { useActiveRound } from '../../../hooks/use-active-round';
 import {
   getCategoryKeys,
   getCategoryBand,
@@ -25,13 +26,42 @@ import {
 import type { GameCategory } from '../../../lib/words';
 
 const ROUND_SIZE = 12;
-const TIME_PER_QUESTION_MS = 6000;
 const POINTS_PER_CORRECT = 15;
+const TIMED_OPTIONS = [6, 15, 30, 60] as const;
+type TimedSeconds = (typeof TIMED_OPTIONS)[number];
+const TIMING_STORAGE_KEY = 'hightalk-speed-round-timing';
+
+interface TimingPreference {
+  timed: boolean;
+  seconds: TimedSeconds;
+}
+
+function loadTimingPreference(): TimingPreference {
+  try {
+    const raw = localStorage.getItem(TIMING_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<TimingPreference>;
+      const seconds = TIMED_OPTIONS.includes(parsed.seconds as TimedSeconds)
+        ? (parsed.seconds as TimedSeconds)
+        : 15;
+      return { timed: parsed.timed === true, seconds };
+    }
+  } catch {
+    // Ignore storage errors in restricted environments.
+  }
+  return { timed: false, seconds: 15 };
+}
+
+function saveTimingPreference(pref: TimingPreference) {
+  try {
+    localStorage.setItem(TIMING_STORAGE_KEY, JSON.stringify(pref));
+  } catch {
+    // Ignore storage errors in restricted environments.
+  }
+}
+
 // Speed Round spans every band's categories, not just one tier - per
-// earlier user request for more variety as a fast-recall drill. Now that
-// band-gating exists, "every category" means every category the user has
-// unlocked; individual categories still lock per their band like
-// everywhere else (see CATEGORIES + unlockedCategories below).
+// earlier user request for more variety as a fast-recall drill.
 const CATEGORIES = getCategoryKeys();
 
 export function SpeedRoundPage() {
@@ -40,6 +70,11 @@ export function SpeedRoundPage() {
   const { unlockedBand } = usePlacement();
   const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
   const [loading, setLoading] = useState(true);
+  const [timingPref, setTimingPref] =
+    useState<TimingPreference>(loadTimingPreference);
+  const [roundStarted, setRoundStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [remainingMs, setRemainingMs] = useState(0);
   const [pool, setPool] = useState<WordEntryWithId[]>([]);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
   const [index, setIndex] = useState(0);
@@ -64,29 +99,20 @@ export function SpeedRoundPage() {
     allWords,
   } = useGameWords(unlockedCategories, roundKey);
   const [listOpen, setListOpen] = useState(false);
-  const [timerKey, setTimerKey] = useState(0);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const timerFillRef = useRef<HTMLDivElement>(null);
-  // המעבר המתוזמן צריך להשתמש בסבב העדכני, גם אחרי החלפת סינון.
-  const advanceRef = useRef<() => void>(() => {});
-  // מונע ניקוד כפול בלחיצה מהירה עד למעבר לשאלה הבאה.
   const answeringRef = useRef(false);
-  // Set by handlePracticeMissed() to seed the next round with exactly the
-  // words the student got wrong (skipping the random ROUND_SIZE sample
-  // below), tagged with the category it was requested for and consumed
-  // (cleared) the instant the data-loading effect below observes it -
-  // whether or not it matched - so a stale tag can never leak into a later,
-  // unrelated round. See CLAUDE.md rule 100 for the same fix already
-  // proven in FillBlankPage.tsx.
+  const promptRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
   const pendingPracticeRef = useRef<{
     category: GameCategory;
     words: WordEntryWithId[];
   } | null>(null);
-  // Tracks when the current round started, purely for the recordGameCompleted
-  // session summary's durationSeconds - reset alongside the other per-round
-  // state below, whether that's a fresh random round or a practice-missed
-  // restart (both funnel through the same effect).
   const roundStartRef = useRef(0);
+  useActiveRound(roundStarted && !loading && !showResults);
+
+  function updateTimingPref(next: TimingPreference) {
+    setTimingPref(next);
+    saveTimingPreference(next);
+  }
 
   useEffect(() => {
     if (!ready) {
@@ -110,12 +136,10 @@ export function SpeedRoundPage() {
     setCorrectCount(0);
     setMissedWords([]);
     setShowResults(false);
+    setRoundStarted(false);
+    setPaused(false);
     setLoading(false);
-    roundStartRef.current = Date.now();
     if (nextOrder.length) startQuestion(nextOrder[0], choices);
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, roundKey, words, ready, allWords]);
 
@@ -128,24 +152,62 @@ export function SpeedRoundPage() {
     answeringRef.current = false;
     setAnswered(null);
     setFeedback(null);
+    setPaused(false);
     setOptions(buildOptions(word, words));
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setTimerKey((k) => k + 1);
+    setRemainingMs(timingPref.seconds * 1000);
   }
 
   const current = order[index];
   const onTimeout = useEffectEvent(handleTimeout);
+
   useEffect(() => {
-    const el = timerFillRef.current;
-    if (!el || !current || listOpen || answered) return;
-    el.style.transition = 'none';
-    el.style.width = '100%';
-    void el.offsetWidth;
-    el.style.transition = `width ${TIME_PER_QUESTION_MS}ms linear`;
-    el.style.width = '0%';
-    const timer = setTimeout(() => onTimeout(current), TIME_PER_QUESTION_MS);
-    return () => clearTimeout(timer);
-  }, [timerKey, current, listOpen, answered]);
+    if (
+      !roundStarted ||
+      !timingPref.timed ||
+      !current ||
+      listOpen ||
+      answered ||
+      paused ||
+      showResults
+    ) {
+      return;
+    }
+
+    let lastTick = Date.now();
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const elapsed = now - lastTick;
+      lastTick = now;
+      setRemainingMs((prev) => {
+        const next = Math.max(0, prev - elapsed);
+        if (next === 0) {
+          clearInterval(interval);
+          onTimeout(current);
+        }
+        return next;
+      });
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [
+    roundStarted,
+    timingPref.timed,
+    timingPref.seconds,
+    current,
+    listOpen,
+    answered,
+    paused,
+    showResults,
+  ]);
+
+  function startRound() {
+    if (!order.length) return;
+    roundStartRef.current = Date.now();
+    setRoundStarted(true);
+    setPaused(false);
+    setRemainingMs(timingPref.seconds * 1000);
+    requestAnimationFrame(() => promptRef.current?.focus());
+  }
 
   function advance() {
     const next = index + 1;
@@ -164,23 +226,20 @@ export function SpeedRoundPage() {
     }
     setIndex(next);
     startQuestion(order[next], pool);
+    requestAnimationFrame(() => promptRef.current?.focus());
   }
-
-  useEffect(() => {
-    advanceRef.current = advance;
-  });
 
   function handlePracticeMissed() {
     pendingPracticeRef.current = { category, words: missedWords };
     setRoundKey((k) => k + 1);
   }
 
-  function handleTimeout(current: WordEntryWithId) {
+  function handleTimeout(currentWord: WordEntryWithId) {
     if (answeringRef.current) return;
     answeringRef.current = true;
-    setAnswered((prev) => prev ?? current); // marks answered without a chosen option
+    setAnswered((prev) => prev ?? currentWord);
     setFeedback({
-      text: `הזמן נגמר! התשובה הנכונה: "${current.translation}"`,
+      text: `הזמן נגמר! התשובה הנכונה: "${currentWord.translation}"`,
       color: 'text-red-600',
     });
     recordLocal(0, false);
@@ -188,17 +247,15 @@ export function SpeedRoundPage() {
       points: 0,
       correct: false,
       currentStreak: 0,
-      wordId: current.id,
+      word: currentWord,
     });
-    setMissedWords((m) => [...m, current]);
-    timeoutRef.current = setTimeout(() => advanceRef.current(), 1200);
+    setMissedWords((m) => [...m, currentWord]);
+    requestAnimationFrame(() => feedbackRef.current?.focus());
   }
 
   function handleAnswer(opt: WordEntryWithId) {
-    if (answeringRef.current) return;
+    if (answeringRef.current || paused) return;
     answeringRef.current = true;
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    const current = order[index];
     const isCorrect = opt.word === current.word;
     setAnswered(opt);
     recordLocal(POINTS_PER_CORRECT, isCorrect);
@@ -219,14 +276,25 @@ export function SpeedRoundPage() {
       points: isCorrect ? POINTS_PER_CORRECT : 0,
       correct: isCorrect,
       currentStreak: isCorrect ? streak + 1 : 0,
-      wordId: current.id,
+      word: current,
     });
-    timeoutRef.current = setTimeout(() => advanceRef.current(), 900);
+    requestAnimationFrame(() => feedbackRef.current?.focus());
   }
 
+  const totalMs = timingPref.seconds * 1000;
+  const remainingPct =
+    totalMs > 0 ? Math.max(0, Math.min(100, (remainingMs / totalMs) * 100)) : 0;
+  const remainingSeconds = Math.ceil(remainingMs / 1000);
+
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
+      <BackLink
+        backTo={{
+          href: '/games',
+          label:
+            roundStarted && !showResults ? 'יציאה מהתרגול' : 'חזרה למשחקים',
+        }}
+      />
       <GameHeader
         title={
           <>
@@ -301,23 +369,103 @@ export function SpeedRoundPage() {
             </Link>
           </div>
         </section>
+      ) : !order.length ? (
+        <EmptyGameState />
+      ) : !roundStarted ? (
+        <section className="bg-card border rounded-2xl p-5 text-center space-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              type="button"
+              variant={!timingPref.timed ? 'default' : 'outline'}
+              aria-pressed={!timingPref.timed}
+              className="h-11"
+              onClick={() =>
+                updateTimingPref({ ...timingPref, timed: false })
+              }
+            >
+              בלי הגבלת זמן
+            </Button>
+            <Button
+              type="button"
+              variant={timingPref.timed ? 'default' : 'outline'}
+              aria-pressed={timingPref.timed}
+              className="h-11"
+              onClick={() => updateTimingPref({ ...timingPref, timed: true })}
+            >
+              עם הגבלת זמן
+            </Button>
+            {timingPref.timed && (
+              <div
+                className="flex items-center gap-1.5"
+                role="group"
+                aria-label="זמן לשאלה"
+              >
+                {TIMED_OPTIONS.map((sec) => (
+                  <Button
+                    key={sec}
+                    type="button"
+                    size="sm"
+                    variant={timingPref.seconds === sec ? 'secondary' : 'outline'}
+                    aria-pressed={timingPref.seconds === sec}
+                    className="h-11 min-w-12"
+                    onClick={() =>
+                      updateTimingPref({ timed: true, seconds: sec })
+                    }
+                  >
+                    {sec} שנ&apos;
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+          <Button type="button" className="h-11 px-8" onClick={startRound}>
+            מתחילים
+          </Button>
+        </section>
       ) : current ? (
         <section>
           <div className="mb-3">
             <span className="text-sm text-muted-foreground">
               שאלה {index + 1} מתוך {order.length}
             </span>
-            <Progress value={(index / order.length) * 100} className="mt-1.5" />
+            <Progress
+              value={(index / order.length) * 100}
+              aria-label={`שאלה ${index + 1} מתוך ${order.length}`}
+              className="mt-1.5"
+            />
           </div>
 
-          <div className="h-1.5 bg-muted rounded-full mb-5 overflow-hidden">
-            <div ref={timerFillRef} className="h-full bg-primary w-full" />
-          </div>
+          {timingPref.timed && (
+            <div className="flex items-center gap-3 mb-5">
+              <div className="h-1.5 flex-1 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-[width] duration-100 ease-linear"
+                  style={{ width: `${remainingPct}%` }}
+                />
+              </div>
+              <span className="text-sm font-medium tabular-nums min-w-12 text-end">
+                {remainingSeconds} שנ&apos;
+              </span>
+              {!answered && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9"
+                  onClick={() => setPaused((p) => !p)}
+                >
+                  {paused ? 'ממשיכים' : 'עוצרים רגע'}
+                </Button>
+              )}
+            </div>
+          )}
 
           <div className="text-center mb-6">
             <p className="text-muted-foreground mb-1.5">מה המשמעות של המילה?</p>
             <h2
-              className="text-3xl text-primary font-bold m-0"
+              ref={promptRef}
+              tabIndex={-1}
+              className="text-3xl text-primary font-bold m-0 outline-none"
               dir="ltr"
               lang="en"
             >
@@ -332,11 +480,11 @@ export function SpeedRoundPage() {
               return (
                 <button
                   key={opt.word}
-                  disabled={isAnswered}
+                  disabled={isAnswered || paused}
                   onClick={() => handleAnswer(opt)}
                   className={cn(
                     'rounded-2xl border-[3px] bg-card px-2 sm:px-4 py-3.5 text-center text-lg [overflow-wrap:anywhere] transition-colors',
-                    !isAnswered && 'hover:bg-accent cursor-pointer',
+                    !isAnswered && !paused && 'hover:bg-accent cursor-pointer',
                     isAnswered &&
                       isThisCorrect &&
                       'bg-green-100 border-green-500 text-green-700 font-semibold',
@@ -354,18 +502,28 @@ export function SpeedRoundPage() {
           </div>
 
           <p
+            ref={feedbackRef}
+            tabIndex={-1}
             aria-live="polite"
             className={cn(
-              'min-h-6 text-center font-semibold mt-3.5',
+              'min-h-6 text-center font-semibold mt-3.5 outline-none',
               feedback?.color,
             )}
           >
             {feedback?.text}
           </p>
+
+          {answered && (
+            <div className="mt-3 text-center">
+              <Button type="button" className="h-11 px-8" onClick={advance}>
+                ממשיכים
+              </Button>
+            </div>
+          )}
         </section>
       ) : (
         <EmptyGameState />
       )}
-    </div>
+    </main>
   );
 }

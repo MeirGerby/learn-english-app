@@ -1,6 +1,6 @@
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { GameHeader } from '../../../components/game-header';
 import { CategorySelect } from '../../../components/category-select';
 import { BandBadge } from '../../../components/band-badge';
@@ -16,14 +16,17 @@ import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
 import { EmptyGameState } from '../../../components/empty-game-state';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
+import { useActiveRound } from '../../../hooks/use-active-round';
 import {
-  getCategoryKeysForBand,
+  getCategoryBand,
+  getCategoryKeys,
+  getCategoryKeysUpToBand,
   shuffle,
 } from '@learn-english/english-contract';
 import type { GameCategory } from '../../../lib/words';
 
 const ROUND_SIZE = 10;
-const CATEGORIES = getCategoryKeysForBand(3);
+const CATEGORIES = getCategoryKeys();
 const speechSupported =
   typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -42,10 +45,9 @@ function normalize(text: string): string {
 
 export function ListeningPage() {
   useDocumentTitle('אתגר האזנה');
-  const location = useLocation();
   const { score, streak, recordLocal } = useGameScore('listening');
-  const { unlockedBand, loading: placementLoading } = usePlacement();
-  const gameLocked = placementLoading || unlockedBand < 3;
+  const { unlockedBand } = usePlacement();
+  const unlockedCategories = getCategoryKeysUpToBand(unlockedBand);
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<WordEntryWithId[]>([]);
   const [index, setIndex] = useState(0);
@@ -68,7 +70,7 @@ export function ListeningPage() {
     counts,
     visible: words,
     ready,
-  } = useGameWords(CATEGORIES, roundKey, !gameLocked);
+  } = useGameWords(unlockedCategories, roundKey);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const answeringRef = useRef(false);
@@ -166,7 +168,7 @@ export function ListeningPage() {
         points,
         correct: true,
         currentStreak: streak + 1,
-        wordId: current.id,
+        word: current,
       });
       advanceTimer.current = setTimeout(advance, 900);
     } else {
@@ -179,7 +181,7 @@ export function ListeningPage() {
         points: 0,
         correct: false,
         currentStreak: 0,
-        wordId: current.id,
+        word: current,
       });
       inputRef.current?.select();
     }
@@ -207,7 +209,7 @@ export function ListeningPage() {
       points: 0,
       correct: false,
       currentStreak: 0,
-      wordId: current.id,
+      word: current,
     });
     setDisabled(true);
     answeringRef.current = true;
@@ -215,49 +217,39 @@ export function ListeningPage() {
   }
 
   const current = order[index];
+  useActiveRound(!loading && !showResults && !!current);
 
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
-      <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
+      <BackLink
+        backTo={{
+          href: '/games',
+          label:
+            !loading && !showResults && !!current
+              ? 'יציאה מהתרגול'
+              : 'חזרה למשחקים',
+        }}
+      />
       <GameHeader
         title={
           <>
-            🎧 אתגר האזנה <BandBadge band={3} />
+            🎧 אתגר האזנה{' '}
+            {category !== 'mixed' && (
+              <BandBadge band={getCategoryBand(category)} />
+            )}
           </>
         }
         score={score}
         streak={streak}
       />
 
-      {gameLocked ? (
-        <section className="text-center py-10">
-          <p className="text-4xl mb-3">🔒</p>
-          <h2 className="text-primary font-bold text-xl mb-2">
-            משחק זה דורש רמה 3 - מתקדם
-          </h2>
-          <p className="text-muted-foreground mb-6">
-            עברו את מבחן הרמה בהצלחה גבוהה יותר, או תרגלו במשחקים אחרים כדי
-            להתקדם לרמה המתקדמת.
-          </p>
-          <div className="flex gap-2.5 justify-center">
-            <Link to="/placement-test" search={{ redirect: location.pathname }}>
-              <Button className="h-11">מבחן רמה</Button>
-            </Link>
-            <Link to="/games">
-              <Button variant="outline" className="h-11">
-                חזרה למשחקים
-              </Button>
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <>
-          <CategorySelect
-            categories={CATEGORIES}
-            value={category}
-            onChange={setCategory}
-          />
-          <WordFilters value={filter} counts={counts} onChange={setFilter} />
+      <CategorySelect
+        categories={CATEGORIES}
+        value={category}
+        onChange={setCategory}
+        unlockedCategories={unlockedCategories}
+      />
+      <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
           {!speechSupported && (
             <p className="text-center text-muted-foreground text-sm mb-3">
@@ -327,6 +319,7 @@ export function ListeningPage() {
                 </span>
                 <Progress
                   value={(index / order.length) * 100}
+                  aria-label={`מילה ${index + 1} מתוך ${order.length}`}
                   className="mt-1.5"
                 />
               </div>
@@ -336,7 +329,7 @@ export function ListeningPage() {
               </p>
               <Button
                 type="button"
-                className="block mx-auto mb-5 rounded-full px-8 py-6 text-lg"
+                className="flex mx-auto mb-5 rounded-full min-h-14 h-auto px-8 py-3 text-lg items-center justify-center"
                 onClick={() => speak(current.word)}
               >
                 🔊 השמיעו
@@ -392,8 +385,6 @@ export function ListeningPage() {
           ) : (
             <EmptyGameState />
           )}
-        </>
-      )}
-    </div>
+    </main>
   );
 }

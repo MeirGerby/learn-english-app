@@ -6,17 +6,28 @@ import type {
 import { showAchievementToasts } from '../components/achievement-toast';
 import { getAuthToken } from './auth-token';
 import { trpcClient } from './trpc';
+import { resolveWordRef, type WordEntryWithId } from './words';
 
 // These writes are fire-and-forget: a game never awaits them, so a slow or
 // failed save never blocks play. Anonymous visitors keep only the local
 // score from useGameScore, so each call is a no-op without a token.
 
-export async function recordAnswer(input: RecordAnswerInput): Promise<void> {
+export async function recordAnswer({
+  word,
+  ...input
+}: RecordAnswerInput & { word?: WordEntryWithId }): Promise<void> {
   if (!getAuthToken()) return;
+
+  const resolved = input.wordId ? {} : resolveWordRef(word);
+  const payload: RecordAnswerInput = {
+    ...input,
+    ...resolved,
+    attemptId: input.attemptId ?? crypto.randomUUID(),
+  };
 
   try {
     const { newlyUnlocked } =
-      await trpcClient.userStats.recordAnswer.mutate(input);
+      await trpcClient.userStats.recordAnswer.mutate(payload);
 
     showAchievementToasts(newlyUnlocked);
   } catch (error) {

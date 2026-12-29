@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   buildSentence,
   parts,
@@ -275,17 +275,19 @@ export function Lab() {
                 part && (
                   <button
                     key={k}
-                    style={{
-                      background: [
-                        '#ffd9c3',
-                        '#d4e7fa',
-                        '#ffd9c3',
-                        '#f8d2cf',
-                        '#dbedbb',
-                        '#ffe2a9',
-                        '#e8def7',
-                      ][k],
-                    }}
+                    style={
+                      {
+                        '--token-color': [
+                          '#ffd9c3',
+                          '#d4e7fa',
+                          '#ffd9c3',
+                          '#f8d2cf',
+                          '#dbedbb',
+                          '#ffe2a9',
+                          '#e8def7',
+                        ][k],
+                      } as CSSProperties
+                    }
                     onClick={() => explain(k)}
                   >
                     {part}
@@ -582,7 +584,7 @@ export function Structure() {
           {['She', 'reads', 'a book', 'every evening.'].map((x, i) => (
             <button
               key={x}
-              style={{ background: colors[i] }}
+              style={{ '--token-color': colors[i] } as CSSProperties}
               onClick={() => set(i)}
             >
               {x}

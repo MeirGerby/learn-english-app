@@ -273,21 +273,14 @@ export function DailyPlan({ state }: { state: GrammarState }) {
           </span>
           <ChevronLeft className="push" />
         </Link>
-        <Link
-          className="item"
-          to={mustTakeTest ? '/placement-test' : activity[1]}
-        >
+        <Link className="item" to={activity[1]}>
           <span className="disc">
             <Gamepad2 />
           </span>
           <span>
-            {mustTakeTest ? 'מבחן רמה' : activity[0]} {played && '✓'}
+            {activity[0]} {played && '✓'}
             <small>
-              {mustTakeTest
-                ? 'כדי להתאים לך משחקים'
-                : played
-                  ? 'השלמת סבב היום · ' + reason
-                  : reason}
+              {played ? 'השלמת סבב היום · ' + reason : reason}
             </small>
           </span>
           <ChevronLeft className="push" />

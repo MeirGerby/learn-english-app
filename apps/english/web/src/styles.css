@@ -134,6 +134,7 @@
     background: var(--paper);
     color: var(--ink);
     scroll-padding-top: 1rem;
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
   body {
     min-height: 100vh;
@@ -493,6 +494,12 @@
   body {
     padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
+  html[data-active-round='true'] body {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  html[data-active-round='true'] .main-nav {
+    display: none;
+  }
   .main-nav {
     position: fixed;
     inset-inline: 0;
@@ -630,11 +637,6 @@
 .ht-logo {
   width: 164px;
   height: auto;
-}
-.dark .ht-logo {
-  background: white;
-  border-radius: 10px;
-  padding: 5px;
 }
 .site-header .nav-item {
   border-radius: 14px;

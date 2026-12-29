@@ -1,4 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { Link } from '@tanstack/react-router';
+import { getBandLabel } from '@learn-english/english-contract';
+import { usePlacement } from '../../../context/placement-context';
 import { Eye, EyeOff } from 'lucide-react';
 import { trpcClient, getTRPCErrorCode } from '../../../lib/trpc';
 import { Button } from '@learn-english/ui/components/ui/button';
@@ -15,6 +18,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export function AccountPage() {
   useDocumentTitle('החשבון שלי');
+  const { unlockedBand, completedPlacement } = usePlacement();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -168,6 +172,20 @@ export function AccountPage() {
             {isSubmitting ? 'מעדכנים...' : 'עדכון סיסמה'}
           </Button>
         </form>
+
+        <section className="mt-6 bg-card border rounded-2xl p-5 text-center space-y-3">
+          <h2 className="font-bold text-lg">רמת התרגול שלכם</h2>
+          <p className="text-sm text-muted-foreground">
+            {completedPlacement
+              ? `הרמה הנוכחית: ${getBandLabel(unlockedBand)}`
+              : 'עדיין לא ביצעתם מבחן רמה — תוכלו לבצע אותו בכל עת כדי להתאים את רמת המילים.'}
+          </p>
+          <Link to="/placement-test">
+            <Button variant="outline" className="h-11">
+              {completedPlacement ? 'מבחן רמה מחדש' : 'לבדיקת רמה'}
+            </Button>
+          </Link>
+        </section>
       </main>
     </div>
   );
