@@ -1,5 +1,4 @@
 import { DailyPlan } from '../../daily/daily-plan';
-import { LESSONS } from '@learn-english/english-contract';
 import {
   BookOpen,
   CheckCircle2,
@@ -8,7 +7,6 @@ import {
   Files,
   Gamepad2,
   GraduationCap,
-  MessagesSquare,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Check, Star, ArrowLeft, Flame, NotebookPen } from 'lucide-react';
@@ -34,13 +32,7 @@ const STOPS = [
     title: 'סיפורי האותיות',
     description: 'מכירים את הצורה והצליל של כל אות',
   },
-  {
-    id: 'lessons',
-    to: '/lessons',
-    icon: MessagesSquare,
-    title: 'שיעורי שיחה',
-    description: 'מתרגלים אנגלית במצבים יומיומיים',
-  },
+
   {
     id: 'games',
     to: '/games',
@@ -80,23 +72,11 @@ type NextStep = {
   action: string;
 } & Pick<LinkProps, 'to' | 'params'>;
 
-// What the student should do now: the placement test first, then the
-// conversation lessons in order, then free practice in the games.
 function useNextStep(): { next: NextStep | null; done: Set<StopId> } {
-  const { user, admin } = useAuth();
+  const { admin } = useAuth();
   const { completedPlacement } = usePlacement();
-  const trpc = useTRPC();
-  const progress = useQuery(
-    trpc.lessons.getProgress.queryOptions(undefined, {
-      enabled: user !== null,
-    }),
-  );
-
-  const completed = progress.data?.completed ?? [];
-  const lessonIndex = LESSONS.findIndex((l) => !completed.includes(l.id));
   const done = new Set<StopId>();
   if (completedPlacement) done.add('placement');
-  if (progress.data && lessonIndex === -1) done.add('lessons');
 
   // A visitor may have taken the test without an account; an admin never
   // needs it.
@@ -108,22 +88,6 @@ function useNextStep(): { next: NextStep | null; done: Set<StopId> } {
         title: 'בודקים מה הרמה שלכם',
         action: 'למבחן הרמה',
         to: '/placement-test',
-      },
-    };
-  }
-
-  if (user && progress.isPending) return { done, next: null };
-
-  const lesson = user && progress.data ? LESSONS[lessonIndex] : undefined;
-  if (lesson) {
-    return {
-      done,
-      next: {
-        stop: 'lessons',
-        title: lesson.title,
-        action: 'ממשיכים מכאן',
-        to: '/lessons/$lessonId',
-        params: { lessonId: lesson.id },
       },
     };
   }
@@ -293,7 +257,7 @@ export function HomePage() {
       <p>
         {user
           ? 'עוד קצת תרגול, ועוד צעד קדימה באנגלית.'
-          : 'לומדים אנגלית עם הודיה ג׳רבי דרך סיפורים, שיחות ומשחקים.'}
+          : 'לומדים אנגלית עם הודיה ג׳רבי דרך סיפורים, דקדוק ומשחקים.'}
       </p>
       <div className="duo">
         <section className="hero">

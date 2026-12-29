@@ -9,8 +9,7 @@ import { trpcClient } from './trpc';
 import { resolveWordRef, type WordEntryWithId } from './words';
 
 // These writes are fire-and-forget: a game never awaits them, so a slow or
-// failed save never blocks play. Anonymous visitors keep only the local
-// score from useGameScore, so each call is a no-op without a token.
+// כשל בשמירה אינו חוסם את המשחק. ללא התחברות הניקוד מוצג בסבב הנוכחי בלבד.
 
 export async function recordAnswer({
   word,

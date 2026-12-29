@@ -15,6 +15,16 @@ import { bandLabel, formatDate, lastPracticeLabel } from '../lib/students';
 import { LoadState } from './load-state';
 
 const GAME_LABELS: Record<GameKey, string> = {
+  memory: 'איים של זיכרון',
+  customs: 'ביקורת דרכונים',
+  rescue: 'חילוץ באוויר',
+  hunt: 'שביל האותיות',
+  radar: 'מכ״ם המילים',
+  auction: 'בית המכירות',
+  echo: 'תחנת הרדיו',
+  vault: 'הכספת',
+  clues: 'תיק בלשי',
+  ladder: 'מגדל המילים',
   quiz: 'כרטיסיות וחידון',
   scramble: 'ערבוב מילים',
   fillBlank: 'השלמת משפטים',

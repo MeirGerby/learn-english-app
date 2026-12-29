@@ -71,7 +71,7 @@ it('בחירת סיפור מכבדת גם תרגול אותיות קודם וג�
 });
 it('המלצה על משחק לפי הטעויות מכבדת את הרמה הפתוחה', () => {
   const session = {
-    game: 'listening' as const,
+    game: 'echo' as const,
     id: 'one',
     totalCount: 10,
     correctCount: 2,
@@ -79,7 +79,7 @@ it('המלצה על משחק לפי הטעויות מכבדת את הרמה הפ
     completedAt: at,
   };
   expect(nextGame([session], 1, day).activity[2]).toBe(1);
-  expect(nextGame([session], 3, day).activity[1]).toBe('/games/listening');
+  expect(nextGame([session], 3, day).activity[1]).toBe('/games/echo');
 });
 
 it('מאפשר קריאה חוזרת ביום חדש גם אחרי סיום כל האותיות', () => {

@@ -88,26 +88,36 @@ export function nextLetter(
     : (unread[0] ?? alphabet[day % 26]);
 }
 export const activities = {
-  quiz: ['כרטיסיות וחידון', '/games/flashcards', 1],
-  scramble: ['ערבוב מילים', '/games/scramble', 1],
-  speedRound: ['סבב מהיר', '/games/speed-round', 1],
-  wordMatch: ['התאמת מילים', '/games/word-match', 2],
-  typeWord: ['כתבו את המילה', '/games/type-word', 2],
-  sentenceBuilder: ['בניית משפטים', '/games/sentence-builder', 2],
-  fillBlank: ['השלמת משפטים', '/games/fill-blank', 3],
-  listening: ['אתגר האזנה', '/games/listening', 3],
-} as const satisfies Record<GameKey, readonly [string, string, number]>;
+  memory: ['איים של זיכרון', '/games/memory', 1],
+  customs: ['ביקורת דרכונים', '/games/customs', 1],
+  rescue: ['חילוץ באוויר', '/games/rescue', 1],
+  hunt: ['שביל האותיות', '/games/hunt', 2],
+  radar: ['מכ״ם המילים', '/games/radar', 2],
+  auction: ['בית המכירות', '/games/auction', 2],
+  echo: ['תחנת הרדיו', '/games/echo', 3],
+  vault: ['הכספת', '/games/vault', 3],
+  clues: ['תיק בלשי', '/games/clues', 3],
+  ladder: ['מגדל המילים', '/games/ladder', 2],
+} as const satisfies Partial<
+  Record<GameKey, readonly [string, string, number]>
+>;
+type ActiveGame = keyof typeof activities;
 export function nextGame(
   sessions: ProgressSummaryOutput['recentSessions'],
   band: Band,
   day: number,
 ) {
-  const available = (Object.keys(activities) as GameKey[]).filter(
+  const available = (Object.keys(activities) as ActiveGame[]).filter(
     (k) => activities[k][2] <= band,
   );
-  const latest = new Map<GameKey, number>();
+  const latest = new Map<ActiveGame, number>();
   for (const s of sessions) {
-    if (available.includes(s.game) && s.totalCount > 0 && !latest.has(s.game))
+    if (
+      isActiveGame(s.game) &&
+      available.includes(s.game) &&
+      s.totalCount > 0 &&
+      !latest.has(s.game)
+    )
       latest.set(s.game, s.correctCount / s.totalCount);
   }
   const hardest = [...latest].sort((a, b) => a[1] - b[1])[0];
@@ -119,4 +129,8 @@ export function nextGame(
       ? 'לחיזוק בעקבות טעויות בסבב האחרון במשחק הזה'
       : 'לגיוון ברמה שלך',
   };
+}
+
+function isActiveGame(k: GameKey): k is ActiveGame {
+  return Object.hasOwn(activities, k);
 }

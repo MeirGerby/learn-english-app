@@ -21,27 +21,8 @@ export type CategoryKey =
 // Band 3 (advanced). Every category is tagged with exactly one band.
 export type Band = 1 | 2 | 3;
 
-export type GameKey =
-  | 'quiz'
-  | 'scramble'
-  | 'fillBlank'
-  | 'listening'
-  | 'speedRound'
-  | 'wordMatch'
-  | 'typeWord'
-  | 'sentenceBuilder';
-
-export interface RoundsCompleted {
-  quiz?: number;
-  scramble?: number;
-  fillBlank?: number;
-  listening?: number;
-  speedRound?: number;
-  wordMatch?: number;
-  typeWord?: number;
-  sentenceBuilder?: number;
-}
-
+export type GameKey = (typeof import('./constants.js').GAME_KEYS)[number];
+export type RoundsCompleted = Partial<Record<GameKey, number>>;
 export interface UserStats {
   totalScore: number;
   totalCorrect: number;

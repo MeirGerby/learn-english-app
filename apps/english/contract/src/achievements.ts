@@ -46,56 +46,64 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'beginner_explorer',
-    icon: '🔰',
-    nameHe: 'חוקר/ת מתחיל/ה',
-    descHe: 'שיחקת בכל שלושת המשחקים ברמה הבסיסית',
+    icon: '🏅',
+    nameHe: 'חוקר/ת מתחיל/ת',
+    descHe: 'השלמת את כל משחקי שלב 1',
     check: (s) =>
-      (s.roundsCompleted?.quiz ?? 0) > 0 &&
-      (s.roundsCompleted?.scramble ?? 0) > 0 &&
-      (s.roundsCompleted?.speedRound ?? 0) > 0,
+      [
+        s.roundsCompleted?.memory,
+        s.roundsCompleted?.customs,
+        s.roundsCompleted?.rescue,
+      ].every(Boolean),
     progress: (s) => ({
       current: [
-        (s.roundsCompleted?.quiz ?? 0) > 0,
-        (s.roundsCompleted?.scramble ?? 0) > 0,
-        (s.roundsCompleted?.speedRound ?? 0) > 0,
+        s.roundsCompleted?.memory,
+        s.roundsCompleted?.customs,
+        s.roundsCompleted?.rescue,
       ].filter(Boolean).length,
       target: 3,
     }),
   },
   {
     id: 'advanced_explorer',
-    icon: '🚀',
+    icon: '🏅',
     nameHe: 'חוקר/ת מתקדם/ת',
-    descHe: 'שיחקת בכל שלושת המשחקים ברמה המתקדמת',
+    descHe: 'השלמת את כל משחקי שלב 3',
     check: (s) =>
-      (s.roundsCompleted?.fillBlank ?? 0) > 0 &&
-      (s.roundsCompleted?.listening ?? 0) > 0 &&
-      (s.roundsCompleted?.speedRound ?? 0) > 0,
+      [
+        s.roundsCompleted?.echo,
+        s.roundsCompleted?.vault,
+        s.roundsCompleted?.clues,
+      ].every(Boolean),
     progress: (s) => ({
       current: [
-        (s.roundsCompleted?.fillBlank ?? 0) > 0,
-        (s.roundsCompleted?.listening ?? 0) > 0,
-        (s.roundsCompleted?.speedRound ?? 0) > 0,
+        s.roundsCompleted?.echo,
+        s.roundsCompleted?.vault,
+        s.roundsCompleted?.clues,
       ].filter(Boolean).length,
       target: 3,
     }),
   },
   {
     id: 'intermediate_explorer',
-    icon: '🧭',
+    icon: '🏅',
     nameHe: 'חוקר/ת בינוני/ת',
-    descHe: 'שיחקת בכל שלושת המשחקים ברמה הבינונית',
+    descHe: 'השלמת את כל משחקי שלב 2',
     check: (s) =>
-      (s.roundsCompleted?.wordMatch ?? 0) > 0 &&
-      (s.roundsCompleted?.typeWord ?? 0) > 0 &&
-      (s.roundsCompleted?.sentenceBuilder ?? 0) > 0,
+      [
+        s.roundsCompleted?.hunt,
+        s.roundsCompleted?.radar,
+        s.roundsCompleted?.auction,
+        s.roundsCompleted?.ladder,
+      ].every(Boolean),
     progress: (s) => ({
       current: [
-        (s.roundsCompleted?.wordMatch ?? 0) > 0,
-        (s.roundsCompleted?.typeWord ?? 0) > 0,
-        (s.roundsCompleted?.sentenceBuilder ?? 0) > 0,
+        s.roundsCompleted?.hunt,
+        s.roundsCompleted?.radar,
+        s.roundsCompleted?.auction,
+        s.roundsCompleted?.ladder,
       ].filter(Boolean).length,
-      target: 3,
+      target: 4,
     }),
   },
 ];

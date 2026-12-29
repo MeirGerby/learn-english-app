@@ -80,14 +80,3 @@ export function useWordPool(category: GameCategory, round = 0, enabled = true) {
   const allWords = ready ? loaded.words : empty;
   return { ready, allWords };
 }
-
-// אם אין ארבע תשובות שונות, משלימים רק את האפשרויות השגויות מהקטגוריה.
-export function choicePool(
-  selected: WordEntryWithId[],
-  allWords: WordEntryWithId[],
-  field: 'word' | 'translation' = 'translation',
-) {
-  return new Set(selected.map((word) => word[field])).size >= 4
-    ? selected
-    : allWords;
-}

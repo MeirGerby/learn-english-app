@@ -49,6 +49,16 @@ export const BAND_LABELS: Record<Band, string> = {
 };
 
 export const GAME_KEYS = [
+  'memory',
+  'customs',
+  'rescue',
+  'hunt',
+  'radar',
+  'auction',
+  'echo',
+  'vault',
+  'clues',
+  'ladder',
   'quiz',
   'scramble',
   'fillBlank',

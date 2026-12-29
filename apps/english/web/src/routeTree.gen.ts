@@ -22,17 +22,17 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
-import { Route as GamesFillBlankRouteImport } from './routes/games/fill-blank'
-import { Route as GamesFlashcardsRouteImport } from './routes/games/flashcards'
-import { Route as GamesListeningRouteImport } from './routes/games/listening'
-import { Route as GamesScrambleRouteImport } from './routes/games/scramble'
-import { Route as GamesSentenceBuilderRouteImport } from './routes/games/sentence-builder'
-import { Route as GamesSpeedRoundRouteImport } from './routes/games/speed-round'
-import { Route as GamesTypeWordRouteImport } from './routes/games/type-word'
-import { Route as GamesWordMatchRouteImport } from './routes/games/word-match'
+import { Route as GamesAuctionRouteImport } from './routes/games/auction'
+import { Route as GamesCluesRouteImport } from './routes/games/clues'
+import { Route as GamesCustomsRouteImport } from './routes/games/customs'
+import { Route as GamesEchoRouteImport } from './routes/games/echo'
+import { Route as GamesHuntRouteImport } from './routes/games/hunt'
+import { Route as GamesLadderRouteImport } from './routes/games/ladder'
+import { Route as GamesMemoryRouteImport } from './routes/games/memory'
+import { Route as GamesRadarRouteImport } from './routes/games/radar'
+import { Route as GamesRescueRouteImport } from './routes/games/rescue'
+import { Route as GamesVaultRouteImport } from './routes/games/vault'
 import { Route as GamesWordsRouteImport } from './routes/games/words'
-import { Route as LessonsIndexRouteImport } from './routes/lessons/index'
-import { Route as LessonsLessonIdRouteImport } from './routes/lessons/$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -99,60 +99,60 @@ const GamesIndexRoute = GamesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesFillBlankRoute = GamesFillBlankRouteImport.update({
-  id: '/fill-blank',
-  path: '/fill-blank',
+const GamesAuctionRoute = GamesAuctionRouteImport.update({
+  id: '/auction',
+  path: '/auction',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesFlashcardsRoute = GamesFlashcardsRouteImport.update({
-  id: '/flashcards',
-  path: '/flashcards',
+const GamesCluesRoute = GamesCluesRouteImport.update({
+  id: '/clues',
+  path: '/clues',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesListeningRoute = GamesListeningRouteImport.update({
-  id: '/listening',
-  path: '/listening',
+const GamesCustomsRoute = GamesCustomsRouteImport.update({
+  id: '/customs',
+  path: '/customs',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesScrambleRoute = GamesScrambleRouteImport.update({
-  id: '/scramble',
-  path: '/scramble',
+const GamesEchoRoute = GamesEchoRouteImport.update({
+  id: '/echo',
+  path: '/echo',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesSentenceBuilderRoute = GamesSentenceBuilderRouteImport.update({
-  id: '/sentence-builder',
-  path: '/sentence-builder',
+const GamesHuntRoute = GamesHuntRouteImport.update({
+  id: '/hunt',
+  path: '/hunt',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesSpeedRoundRoute = GamesSpeedRoundRouteImport.update({
-  id: '/speed-round',
-  path: '/speed-round',
+const GamesLadderRoute = GamesLadderRouteImport.update({
+  id: '/ladder',
+  path: '/ladder',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesTypeWordRoute = GamesTypeWordRouteImport.update({
-  id: '/type-word',
-  path: '/type-word',
+const GamesMemoryRoute = GamesMemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
   getParentRoute: () => GamesRouteRoute,
 } as any)
-const GamesWordMatchRoute = GamesWordMatchRouteImport.update({
-  id: '/word-match',
-  path: '/word-match',
+const GamesRadarRoute = GamesRadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
+  getParentRoute: () => GamesRouteRoute,
+} as any)
+const GamesRescueRoute = GamesRescueRouteImport.update({
+  id: '/rescue',
+  path: '/rescue',
+  getParentRoute: () => GamesRouteRoute,
+} as any)
+const GamesVaultRoute = GamesVaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
   getParentRoute: () => GamesRouteRoute,
 } as any)
 const GamesWordsRoute = GamesWordsRouteImport.update({
   id: '/words',
   path: '/words',
   getParentRoute: () => GamesRouteRoute,
-} as any)
-const LessonsIndexRoute = LessonsIndexRouteImport.update({
-  id: '/lessons/',
-  path: '/lessons/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LessonsLessonIdRoute = LessonsLessonIdRouteImport.update({
-  id: '/lessons/$lessonId',
-  path: '/lessons/$lessonId',
-  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -168,18 +168,18 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/stories': typeof StoriesRoute
-  '/games/fill-blank': typeof GamesFillBlankRoute
-  '/games/flashcards': typeof GamesFlashcardsRoute
-  '/games/listening': typeof GamesListeningRoute
-  '/games/scramble': typeof GamesScrambleRoute
-  '/games/sentence-builder': typeof GamesSentenceBuilderRoute
-  '/games/speed-round': typeof GamesSpeedRoundRoute
-  '/games/type-word': typeof GamesTypeWordRoute
-  '/games/word-match': typeof GamesWordMatchRoute
+  '/games/auction': typeof GamesAuctionRoute
+  '/games/clues': typeof GamesCluesRoute
+  '/games/customs': typeof GamesCustomsRoute
+  '/games/echo': typeof GamesEchoRoute
+  '/games/hunt': typeof GamesHuntRoute
+  '/games/ladder': typeof GamesLadderRoute
+  '/games/memory': typeof GamesMemoryRoute
+  '/games/radar': typeof GamesRadarRoute
+  '/games/rescue': typeof GamesRescueRoute
+  '/games/vault': typeof GamesVaultRoute
   '/games/words': typeof GamesWordsRoute
-  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/games/': typeof GamesIndexRoute
-  '/lessons/': typeof LessonsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -193,18 +193,18 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/stories': typeof StoriesRoute
-  '/games/fill-blank': typeof GamesFillBlankRoute
-  '/games/flashcards': typeof GamesFlashcardsRoute
-  '/games/listening': typeof GamesListeningRoute
-  '/games/scramble': typeof GamesScrambleRoute
-  '/games/sentence-builder': typeof GamesSentenceBuilderRoute
-  '/games/speed-round': typeof GamesSpeedRoundRoute
-  '/games/type-word': typeof GamesTypeWordRoute
-  '/games/word-match': typeof GamesWordMatchRoute
+  '/games/auction': typeof GamesAuctionRoute
+  '/games/clues': typeof GamesCluesRoute
+  '/games/customs': typeof GamesCustomsRoute
+  '/games/echo': typeof GamesEchoRoute
+  '/games/hunt': typeof GamesHuntRoute
+  '/games/ladder': typeof GamesLadderRoute
+  '/games/memory': typeof GamesMemoryRoute
+  '/games/radar': typeof GamesRadarRoute
+  '/games/rescue': typeof GamesRescueRoute
+  '/games/vault': typeof GamesVaultRoute
   '/games/words': typeof GamesWordsRoute
-  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/games': typeof GamesIndexRoute
-  '/lessons': typeof LessonsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -220,18 +220,18 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/stories': typeof StoriesRoute
-  '/games/fill-blank': typeof GamesFillBlankRoute
-  '/games/flashcards': typeof GamesFlashcardsRoute
-  '/games/listening': typeof GamesListeningRoute
-  '/games/scramble': typeof GamesScrambleRoute
-  '/games/sentence-builder': typeof GamesSentenceBuilderRoute
-  '/games/speed-round': typeof GamesSpeedRoundRoute
-  '/games/type-word': typeof GamesTypeWordRoute
-  '/games/word-match': typeof GamesWordMatchRoute
+  '/games/auction': typeof GamesAuctionRoute
+  '/games/clues': typeof GamesCluesRoute
+  '/games/customs': typeof GamesCustomsRoute
+  '/games/echo': typeof GamesEchoRoute
+  '/games/hunt': typeof GamesHuntRoute
+  '/games/ladder': typeof GamesLadderRoute
+  '/games/memory': typeof GamesMemoryRoute
+  '/games/radar': typeof GamesRadarRoute
+  '/games/rescue': typeof GamesRescueRoute
+  '/games/vault': typeof GamesVaultRoute
   '/games/words': typeof GamesWordsRoute
-  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/games/': typeof GamesIndexRoute
-  '/lessons/': typeof LessonsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -248,18 +248,18 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/stories'
-    | '/games/fill-blank'
-    | '/games/flashcards'
-    | '/games/listening'
-    | '/games/scramble'
-    | '/games/sentence-builder'
-    | '/games/speed-round'
-    | '/games/type-word'
-    | '/games/word-match'
+    | '/games/auction'
+    | '/games/clues'
+    | '/games/customs'
+    | '/games/echo'
+    | '/games/hunt'
+    | '/games/ladder'
+    | '/games/memory'
+    | '/games/radar'
+    | '/games/rescue'
+    | '/games/vault'
     | '/games/words'
-    | '/lessons/$lessonId'
     | '/games/'
-    | '/lessons/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -273,18 +273,18 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/stories'
-    | '/games/fill-blank'
-    | '/games/flashcards'
-    | '/games/listening'
-    | '/games/scramble'
-    | '/games/sentence-builder'
-    | '/games/speed-round'
-    | '/games/type-word'
-    | '/games/word-match'
+    | '/games/auction'
+    | '/games/clues'
+    | '/games/customs'
+    | '/games/echo'
+    | '/games/hunt'
+    | '/games/ladder'
+    | '/games/memory'
+    | '/games/radar'
+    | '/games/rescue'
+    | '/games/vault'
     | '/games/words'
-    | '/lessons/$lessonId'
     | '/games'
-    | '/lessons'
   id:
     | '__root__'
     | '/'
@@ -299,18 +299,18 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/stories'
-    | '/games/fill-blank'
-    | '/games/flashcards'
-    | '/games/listening'
-    | '/games/scramble'
-    | '/games/sentence-builder'
-    | '/games/speed-round'
-    | '/games/type-word'
-    | '/games/word-match'
+    | '/games/auction'
+    | '/games/clues'
+    | '/games/customs'
+    | '/games/echo'
+    | '/games/hunt'
+    | '/games/ladder'
+    | '/games/memory'
+    | '/games/radar'
+    | '/games/rescue'
+    | '/games/vault'
     | '/games/words'
-    | '/lessons/$lessonId'
     | '/games/'
-    | '/lessons/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -326,8 +326,6 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   StoriesRoute: typeof StoriesRoute
-  LessonsLessonIdRoute: typeof LessonsLessonIdRoute
-  LessonsIndexRoute: typeof LessonsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -423,60 +421,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesIndexRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/fill-blank': {
-      id: '/games/fill-blank'
-      path: '/fill-blank'
-      fullPath: '/games/fill-blank'
-      preLoaderRoute: typeof GamesFillBlankRouteImport
+    '/games/auction': {
+      id: '/games/auction'
+      path: '/auction'
+      fullPath: '/games/auction'
+      preLoaderRoute: typeof GamesAuctionRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/flashcards': {
-      id: '/games/flashcards'
-      path: '/flashcards'
-      fullPath: '/games/flashcards'
-      preLoaderRoute: typeof GamesFlashcardsRouteImport
+    '/games/clues': {
+      id: '/games/clues'
+      path: '/clues'
+      fullPath: '/games/clues'
+      preLoaderRoute: typeof GamesCluesRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/listening': {
-      id: '/games/listening'
-      path: '/listening'
-      fullPath: '/games/listening'
-      preLoaderRoute: typeof GamesListeningRouteImport
+    '/games/customs': {
+      id: '/games/customs'
+      path: '/customs'
+      fullPath: '/games/customs'
+      preLoaderRoute: typeof GamesCustomsRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/scramble': {
-      id: '/games/scramble'
-      path: '/scramble'
-      fullPath: '/games/scramble'
-      preLoaderRoute: typeof GamesScrambleRouteImport
+    '/games/echo': {
+      id: '/games/echo'
+      path: '/echo'
+      fullPath: '/games/echo'
+      preLoaderRoute: typeof GamesEchoRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/sentence-builder': {
-      id: '/games/sentence-builder'
-      path: '/sentence-builder'
-      fullPath: '/games/sentence-builder'
-      preLoaderRoute: typeof GamesSentenceBuilderRouteImport
+    '/games/hunt': {
+      id: '/games/hunt'
+      path: '/hunt'
+      fullPath: '/games/hunt'
+      preLoaderRoute: typeof GamesHuntRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/speed-round': {
-      id: '/games/speed-round'
-      path: '/speed-round'
-      fullPath: '/games/speed-round'
-      preLoaderRoute: typeof GamesSpeedRoundRouteImport
+    '/games/ladder': {
+      id: '/games/ladder'
+      path: '/ladder'
+      fullPath: '/games/ladder'
+      preLoaderRoute: typeof GamesLadderRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/type-word': {
-      id: '/games/type-word'
-      path: '/type-word'
-      fullPath: '/games/type-word'
-      preLoaderRoute: typeof GamesTypeWordRouteImport
+    '/games/memory': {
+      id: '/games/memory'
+      path: '/memory'
+      fullPath: '/games/memory'
+      preLoaderRoute: typeof GamesMemoryRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/games/word-match': {
-      id: '/games/word-match'
-      path: '/word-match'
-      fullPath: '/games/word-match'
-      preLoaderRoute: typeof GamesWordMatchRouteImport
+    '/games/radar': {
+      id: '/games/radar'
+      path: '/radar'
+      fullPath: '/games/radar'
+      preLoaderRoute: typeof GamesRadarRouteImport
+      parentRoute: typeof GamesRouteRoute
+    }
+    '/games/rescue': {
+      id: '/games/rescue'
+      path: '/rescue'
+      fullPath: '/games/rescue'
+      preLoaderRoute: typeof GamesRescueRouteImport
+      parentRoute: typeof GamesRouteRoute
+    }
+    '/games/vault': {
+      id: '/games/vault'
+      path: '/vault'
+      fullPath: '/games/vault'
+      preLoaderRoute: typeof GamesVaultRouteImport
       parentRoute: typeof GamesRouteRoute
     }
     '/games/words': {
@@ -486,45 +498,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesWordsRouteImport
       parentRoute: typeof GamesRouteRoute
     }
-    '/lessons/': {
-      id: '/lessons/'
-      path: '/lessons'
-      fullPath: '/lessons/'
-      preLoaderRoute: typeof LessonsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lessons/$lessonId': {
-      id: '/lessons/$lessonId'
-      path: '/lessons/$lessonId'
-      fullPath: '/lessons/$lessonId'
-      preLoaderRoute: typeof LessonsLessonIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 interface GamesRouteRouteChildren {
-  GamesFillBlankRoute: typeof GamesFillBlankRoute
-  GamesFlashcardsRoute: typeof GamesFlashcardsRoute
-  GamesListeningRoute: typeof GamesListeningRoute
-  GamesScrambleRoute: typeof GamesScrambleRoute
-  GamesSentenceBuilderRoute: typeof GamesSentenceBuilderRoute
-  GamesSpeedRoundRoute: typeof GamesSpeedRoundRoute
-  GamesTypeWordRoute: typeof GamesTypeWordRoute
-  GamesWordMatchRoute: typeof GamesWordMatchRoute
+  GamesAuctionRoute: typeof GamesAuctionRoute
+  GamesCluesRoute: typeof GamesCluesRoute
+  GamesCustomsRoute: typeof GamesCustomsRoute
+  GamesEchoRoute: typeof GamesEchoRoute
+  GamesHuntRoute: typeof GamesHuntRoute
+  GamesLadderRoute: typeof GamesLadderRoute
+  GamesMemoryRoute: typeof GamesMemoryRoute
+  GamesRadarRoute: typeof GamesRadarRoute
+  GamesRescueRoute: typeof GamesRescueRoute
+  GamesVaultRoute: typeof GamesVaultRoute
   GamesWordsRoute: typeof GamesWordsRoute
   GamesIndexRoute: typeof GamesIndexRoute
 }
 
 const GamesRouteRouteChildren: GamesRouteRouteChildren = {
-  GamesFillBlankRoute: GamesFillBlankRoute,
-  GamesFlashcardsRoute: GamesFlashcardsRoute,
-  GamesListeningRoute: GamesListeningRoute,
-  GamesScrambleRoute: GamesScrambleRoute,
-  GamesSentenceBuilderRoute: GamesSentenceBuilderRoute,
-  GamesSpeedRoundRoute: GamesSpeedRoundRoute,
-  GamesTypeWordRoute: GamesTypeWordRoute,
-  GamesWordMatchRoute: GamesWordMatchRoute,
+  GamesAuctionRoute: GamesAuctionRoute,
+  GamesCluesRoute: GamesCluesRoute,
+  GamesCustomsRoute: GamesCustomsRoute,
+  GamesEchoRoute: GamesEchoRoute,
+  GamesHuntRoute: GamesHuntRoute,
+  GamesLadderRoute: GamesLadderRoute,
+  GamesMemoryRoute: GamesMemoryRoute,
+  GamesRadarRoute: GamesRadarRoute,
+  GamesRescueRoute: GamesRescueRoute,
+  GamesVaultRoute: GamesVaultRoute,
   GamesWordsRoute: GamesWordsRoute,
   GamesIndexRoute: GamesIndexRoute,
 }
@@ -546,8 +548,6 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   StoriesRoute: StoriesRoute,
-  LessonsLessonIdRoute: LessonsLessonIdRoute,
-  LessonsIndexRoute: LessonsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

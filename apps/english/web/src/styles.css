@@ -457,7 +457,6 @@
   color: #884d20;
 }
 .game-tile:nth-child(3n + 3) .topic-icon,
-.topic-icon.lessons,
 .topic-icon.materials {
   background: #d9e9ed;
   color: #255668;
