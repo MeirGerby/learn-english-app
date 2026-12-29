@@ -97,7 +97,7 @@ export const RecordAnswerInput = z.object({
   wordId: z.uuid().optional(),
   // Stable fallback key when wordId is not yet cached client-side.
   wordKey: WordLookupKey.optional(),
-  // Client-generated UUID for idempotent retries.
+  // מזהה לזיהוי חוזר של ניסיון שהסתיים באותו תהליך.
   attemptId: z.uuid().optional(),
 });
 

@@ -487,7 +487,14 @@ export function People() {
         </button>
       </div>
       <h2 className="section">טבלת הגופים</h2>
-      <div className="card tablebox">
+      <div
+        className="card tablebox"
+        // גלילה אופקית במקלדת דורשת מיקוד באזור הטבלה.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        role="region"
+        aria-label="טבלת גופים ושייכות"
+      >
         <table dir="ltr">
           <thead>
             <tr>

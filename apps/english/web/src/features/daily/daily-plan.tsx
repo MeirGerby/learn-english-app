@@ -95,7 +95,7 @@ function answers(word: WordEntry, pool: WordEntry[], day: number) {
 }
 export function DailyPlan({ state }: { state: GrammarState }) {
   const t = useTRPC(),
-    { unlockedBand, mustTakeTest } = usePlacement();
+    { unlockedBand } = usePlacement();
   const summary = useQuery(
     t.progress.getMySummary.queryOptions(undefined, {
       refetchOnMount: 'always',
@@ -279,9 +279,7 @@ export function DailyPlan({ state }: { state: GrammarState }) {
           </span>
           <span>
             {activity[0]} {played && '✓'}
-            <small>
-              {played ? 'השלמת סבב היום · ' + reason : reason}
-            </small>
+            <small>{played ? 'השלמת סבב היום · ' + reason : reason}</small>
           </span>
           <ChevronLeft className="push" />
         </Link>

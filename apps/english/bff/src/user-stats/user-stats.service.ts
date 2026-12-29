@@ -41,6 +41,7 @@ function toBand(value: number | null): Band | undefined {
 export class UserStatsService {
   private readonly db: Db;
   private readonly progressService: ProgressService;
+  // רק ניסיונות שהסתיימו בתהליך הנוכחי. אין הגנה מבקשות מקבילות, מהפעלה מחדש או בין שרתים.
   private readonly recentAttempts = new Map<string, StatsWithUnlocks>();
 
   constructor({

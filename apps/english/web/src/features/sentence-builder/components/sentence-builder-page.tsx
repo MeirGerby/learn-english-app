@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -147,35 +148,31 @@ export function SentenceBuilderPage() {
     if (busyRef.current) return;
     busyRef.current = true;
     setBankIds((ids) => ids.filter((x) => x !== id));
-    setAnswerIds((ids) => {
-      const next = [...ids, id];
-      if (next.length === tokens.length) {
-        const isCorrect = isSentenceOrderCorrect(tokens, next);
-        setResult(isCorrect ? 'correct' : 'incorrect');
-        recordLocal(
-          isCorrect ? Math.max(POINTS_PER_CORRECT - hintsUsed * 3, 2) : 0,
-          isCorrect,
+    const next = [...answerIds, id];
+    setAnswerIds(next);
+    if (next.length === tokens.length) {
+      const isCorrect = isSentenceOrderCorrect(tokens, next);
+      setResult(isCorrect ? 'correct' : 'incorrect');
+      recordLocal(
+        isCorrect ? Math.max(POINTS_PER_CORRECT - hintsUsed * 3, 2) : 0,
+        isCorrect,
+      );
+      if (isCorrect) {
+        setCorrectCount((c) => c + 1);
+        correctCountRef.current += 1;
+        roundScoreRef.current += Math.max(
+          POINTS_PER_CORRECT - hintsUsed * 3,
+          2,
         );
-        if (isCorrect) {
-          setCorrectCount((c) => c + 1);
-          correctCountRef.current += 1;
-          roundScoreRef.current += Math.max(
-            POINTS_PER_CORRECT - hintsUsed * 3,
-            2,
-          );
-        } else setMissedWords((m) => [...m, current]);
-        void recordAnswer({
-          points: isCorrect
-            ? Math.max(POINTS_PER_CORRECT - hintsUsed * 3, 2)
-            : 0,
-          correct: isCorrect,
-          currentStreak: isCorrect ? streak + 1 : 0,
-          word: current,
-        });
-        advanceTimer.current = setTimeout(advance, isCorrect ? 900 : 2200);
-      }
-      return next;
-    });
+      } else setMissedWords((m) => [...m, current]);
+      void recordAnswer({
+        points: isCorrect ? Math.max(POINTS_PER_CORRECT - hintsUsed * 3, 2) : 0,
+        correct: isCorrect,
+        currentStreak: isCorrect ? streak + 1 : 0,
+        word: current,
+      });
+      advanceTimer.current = setTimeout(advance, isCorrect ? 900 : 2200);
+    }
   }
 
   function returnChip(id: number) {
@@ -184,6 +181,7 @@ export function SentenceBuilderPage() {
     busyRef.current = true;
     setAnswerIds((ids) => ids.filter((x) => x !== id));
     setBankIds((ids) => [...ids, id]);
+    if (answerIds.length === 1) bankRef.current?.focus();
   }
 
   function resetAttempt() {
@@ -219,8 +217,22 @@ export function SentenceBuilderPage() {
 
   const current = order[index];
 
+  useActiveRound(!loading && !showResults && !!order[index]);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    showResults,
+    showResults,
+  );
+  const questionRef = useRoundFocus<HTMLDivElement>(
+    current,
+    !loading && !showResults,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(result, !!result);
+  const bankRef = useRoundFocus<HTMLDivElement>(
+    bankIds,
+    !result && answerIds.length > 0,
+  );
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
       <GameHeader
         title={
@@ -243,190 +255,199 @@ export function SentenceBuilderPage() {
       />
       <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
-          {loading ? (
-            <p className="text-center text-muted-foreground text-sm">
-              טוען מילים...
-            </p>
-          ) : showResults ? (
-            <section className="text-center py-10">
-              <h2 className="text-primary font-bold text-xl mb-2">
-                הסיבוב הושלם! 🎉
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                בניתם נכון {correctCount} מתוך {order.length} משפטים.
-              </p>
-              {missedWords.length > 0 && (
-                <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
-                  <h3 className="font-semibold text-sm mb-2 text-center">
-                    מילים לתרגול נוסף
-                  </h3>
-                  <ul className="space-y-1.5">
-                    {missedWords.map((w, i) => (
-                      <li
-                        key={`${w.word}-${i}`}
-                        className="flex items-center justify-between text-sm gap-3"
-                      >
-                        <span dir="ltr" lang="en" className="font-medium">
-                          {w.word}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {w.translation}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="flex gap-2.5 justify-center flex-wrap">
-                <Button
-                  onClick={() => {
-                    pendingPracticeRef.current = null;
-                    setRoundKey((k) => k + 1);
-                  }}
-                >
-                  שחקו שוב
-                </Button>
-                {missedWords.length > 0 && (
-                  <Button variant="secondary" onClick={practiceMissed}>
-                    תרגלו את המילים שטעיתם ({missedWords.length})
-                  </Button>
-                )}
-                <Link to="/games">
-                  <Button variant="outline">לרשימת המשחקים</Button>
-                </Link>
-              </div>
-            </section>
-          ) : current ? (
-            <section>
-              <div className="mb-5">
-                <span className="text-sm text-muted-foreground">
-                  משפט {index + 1} מתוך {order.length}
-                </span>
-                <Progress
-                  value={(index / order.length) * 100}
-                  className="mt-1.5"
-                />
-              </div>
-
-              <p className="text-center text-muted-foreground mb-2">
-                סדרו את המילים כדי לבנות משפט עם המילה{' '}
-                <span
-                  dir="ltr"
-                  lang="en"
-                  className="font-semibold text-primary"
-                >
-                  {current.word}
-                </span>
-                :
-              </p>
-
-              <div
-                dir="ltr"
-                lang="en"
-                className={cn(
-                  'min-h-16 flex flex-wrap gap-2 items-start content-start rounded-2xl border-2 border-dashed p-3 mb-3',
-                  result === 'correct' && 'border-green-500 bg-green-50',
-                  result === 'incorrect' && 'border-red-500 bg-red-50',
-                  !result && 'border-border bg-card',
-                )}
-              >
-                {answerIds.length === 0 && (
-                  <span className="text-muted-foreground text-sm">
-                    לחצו על המילים למטה כדי להוסיף אותן כאן
-                  </span>
-                )}
-                {answerIds.map((id) => (
-                  <button
-                    key={id}
-                    dir="ltr"
-                    lang="en"
-                    disabled={!!result}
-                    onClick={() => returnChip(id)}
-                    className="rounded-lg border bg-primary/10 border-primary px-3.5 py-2.5 text-sm min-h-11"
+      {loading ? (
+        <p className="text-center text-muted-foreground text-sm">
+          טוען מילים...
+        </p>
+      ) : showResults ? (
+        <section className="text-center py-10">
+          <h2
+            ref={resultsRef}
+            tabIndex={-1}
+            className="text-primary font-bold text-xl mb-2"
+          >
+            הסיבוב הושלם! 🎉
+          </h2>
+          <p className="text-muted-foreground mb-6">
+            בניתם נכון {correctCount} מתוך {order.length} משפטים.
+          </p>
+          {missedWords.length > 0 && (
+            <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
+              <h3 className="font-semibold text-sm mb-2 text-center">
+                מילים לתרגול נוסף
+              </h3>
+              <ul className="space-y-1.5">
+                {missedWords.map((w, i) => (
+                  <li
+                    key={`${w.word}-${i}`}
+                    className="flex items-center justify-between text-sm gap-3"
                   >
-                    {tokens[id]}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                dir="ltr"
-                lang="en"
-                className="flex flex-wrap gap-2 mb-3 min-h-11"
-              >
-                {bankIds.map((id) => (
-                  <button
-                    key={id}
-                    dir="ltr"
-                    lang="en"
-                    onClick={() => placeChip(id)}
-                    className="rounded-lg border px-3.5 py-2.5 text-sm min-h-11 hover:bg-accent cursor-pointer"
-                  >
-                    {tokens[id]}
-                  </button>
-                ))}
-              </div>
-
-              <p
-                aria-live="polite"
-                className={cn(
-                  'text-center font-semibold mb-3 min-h-[28px]',
-                  result === 'correct' && 'text-green-600',
-                  result === 'incorrect' && 'text-red-600',
-                )}
-              >
-                {result === 'correct' ? (
-                  'נכון! ✓'
-                ) : result === 'incorrect' ? (
-                  <>
-                    המשפט הנכון:{' '}
-                    <span dir="ltr" lang="en">
-                      {tokens.join(' ')}
+                    <span dir="ltr" lang="en" className="font-medium">
+                      {w.word}
                     </span>
-                  </>
-                ) : (
-                  ''
-                )}
-              </p>
+                    <span className="text-muted-foreground">
+                      {w.translation}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="flex gap-2.5 justify-center flex-wrap">
+            <Button
+              onClick={() => {
+                pendingPracticeRef.current = null;
+                setRoundKey((k) => k + 1);
+              }}
+            >
+              שחקו שוב
+            </Button>
+            {missedWords.length > 0 && (
+              <Button variant="secondary" onClick={practiceMissed}>
+                תרגלו את המילים שטעיתם ({missedWords.length})
+              </Button>
+            )}
+            <Link to="/games">
+              <Button variant="outline">לרשימת המשחקים</Button>
+            </Link>
+          </div>
+        </section>
+      ) : current ? (
+        <section>
+          <div className="mb-5">
+            <span className="text-sm text-muted-foreground">
+              משפט {index + 1} מתוך {order.length}
+            </span>
+            <Progress
+              ref={questionRef}
+              tabIndex={-1}
+              aria-label={`שאלה ${index + 1} מתוך ${order.length}`}
+              value={(index / order.length) * 100}
+              className="mt-1.5"
+            />
+          </div>
 
-              {!result && (
-                <div className="flex gap-2.5">
-                  {bankIds.length > 0 && answerIds.length > 0 && (
-                    <Button
-                      variant="outline"
-                      className="flex-1 h-11"
-                      type="button"
-                      onClick={resetAttempt}
-                    >
-                      נקו והתחילו מחדש
-                    </Button>
-                  )}
-                  {bankIds.length > 1 &&
-                    findNextHintChipId(tokens, bankIds, answerIds.length) !==
-                      undefined && (
-                      <Button
-                        variant="outline"
-                        className="flex-1 h-11"
-                        type="button"
-                        onClick={handleHint}
-                      >
-                        💡 רמז
-                      </Button>
-                    )}
+          <p className="text-center text-muted-foreground mb-2">
+            סדרו את המילים כדי לבנות משפט עם המילה{' '}
+            <span dir="ltr" lang="en" className="font-semibold text-primary">
+              {current.word}
+            </span>
+            :
+          </p>
+
+          <div
+            dir="ltr"
+            lang="en"
+            className={cn(
+              'min-h-16 flex flex-wrap gap-2 items-start content-start rounded-2xl border-2 border-dashed p-3 mb-3',
+              result === 'correct' && 'border-green-500 bg-green-50',
+              result === 'incorrect' && 'border-red-500 bg-red-50',
+              !result && 'border-border bg-card',
+            )}
+          >
+            {answerIds.length === 0 && (
+              <span className="text-muted-foreground text-sm">
+                לחצו על המילים למטה כדי להוסיף אותן כאן
+              </span>
+            )}
+            {answerIds.map((id) => (
+              <button
+                key={id}
+                dir="ltr"
+                lang="en"
+                disabled={!!result}
+                onClick={() => returnChip(id)}
+                className="rounded-lg border bg-primary/10 border-primary px-3.5 py-2.5 text-sm min-h-11"
+              >
+                {tokens[id]}
+              </button>
+            ))}
+          </div>
+
+          <div
+            dir="ltr"
+            lang="en"
+            ref={bankRef}
+            tabIndex={-1}
+            aria-label="מילים לבחירה"
+            role="group"
+            className="flex flex-wrap gap-2 mb-3 min-h-11"
+          >
+            {bankIds.map((id) => (
+              <button
+                key={id}
+                dir="ltr"
+                lang="en"
+                onClick={() => placeChip(id)}
+                className="rounded-lg border px-3.5 py-2.5 text-sm min-h-11 hover:bg-accent cursor-pointer"
+              >
+                {tokens[id]}
+              </button>
+            ))}
+          </div>
+
+          <p
+            ref={feedbackRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className={cn(
+              'text-center font-semibold mb-3 min-h-[28px]',
+              result === 'correct' && 'text-green-600',
+              result === 'incorrect' && 'text-red-600',
+            )}
+          >
+            {result === 'correct' ? (
+              'נכון! ✓'
+            ) : result === 'incorrect' ? (
+              <>
+                המשפט הנכון:{' '}
+                <span dir="ltr" lang="en">
+                  {tokens.join(' ')}
+                </span>
+              </>
+            ) : (
+              ''
+            )}
+          </p>
+
+          {!result && (
+            <div className="flex gap-2.5">
+              {bankIds.length > 0 && answerIds.length > 0 && (
+                <Button
+                  variant="outline"
+                  className="flex-1 h-11"
+                  type="button"
+                  onClick={resetAttempt}
+                >
+                  נקו והתחילו מחדש
+                </Button>
+              )}
+              {bankIds.length > 1 &&
+                findNextHintChipId(tokens, bankIds, answerIds.length) !==
+                  undefined && (
                   <Button
                     variant="outline"
                     className="flex-1 h-11"
                     type="button"
-                    onClick={handleSkip}
+                    onClick={handleHint}
                   >
-                    דלגו
+                    💡 רמז
                   </Button>
-                </div>
-              )}
-            </section>
-          ) : (
-            <EmptyGameState />
+                )}
+              <Button
+                variant="outline"
+                className="flex-1 h-11"
+                type="button"
+                onClick={handleSkip}
+              >
+                דלגו
+              </Button>
+            </div>
           )}
-    </div>
+        </section>
+      ) : (
+        <EmptyGameState />
+      )}
+    </main>
   );
 }

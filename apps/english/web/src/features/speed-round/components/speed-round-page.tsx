@@ -15,7 +15,7 @@ import { Button } from '@learn-english/ui/components/ui/button';
 import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { useActiveRound } from '../../../hooks/use-active-round';
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import {
   getCategoryKeys,
   getCategoryBand,
@@ -107,7 +107,10 @@ export function SpeedRoundPage() {
     words: WordEntryWithId[];
   } | null>(null);
   const roundStartRef = useRef(0);
-  useActiveRound(roundStarted && !loading && !showResults);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    showResults,
+    showResults,
+  );
 
   function updateTimingPref(next: TimingPreference) {
     setTimingPref(next);
@@ -158,6 +161,8 @@ export function SpeedRoundPage() {
   }
 
   const current = order[index];
+  useActiveRound(roundStarted && !loading && !showResults && !!current);
+  const readRemaining = useEffectEvent(() => remainingMs);
   const onTimeout = useEffectEvent(handleTimeout);
 
   useEffect(() => {
@@ -173,19 +178,14 @@ export function SpeedRoundPage() {
       return;
     }
 
-    let lastTick = Date.now();
+    const deadline = performance.now() + readRemaining();
     const interval = setInterval(() => {
-      const now = Date.now();
-      const elapsed = now - lastTick;
-      lastTick = now;
-      setRemainingMs((prev) => {
-        const next = Math.max(0, prev - elapsed);
-        if (next === 0) {
-          clearInterval(interval);
-          onTimeout(current);
-        }
-        return next;
-      });
+      const next = Math.max(0, deadline - performance.now());
+      setRemainingMs(next);
+      if (next === 0) {
+        clearInterval(interval);
+        onTimeout(current);
+      }
     }, 100);
 
     return () => clearInterval(interval);
@@ -322,7 +322,11 @@ export function SpeedRoundPage() {
         </p>
       ) : showResults ? (
         <section className="text-center py-10">
-          <h2 className="text-primary font-bold text-xl mb-2">
+          <h2
+            ref={resultsRef}
+            tabIndex={-1}
+            className="text-primary font-bold text-xl mb-2"
+          >
             הסבב הושלם! 🎉
           </h2>
           <p className="text-muted-foreground mb-6">
@@ -379,9 +383,7 @@ export function SpeedRoundPage() {
               variant={!timingPref.timed ? 'default' : 'outline'}
               aria-pressed={!timingPref.timed}
               className="h-11"
-              onClick={() =>
-                updateTimingPref({ ...timingPref, timed: false })
-              }
+              onClick={() => updateTimingPref({ ...timingPref, timed: false })}
             >
               בלי הגבלת זמן
             </Button>
@@ -405,7 +407,9 @@ export function SpeedRoundPage() {
                     key={sec}
                     type="button"
                     size="sm"
-                    variant={timingPref.seconds === sec ? 'secondary' : 'outline'}
+                    variant={
+                      timingPref.seconds === sec ? 'secondary' : 'outline'
+                    }
                     aria-pressed={timingPref.seconds === sec}
                     className="h-11 min-w-12"
                     onClick={() =>

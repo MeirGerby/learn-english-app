@@ -1,3 +1,4 @@
+import { useRoundFocus } from '../../../hooks/use-active-round';
 import { shuffle, type ChoiceExercise } from '@learn-english/english-contract';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { cn } from '@learn-english/ui/lib/utils';
@@ -19,6 +20,10 @@ export function ChooseStep({
   const [picked, setPicked] = useState<string[]>([]);
   const solved = picked.includes(exercise.correct);
 
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(
+    picked.length,
+    !!picked.length,
+  );
   return (
     <section>
       <h2 className="font-semibold text-lg mb-3">מה תענו?</h2>
@@ -57,6 +62,8 @@ export function ChooseStep({
       </div>
 
       <p
+        ref={feedbackRef}
+        tabIndex={-1}
         aria-live="polite"
         className={cn(
           'min-h-6 text-center font-semibold mt-3',

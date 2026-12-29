@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 export function useActiveRound(active: boolean) {
   useEffect(() => {
@@ -12,4 +12,16 @@ export function useActiveRound(active: boolean) {
       delete root.dataset.activeRound;
     };
   }, [active]);
+}
+
+export function useRoundFocus<T extends HTMLElement>(
+  key: unknown,
+  active = true,
+) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (active && !document.querySelector('[role="dialog"]'))
+      ref.current?.focus();
+  }, [key, active]);
+  return ref;
 }

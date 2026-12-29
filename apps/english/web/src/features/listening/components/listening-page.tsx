@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -16,7 +17,6 @@ import { Progress } from '@learn-english/ui/components/ui/progress';
 import { cn } from '@learn-english/ui/lib/utils';
 import { EmptyGameState } from '../../../components/empty-game-state';
 import { useDocumentTitle } from '../../../hooks/use-document-title';
-import { useActiveRound } from '../../../hooks/use-active-round';
 import {
   getCategoryBand,
   getCategoryKeys,
@@ -72,7 +72,6 @@ export function ListeningPage() {
     ready,
   } = useGameWords(unlockedCategories, roundKey);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const answeringRef = useRef(false);
   const pendingPracticeRef = useRef<{
     category: GameCategory;
@@ -120,7 +119,6 @@ export function ListeningPage() {
     answeringRef.current = false;
     setFeedback(null);
     setHintUsed(false);
-    setTimeout(() => inputRef.current?.focus(), 0);
     speak(word.word);
   }
 
@@ -217,8 +215,20 @@ export function ListeningPage() {
   }
 
   const current = order[index];
-  useActiveRound(!loading && !showResults && !!current);
 
+  useActiveRound(!loading && !showResults && !!order[index]);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    showResults,
+    showResults,
+  );
+  const inputRef = useRoundFocus<HTMLInputElement>(
+    order[index],
+    !loading && !showResults && !disabled,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(
+    feedback,
+    disabled && !!feedback,
+  );
   return (
     <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <BackLink
@@ -251,140 +261,146 @@ export function ListeningPage() {
       />
       <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
-          {!speechSupported && (
-            <p className="text-center text-muted-foreground text-sm mb-3">
-              הדפדפן שלכם לא תומך בהקראה קולית (Web Speech API). נסו בדפדפן אחר,
-              כמו Chrome או Edge.
-            </p>
+      {!speechSupported && (
+        <p className="text-center text-muted-foreground text-sm mb-3">
+          הדפדפן שלכם לא תומך בהקראה קולית (Web Speech API). נסו בדפדפן אחר, כמו
+          Chrome או Edge.
+        </p>
+      )}
+
+      {loading ? (
+        <p className="text-center text-muted-foreground text-sm">
+          טוען מילים...
+        </p>
+      ) : showResults ? (
+        <section className="text-center py-10">
+          <h2
+            ref={resultsRef}
+            tabIndex={-1}
+            className="text-primary font-bold text-xl mb-2"
+          >
+            הסיבוב הושלם! 🎉
+          </h2>
+          <p className="text-muted-foreground mb-6">
+            שמעתם וכתבתם נכון {correctCount} מתוך {order.length} מילים.
+          </p>
+          {missedWords.length > 0 && (
+            <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
+              <h3 className="font-semibold text-sm mb-2 text-center">
+                מילים לתרגול נוסף
+              </h3>
+              <ul className="space-y-1.5">
+                {missedWords.map((w, i) => (
+                  <li
+                    key={`${w.word}-${i}`}
+                    className="flex items-center justify-between text-sm gap-3"
+                  >
+                    <span dir="ltr" lang="en" className="font-medium">
+                      {w.word}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {w.translation}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
-
-          {loading ? (
-            <p className="text-center text-muted-foreground text-sm">
-              טוען מילים...
-            </p>
-          ) : showResults ? (
-            <section className="text-center py-10">
-              <h2 className="text-primary font-bold text-xl mb-2">
-                הסיבוב הושלם! 🎉
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                שמעתם וכתבתם נכון {correctCount} מתוך {order.length} מילים.
-              </p>
-              {missedWords.length > 0 && (
-                <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
-                  <h3 className="font-semibold text-sm mb-2 text-center">
-                    מילים לתרגול נוסף
-                  </h3>
-                  <ul className="space-y-1.5">
-                    {missedWords.map((w, i) => (
-                      <li
-                        key={`${w.word}-${i}`}
-                        className="flex items-center justify-between text-sm gap-3"
-                      >
-                        <span dir="ltr" lang="en" className="font-medium">
-                          {w.word}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {w.translation}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="flex gap-2.5 justify-center flex-wrap">
-                <Button
-                  onClick={() => {
-                    pendingPracticeRef.current = null;
-                    setRoundKey((k) => k + 1);
-                  }}
-                >
-                  שחקו שוב
-                </Button>
-                {missedWords.length > 0 && (
-                  <Button variant="secondary" onClick={handlePracticeMissed}>
-                    תרגלו את המילים שטעיתם ({missedWords.length})
-                  </Button>
-                )}
-                <Link to="/games">
-                  <Button variant="outline">לרשימת המשחקים</Button>
-                </Link>
-              </div>
-            </section>
-          ) : current ? (
-            <section>
-              <div className="mb-5">
-                <span className="text-sm text-muted-foreground">
-                  מילה {index + 1} מתוך {order.length}
-                </span>
-                <Progress
-                  value={(index / order.length) * 100}
-                  aria-label={`מילה ${index + 1} מתוך ${order.length}`}
-                  className="mt-1.5"
-                />
-              </div>
-
-              <p className="text-center text-muted-foreground mb-2">
-                הקשיבו וכתבו את מה ששמעתם:
-              </p>
-              <Button
-                type="button"
-                className="flex mx-auto mb-5 rounded-full min-h-14 h-auto px-8 py-3 text-lg items-center justify-center"
-                onClick={() => speak(current.word)}
-              >
-                🔊 השמיעו
+          <div className="flex gap-2.5 justify-center flex-wrap">
+            <Button
+              onClick={() => {
+                pendingPracticeRef.current = null;
+                setRoundKey((k) => k + 1);
+              }}
+            >
+              שחקו שוב
+            </Button>
+            {missedWords.length > 0 && (
+              <Button variant="secondary" onClick={handlePracticeMissed}>
+                תרגלו את המילים שטעיתם ({missedWords.length})
               </Button>
+            )}
+            <Link to="/games">
+              <Button variant="outline">לרשימת המשחקים</Button>
+            </Link>
+          </div>
+        </section>
+      ) : current ? (
+        <section>
+          <div className="mb-5">
+            <span className="text-sm text-muted-foreground">
+              מילה {index + 1} מתוך {order.length}
+            </span>
+            <Progress
+              value={(index / order.length) * 100}
+              aria-label={`מילה ${index + 1} מתוך ${order.length}`}
+              className="mt-1.5"
+            />
+          </div>
 
-              <form onSubmit={handleSubmit} className="flex gap-2.5 mb-3">
-                <Input
-                  ref={inputRef}
-                  dir="ltr"
-                  lang="en"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  placeholder="הקלידו כאן..."
-                  value={input}
-                  disabled={disabled}
-                  onChange={(e) => setInput(e.target.value)}
-                  className="h-11"
-                />
-                <Button type="submit" className="h-11">
-                  בדיקה ✓
-                </Button>
-              </form>
+          <p className="text-center text-muted-foreground mb-2">
+            הקשיבו וכתבו את מה ששמעתם:
+          </p>
+          <Button
+            type="button"
+            className="flex mx-auto mb-5 rounded-full min-h-14 h-auto px-8 py-3 text-lg items-center justify-center"
+            onClick={() => speak(current.word)}
+          >
+            🔊 השמיעו
+          </Button>
 
-              <p
-                aria-live="polite"
-                className={cn(
-                  'min-h-6 text-center font-semibold mb-3',
-                  feedback?.color,
-                )}
-              >
-                {feedback?.text}
-              </p>
+          <form onSubmit={handleSubmit} className="flex gap-2.5 mb-3">
+            <Input
+              ref={inputRef}
+              dir="ltr"
+              lang="en"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder="הקלידו כאן..."
+              value={input}
+              disabled={disabled}
+              onChange={(e) => setInput(e.target.value)}
+              className="h-11"
+            />
+            <Button type="submit" className="h-11">
+              בדיקה ✓
+            </Button>
+          </form>
 
-              <div className="flex gap-2.5">
-                <Button
-                  variant="outline"
-                  className="flex-1 h-11"
-                  type="button"
-                  onClick={handleHint}
-                >
-                  💡 רמז (תרגום)
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1 h-11"
-                  type="button"
-                  onClick={handleSkip}
-                >
-                  דלגו
-                </Button>
-              </div>
-            </section>
-          ) : (
-            <EmptyGameState />
-          )}
+          <p
+            ref={feedbackRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className={cn(
+              'min-h-6 text-center font-semibold mb-3',
+              feedback?.color,
+            )}
+          >
+            {feedback?.text}
+          </p>
+
+          <div className="flex gap-2.5">
+            <Button
+              variant="outline"
+              className="flex-1 h-11"
+              type="button"
+              onClick={handleHint}
+            >
+              💡 רמז (תרגום)
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1 h-11"
+              type="button"
+              onClick={handleSkip}
+            >
+              דלגו
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <EmptyGameState />
+      )}
     </main>
   );
 }

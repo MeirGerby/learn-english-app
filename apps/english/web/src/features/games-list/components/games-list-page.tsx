@@ -124,9 +124,8 @@ export function GamesListPage() {
     loading: placementLoading,
   } = usePlacement();
   const loggedIn = !!user;
-  const [placementDismissed, setPlacementDismissed] = useState(
-    isPlacementDismissed,
-  );
+  const [placementDismissed, setPlacementDismissed] =
+    useState(isPlacementDismissed);
   const [expandedAchievementId, setExpandedAchievementId] = useState<
     string | null
   >(null);

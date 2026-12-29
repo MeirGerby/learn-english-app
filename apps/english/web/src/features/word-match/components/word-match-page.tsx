@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -236,8 +237,21 @@ export function WordMatchPage() {
     );
   }
 
+  useActiveRound(!loading && !showResults && pairs.length > 0);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    showResults,
+    showResults,
+  );
+  const questionRef = useRoundFocus<HTMLParagraphElement>(
+    matched.size,
+    !loading && !showResults,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(
+    statusMessage,
+    !!statusMessage,
+  );
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
       <GameHeader
         title={
@@ -260,113 +274,124 @@ export function WordMatchPage() {
       />
       <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
-          {loading ? (
-            <p className="text-center text-muted-foreground text-sm">
-              טוען מילים...
-            </p>
-          ) : showResults ? (
-            <section className="text-center py-10">
-              <h2 className="text-primary font-bold text-xl mb-2">
-                כל הכבוד! 🎉
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                התאמתם את כל {pairs.length} הזוגות
-                {wrongAttempts > 0 && ` (עם ${wrongAttempts} ניסיונות שגויים)`}.
-              </p>
-              {missedWords.length > 0 && (
-                <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
-                  <h3 className="font-semibold text-sm mb-2 text-center">
-                    מילים לתרגול נוסף
-                  </h3>
-                  <ul className="space-y-1.5">
-                    {missedWords.map((w, i) => (
-                      <li
-                        key={`${w.word}-${i}`}
-                        className="flex items-center justify-between text-sm gap-3"
-                      >
-                        <span dir="ltr" lang="en" className="font-medium">
-                          {w.word}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {w.translation}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="flex gap-2.5 justify-center flex-wrap">
-                <Button
-                  onClick={() => {
-                    pendingPracticeRef.current = null;
-                    setRoundKey((k) => k + 1);
-                  }}
-                >
-                  שחקו שוב
-                </Button>
-                {missedWords.length >= 2 && (
-                  <Button variant="secondary" onClick={practiceMissed}>
-                    תרגלו את המילים שטעיתם ({missedWords.length})
-                  </Button>
-                )}
-                <Link to="/games">
-                  <Button variant="outline">לרשימת המשחקים</Button>
-                </Link>
-              </div>
-            </section>
-          ) : pairs.length ? (
-            <section>
-              <p className="text-center text-muted-foreground text-sm mb-4">
-                התאימו כל מילה באנגלית לתרגום שלה בעברית:
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-2">
-                  {leftOrder.map((w) => (
-                    <button
-                      key={w.word}
-                      dir="ltr"
-                      lang="en"
-                      disabled={matched.has(w.word)}
-                      onClick={() => clickLeft(w.word)}
-                      className={cellClass(w.word, selectedLeft === w.word)}
-                    >
+      {loading ? (
+        <p className="text-center text-muted-foreground text-sm">
+          טוען מילים...
+        </p>
+      ) : showResults ? (
+        <section className="text-center py-10">
+          <h2
+            ref={resultsRef}
+            tabIndex={-1}
+            className="text-primary font-bold text-xl mb-2"
+          >
+            כל הכבוד! 🎉
+          </h2>
+          <p className="text-muted-foreground mb-6">
+            התאמתם את כל {pairs.length} הזוגות
+            {wrongAttempts > 0 && ` (עם ${wrongAttempts} ניסיונות שגויים)`}.
+          </p>
+          {missedWords.length > 0 && (
+            <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
+              <h3 className="font-semibold text-sm mb-2 text-center">
+                מילים לתרגול נוסף
+              </h3>
+              <ul className="space-y-1.5">
+                {missedWords.map((w, i) => (
+                  <li
+                    key={`${w.word}-${i}`}
+                    className="flex items-center justify-between text-sm gap-3"
+                  >
+                    <span dir="ltr" lang="en" className="font-medium">
                       {w.word}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex flex-col gap-2">
-                  {rightOrder.map((w) => (
-                    <button
-                      key={w.word}
-                      disabled={matched.has(w.word)}
-                      onClick={() => clickRight(w.word)}
-                      className={cellClass(w.word, selectedRight === w.word)}
-                    >
+                    </span>
+                    <span className="text-muted-foreground">
                       {w.translation}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <p className="text-center text-muted-foreground text-sm mt-4">
-                {matched.size} מתוך {pairs.length} זוגות
-              </p>
-              <Progress
-                value={(matched.size / pairs.length) * 100}
-                className="mt-1.5"
-              />
-              <p
-                aria-live="polite"
-                className={cn(
-                  'min-h-6 text-center font-semibold',
-                  statusMessage?.color,
-                )}
-              >
-                {statusMessage?.text}
-              </p>
-            </section>
-          ) : (
-            <EmptyGameState />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
-    </div>
+          <div className="flex gap-2.5 justify-center flex-wrap">
+            <Button
+              onClick={() => {
+                pendingPracticeRef.current = null;
+                setRoundKey((k) => k + 1);
+              }}
+            >
+              שחקו שוב
+            </Button>
+            {missedWords.length >= 2 && (
+              <Button variant="secondary" onClick={practiceMissed}>
+                תרגלו את המילים שטעיתם ({missedWords.length})
+              </Button>
+            )}
+            <Link to="/games">
+              <Button variant="outline">לרשימת המשחקים</Button>
+            </Link>
+          </div>
+        </section>
+      ) : pairs.length ? (
+        <section>
+          <p
+            ref={questionRef}
+            tabIndex={-1}
+            className="text-center text-muted-foreground text-sm mb-4"
+          >
+            התאימו כל מילה באנגלית לתרגום שלה בעברית:
+          </p>
+          <p
+            ref={feedbackRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className={cn(
+              'min-h-6 text-center font-semibold',
+              statusMessage?.color,
+            )}
+          >
+            {statusMessage?.text}
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-2">
+              {leftOrder.map((w) => (
+                <button
+                  key={w.word}
+                  dir="ltr"
+                  lang="en"
+                  disabled={matched.has(w.word)}
+                  onClick={() => clickLeft(w.word)}
+                  className={cellClass(w.word, selectedLeft === w.word)}
+                >
+                  {w.word}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2">
+              {rightOrder.map((w) => (
+                <button
+                  key={w.word}
+                  disabled={matched.has(w.word)}
+                  onClick={() => clickRight(w.word)}
+                  className={cellClass(w.word, selectedRight === w.word)}
+                >
+                  {w.translation}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-center text-muted-foreground text-sm mt-4">
+            {matched.size} מתוך {pairs.length} זוגות
+          </p>
+          <Progress
+            aria-label={`זוגות שהותאמו ${matched.size} מתוך ${pairs.length}`}
+            value={(matched.size / pairs.length) * 100}
+            className="mt-1.5"
+          />
+        </section>
+      ) : (
+        <EmptyGameState />
+      )}
+    </main>
   );
 }

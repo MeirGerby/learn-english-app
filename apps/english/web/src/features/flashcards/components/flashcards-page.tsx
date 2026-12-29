@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import {
   WordFilters,
   MarkIcon,
@@ -187,8 +188,25 @@ export function FlashcardsPage() {
 
   const currentQuizWord = quizOrder[quizIndex];
 
+  useActiveRound(
+    ready &&
+      (mode === 'flashcards' ? !!card : !showQuizResults && !!currentQuizWord),
+  );
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    mode === 'quiz' && showQuizResults,
+    mode === 'quiz' && showQuizResults,
+  );
+  const questionRef = useRoundFocus<HTMLDivElement>(
+    currentQuizWord,
+    mode === 'quiz' && !showQuizResults,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(
+    answeredOption,
+    !!answeredOption,
+  );
+  const cardRef = useRoundFocus<HTMLDivElement>(card, mode === 'flashcards');
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
 
       <GameHeader
@@ -253,12 +271,12 @@ export function FlashcardsPage() {
                     <MarkIcon mark={currentMark} />
                   </span>
                   <div
+                    ref={cardRef}
                     role="button"
                     tabIndex={0}
                     aria-pressed={flipped}
-                    aria-label={
-                      flipped ? `${card.word}: ${card.translation}` : card.word
-                    }
+                    aria-labelledby={flipped ? 'card-back' : 'card-front'}
+
                     className={cn(
                       'relative h-48 sm:h-56 rounded-2xl cursor-pointer transition-transform duration-500 shadow-lg [transform-style:preserve-3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                       flipped && '[transform:rotateY(180deg)]',
@@ -273,7 +291,12 @@ export function FlashcardsPage() {
                       }
                     }}
                   >
-                    <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center [backface-visibility:hidden] bg-[var(--forest)] text-white">
+                    <div
+                      id="card-front"
+                      aria-hidden={flipped}
+                      style={{ visibility: flipped ? 'hidden' : 'visible' }}
+                      className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center [backface-visibility:hidden] bg-[var(--forest)] text-white"
+                    >
                       <span
                         className="text-2xl sm:text-3xl font-bold wrap-anywhere"
                         dir="ltr"
@@ -282,7 +305,12 @@ export function FlashcardsPage() {
                         {card.word}
                       </span>
                     </div>
-                    <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2 px-5 pt-9 pb-4 text-center [backface-visibility:hidden] [transform:rotateY(180deg)] bg-card border">
+                    <div
+                      id="card-back"
+                      aria-hidden={!flipped}
+                      style={{ visibility: flipped ? 'visible' : 'hidden' }}
+                      className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2 px-5 pt-9 pb-4 text-center [backface-visibility:hidden] [transform:rotateY(180deg)] bg-card border"
+                    >
                       <span className="text-xl font-semibold">
                         {card.translation}
                       </span>
@@ -337,6 +365,7 @@ export function FlashcardsPage() {
                   </Button>
                 </div>
                 <Progress
+                  aria-label={`כרטיס ${fcIndex + 1} מתוך ${cards.length}`}
                   value={((fcIndex + 1) / cards.length) * 100}
                   className="mt-1.5 mb-4"
                 />
@@ -364,6 +393,9 @@ export function FlashcardsPage() {
                     שאלה {quizIndex + 1} מתוך {quizOrder.length}
                   </span>
                   <Progress
+                    ref={questionRef}
+                    tabIndex={-1}
+                    aria-label={`שאלה ${quizIndex + 1} מתוך ${quizOrder.length}`}
                     value={(quizIndex / quizOrder.length) * 100}
                     className="mt-1.5"
                   />
@@ -407,6 +439,8 @@ export function FlashcardsPage() {
                   })}
                 </div>
                 <p
+                  ref={feedbackRef}
+                  tabIndex={-1}
                   aria-live="polite"
                   className={cn(
                     'text-center mt-3.5 font-semibold min-h-6',
@@ -437,7 +471,11 @@ export function FlashcardsPage() {
 
           {mode === 'quiz' && showQuizResults && (
             <section className="text-center py-10">
-              <h2 className="text-primary font-bold text-xl mb-2">
+              <h2
+                ref={resultsRef}
+                tabIndex={-1}
+                className="text-primary font-bold text-xl mb-2"
+              >
                 סיימתם את החידון! 🎉
               </h2>
               <p className="text-muted-foreground mb-6">
@@ -480,6 +518,6 @@ export function FlashcardsPage() {
           )}
         </>
       )}
-    </div>
+    </main>
   );
 }

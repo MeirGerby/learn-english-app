@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { BackLink } from '../../../components/top-bar';
 import {
   isLessonUnlocked,
@@ -122,10 +123,20 @@ function LessonSteps({
   const reply = lesson.replies[replyAt];
   const line = lesson.speak[speakAt];
 
+  useActiveRound(position < total);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    position >= total,
+    position >= total,
+  );
+  const questionRef = useRoundFocus<HTMLDivElement>(position);
   if (position >= total) {
     return (
       <section className="text-center py-8">
-        <h2 className="text-primary font-bold text-xl mb-3">
+        <h2
+          ref={resultsRef}
+          tabIndex={-1}
+          className="text-primary font-bold text-xl mb-3"
+        >
           סיימתם את השיעור! 🎉
         </h2>
         <div aria-live="polite" className="mb-5">
@@ -166,7 +177,13 @@ function LessonSteps({
         <span className="text-sm text-muted-foreground">
           שלב {position + 1} מתוך {total}
         </span>
-        <Progress value={(position / total) * 100} className="mt-1.5" />
+        <Progress
+          ref={questionRef}
+          tabIndex={-1}
+          aria-label={`שלב ${position + 1} מתוך ${total}`}
+          value={(position / total) * 100}
+          className="mt-1.5"
+        />
       </div>
       {position === 0 && <DialogueStep lesson={lesson} onDone={advance} />}
       {choice && (

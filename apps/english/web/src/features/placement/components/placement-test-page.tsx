@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { useEffect, useRef, useState } from 'react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { Button } from '@learn-english/ui/components/ui/button';
@@ -105,8 +106,15 @@ export function PlacementTestPage() {
     }, 700);
   };
 
+  useActiveRound(
+    !loading &&
+      !placementLoading &&
+      !placementUnavailable &&
+      !state.done &&
+      !!current,
+  );
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <h1 className="text-center font-bold text-2xl mb-2">מבחן רמה</h1>
       <p className="text-center text-muted-foreground text-sm mb-6">
         ענו על השאלות כדי שנתאים לכם את רמת המשחקים הנכונה. אפשר לחזור על המבחן
@@ -161,7 +169,7 @@ export function PlacementTestPage() {
           />
         )
       )}
-    </div>
+    </main>
   );
 }
 
@@ -180,9 +188,14 @@ function ResultsView({
   isLoggedIn: boolean;
   onNavigate: () => void;
 }) {
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(true);
   return (
     <section className="text-center py-10">
-      <h2 className="text-primary font-bold text-xl mb-2">
+      <h2
+        ref={resultsRef}
+        tabIndex={-1}
+        className="text-primary font-bold text-xl mb-2"
+      >
         סיימתם את המבחן! 🎉
       </h2>
       <p className="text-muted-foreground mb-2">
@@ -223,13 +236,21 @@ function QuestionView({
   answered: WordEntry | null;
   onAnswer: (opt: WordEntry) => void;
 }) {
+  const questionRef = useRoundFocus<HTMLDivElement>(index);
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(answered, !!answered);
   return (
     <section>
       <div className="mb-5">
         <span className="text-sm text-muted-foreground">
           שאלה {index + 1} מתוך {totalQuestions}
         </span>
-        <Progress value={(index / totalQuestions) * 100} className="mt-1.5" />
+        <Progress
+          ref={questionRef}
+          tabIndex={-1}
+          aria-label={`שאלה ${index + 1} מתוך ${totalQuestions}`}
+          value={(index / totalQuestions) * 100}
+          className="mt-1.5"
+        />
       </div>
 
       <div className="text-center mb-6">
@@ -268,6 +289,8 @@ function QuestionView({
       </div>
 
       <p
+        ref={feedbackRef}
+        tabIndex={-1}
         aria-live="polite"
         className={cn(
           'min-h-6 text-center font-semibold mt-3.5',

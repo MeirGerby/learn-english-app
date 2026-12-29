@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -75,7 +76,6 @@ export function ScramblePage() {
     ready,
   } = useGameWords(unlockedCategories, roundKey);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const answeringRef = useRef(false);
   const pendingPracticeRef = useRef<{
     category: GameCategory;
@@ -124,7 +124,6 @@ export function ScramblePage() {
     setFeedback(null);
     setHint(null);
     setHintsUsed(0);
-    setTimeout(() => inputRef.current?.focus(), 0);
   }
 
   function advance() {
@@ -213,8 +212,21 @@ export function ScramblePage() {
     advanceTimer.current = setTimeout(advance, 1200);
   }
 
+  useActiveRound(!loading && !showResults && !!order[index]);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    showResults,
+    showResults,
+  );
+  const inputRef = useRoundFocus<HTMLInputElement>(
+    order[index],
+    !loading && !showResults && !disabled,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(
+    feedback,
+    disabled && !!feedback,
+  );
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
       <GameHeader
         title={
@@ -242,7 +254,11 @@ export function ScramblePage() {
         </p>
       ) : showResults ? (
         <section className="text-center py-10">
-          <h2 className="text-primary font-bold text-xl mb-2">
+          <h2
+            ref={resultsRef}
+            tabIndex={-1}
+            className="text-primary font-bold text-xl mb-2"
+          >
             הסיבוב הושלם! 🎉
           </h2>
           <p className="text-muted-foreground mb-6">
@@ -295,7 +311,11 @@ export function ScramblePage() {
             <span className="text-sm text-muted-foreground">
               מילה {index + 1} מתוך {order.length}
             </span>
-            <Progress value={(index / order.length) * 100} className="mt-1.5" />
+            <Progress
+              aria-label={`שאלה ${index + 1} מתוך ${order.length}`}
+              value={(index / order.length) * 100}
+              className="mt-1.5"
+            />
           </div>
 
           <p className="text-center text-muted-foreground mb-2">
@@ -338,6 +358,8 @@ export function ScramblePage() {
           </form>
 
           <p
+            ref={feedbackRef}
+            tabIndex={-1}
             aria-live="polite"
             className={cn(
               'min-h-6 text-center font-semibold mb-3',
@@ -369,6 +391,6 @@ export function ScramblePage() {
       ) : (
         <EmptyGameState />
       )}
-    </div>
+    </main>
   );
 }

@@ -1,3 +1,4 @@
+import { useRoundFocus } from '../../../hooks/use-active-round';
 import { speechScore, type Line } from '@learn-english/english-contract';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { cn } from '@learn-english/ui/lib/utils';
@@ -84,6 +85,7 @@ export function SpeakStep({
     }
   };
 
+  const feedbackRef = useRoundFocus<HTMLDivElement>(heard, !!heard);
   return (
     <section>
       <h2 className="font-semibold text-lg mb-3">אמרו בקול</h2>
@@ -113,7 +115,12 @@ export function SpeakStep({
         </p>
       )}
 
-      <div aria-live="polite" className="min-h-12 text-center mt-3">
+      <div
+        ref={feedbackRef}
+        tabIndex={-1}
+        aria-live="polite"
+        className="min-h-12 text-center mt-3"
+      >
         {heard && (
           <>
             <p

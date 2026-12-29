@@ -1,3 +1,4 @@
+import { useActiveRound, useRoundFocus } from '../../../hooks/use-active-round';
 import { BackLink } from '../../../components/top-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -164,8 +165,18 @@ export function FillBlankPage() {
 
   const current = order[index];
 
+  useActiveRound(!loading && !showResults && !!order[index]);
+  const resultsRef = useRoundFocus<HTMLHeadingElement>(
+    showResults,
+    showResults,
+  );
+  const questionRef = useRoundFocus<HTMLDivElement>(
+    current,
+    !loading && !showResults,
+  );
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(answered, !!answered);
   return (
-    <div className="app mx-auto max-w-xl w-full px-4 py-6">
+    <main className="app mx-auto max-w-xl w-full px-4 py-6">
       <BackLink backTo={{ href: '/games', label: 'חזרה למשחקים' }} />
       <GameHeader
         title={
@@ -188,131 +199,140 @@ export function FillBlankPage() {
       />
       <WordFilters value={filter} counts={counts} onChange={setFilter} />
 
-          {loading ? (
-            <p className="text-center text-muted-foreground text-sm">
-              טוען מילים...
-            </p>
-          ) : showResults ? (
-            <section className="text-center py-10">
-              <h2 className="text-primary font-bold text-xl mb-2">
-                הסיבוב הושלם! 🎉
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                ענית נכון על {correctCount} מתוך {order.length} משפטים.
-              </p>
-              {missedWords.length > 0 && (
-                <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
-                  <h3 className="font-semibold text-sm mb-2 text-center">
-                    מילים לתרגול נוסף
-                  </h3>
-                  <ul className="space-y-1.5">
-                    {missedWords.map((w, i) => (
-                      <li
-                        key={`${w.word}-${i}`}
-                        className="flex items-center justify-between text-sm gap-3"
-                      >
-                        <span dir="ltr" lang="en" className="font-medium">
-                          {w.word}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {w.translation}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="flex gap-2.5 justify-center flex-wrap">
-                <Button
-                  onClick={() => {
-                    pendingPracticeRef.current = null;
-                    setRoundKey((k) => k + 1);
-                  }}
-                >
-                  שחקו שוב
-                </Button>
-                {missedWords.length > 0 && (
-                  <Button variant="secondary" onClick={handlePracticeMissed}>
-                    תרגלו את המילים שטעיתם ({missedWords.length})
-                  </Button>
-                )}
-                <Link to="/games">
-                  <Button variant="outline">לרשימת המשחקים</Button>
-                </Link>
-              </div>
-            </section>
-          ) : current ? (
-            <section>
-              <div className="mb-5">
-                <span className="text-sm text-muted-foreground">
-                  משפט {index + 1} מתוך {order.length}
-                </span>
-                <Progress
-                  value={(index / order.length) * 100}
-                  className="mt-1.5"
-                />
-              </div>
-
-              <p className="text-center text-muted-foreground mb-2">
-                השלימו את המשפט עם המילה הנכונה:
-              </p>
-              <div
-                className="text-center text-lg leading-relaxed bg-card border rounded-2xl py-6 px-4.5 mb-5"
-                dir="ltr"
-                lang="en"
-              >
-                {blankOutWord(current.example, current.word)}
-              </div>
-
-              <div className="flex flex-col gap-2.5">
-                {options.map((opt) => {
-                  const isThisCorrect = opt.word === current.word;
-                  const isAnswered = !!answered;
-                  return (
-                    <button
-                      key={opt.word}
-                      disabled={isAnswered}
-                      dir="ltr"
-                      lang="en"
-                      onClick={() => handleAnswer(opt)}
-                      className={cn(
-                        'rounded-2xl border-[3px] bg-card px-4 py-3.5 text-center text-lg transition-colors',
-                        !isAnswered && 'hover:bg-accent cursor-pointer',
-                        isAnswered &&
-                          isThisCorrect &&
-                          'bg-green-100 border-green-500 text-green-700 font-semibold',
-                        isAnswered &&
-                          !isThisCorrect &&
-                          opt.word === answered?.word &&
-                          'bg-red-100 border-red-500 text-red-700 font-semibold',
-                      )}
-                    >
-                      {opt.word}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p
-                aria-live="polite"
-                className={cn(
-                  'min-h-6 text-center font-semibold mt-3.5',
-                  answered &&
-                    (answered.word === current.word
-                      ? 'text-green-600'
-                      : 'text-red-600'),
-                )}
-              >
-                {answered
-                  ? answered.word === current.word
-                    ? 'נכון! ✓'
-                    : `לא נכון. המילה הנכונה: "${current.word}"`
-                  : ''}
-              </p>
-            </section>
-          ) : (
-            <EmptyGameState />
+      {loading ? (
+        <p className="text-center text-muted-foreground text-sm">
+          טוען מילים...
+        </p>
+      ) : showResults ? (
+        <section className="text-center py-10">
+          <h2
+            ref={resultsRef}
+            tabIndex={-1}
+            className="text-primary font-bold text-xl mb-2"
+          >
+            הסיבוב הושלם! 🎉
+          </h2>
+          <p className="text-muted-foreground mb-6">
+            ענית נכון על {correctCount} מתוך {order.length} משפטים.
+          </p>
+          {missedWords.length > 0 && (
+            <div className="text-start bg-card border rounded-2xl p-4 mb-6 max-w-sm mx-auto">
+              <h3 className="font-semibold text-sm mb-2 text-center">
+                מילים לתרגול נוסף
+              </h3>
+              <ul className="space-y-1.5">
+                {missedWords.map((w, i) => (
+                  <li
+                    key={`${w.word}-${i}`}
+                    className="flex items-center justify-between text-sm gap-3"
+                  >
+                    <span dir="ltr" lang="en" className="font-medium">
+                      {w.word}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {w.translation}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
-    </div>
+          <div className="flex gap-2.5 justify-center flex-wrap">
+            <Button
+              onClick={() => {
+                pendingPracticeRef.current = null;
+                setRoundKey((k) => k + 1);
+              }}
+            >
+              שחקו שוב
+            </Button>
+            {missedWords.length > 0 && (
+              <Button variant="secondary" onClick={handlePracticeMissed}>
+                תרגלו את המילים שטעיתם ({missedWords.length})
+              </Button>
+            )}
+            <Link to="/games">
+              <Button variant="outline">לרשימת המשחקים</Button>
+            </Link>
+          </div>
+        </section>
+      ) : current ? (
+        <section>
+          <div className="mb-5">
+            <span className="text-sm text-muted-foreground">
+              משפט {index + 1} מתוך {order.length}
+            </span>
+            <Progress
+              ref={questionRef}
+              tabIndex={-1}
+              aria-label={`שאלה ${index + 1} מתוך ${order.length}`}
+              value={(index / order.length) * 100}
+              className="mt-1.5"
+            />
+          </div>
+
+          <p className="text-center text-muted-foreground mb-2">
+            השלימו את המשפט עם המילה הנכונה:
+          </p>
+          <div
+            className="text-center text-lg leading-relaxed bg-card border rounded-2xl py-6 px-4.5 mb-5"
+            dir="ltr"
+            lang="en"
+          >
+            {blankOutWord(current.example, current.word)}
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            {options.map((opt) => {
+              const isThisCorrect = opt.word === current.word;
+              const isAnswered = !!answered;
+              return (
+                <button
+                  key={opt.word}
+                  disabled={isAnswered}
+                  dir="ltr"
+                  lang="en"
+                  onClick={() => handleAnswer(opt)}
+                  className={cn(
+                    'rounded-2xl border-[3px] bg-card px-4 py-3.5 text-center text-lg transition-colors',
+                    !isAnswered && 'hover:bg-accent cursor-pointer',
+                    isAnswered &&
+                      isThisCorrect &&
+                      'bg-green-100 border-green-500 text-green-700 font-semibold',
+                    isAnswered &&
+                      !isThisCorrect &&
+                      opt.word === answered?.word &&
+                      'bg-red-100 border-red-500 text-red-700 font-semibold',
+                  )}
+                >
+                  {opt.word}
+                </button>
+              );
+            })}
+          </div>
+
+          <p
+            ref={feedbackRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className={cn(
+              'min-h-6 text-center font-semibold mt-3.5',
+              answered &&
+                (answered.word === current.word
+                  ? 'text-green-600'
+                  : 'text-red-600'),
+            )}
+          >
+            {answered
+              ? answered.word === current.word
+                ? 'נכון! ✓'
+                : `לא נכון. המילה הנכונה: "${current.word}"`
+              : ''}
+          </p>
+        </section>
+      ) : (
+        <EmptyGameState />
+      )}
+    </main>
   );
 }

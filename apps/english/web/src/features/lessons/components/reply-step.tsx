@@ -1,3 +1,4 @@
+import { useRoundFocus } from '../../../hooks/use-active-round';
 import {
   matchesReply,
   shuffle,
@@ -47,13 +48,19 @@ export function ReplyStep({
     setResult(null);
   };
 
+  const bankRef = useRoundFocus<HTMLDivElement>(
+    chosen,
+    chosen.length > 0 && mode === 'build',
+  );
   const toggleChip = (id: number) => {
     setResult(null);
+    if (chosen.length === 1 && chosen.includes(id)) bankRef.current?.focus();
     setChosen((ids) =>
       ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id],
     );
   };
 
+  const feedbackRef = useRoundFocus<HTMLParagraphElement>(result, !!result);
   return (
     <section>
       <h2 className="font-semibold text-lg mb-3">ענו בעצמכם</h2>
@@ -112,7 +119,13 @@ export function ReplyStep({
                 />
               ))}
             </div>
-            <div className="flex flex-wrap gap-2 min-h-11">
+            <div
+              ref={bankRef}
+              role="group"
+              aria-label="מילים לבחירה"
+              tabIndex={-1}
+              className="flex flex-wrap gap-2 min-h-11"
+            >
               {chips
                 .filter((chip) => !chosen.includes(chip.id))
                 .map((chip) => (
@@ -128,6 +141,8 @@ export function ReplyStep({
         )}
 
         <p
+          ref={feedbackRef}
+          tabIndex={-1}
           aria-live="polite"
           className={cn(
             'min-h-6 text-center font-semibold',

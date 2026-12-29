@@ -1089,15 +1089,14 @@
   }
 }
 
+.grammar .round.soft > .textlink,
 .dark .grammar :is(.tile, .soft) {
   color: #15375f;
 }
 .dark .grammar .opt {
   border-color: var(--input);
 }
-.dark
-  .grammar
-  :is(.opt:hover:enabled, .chips button:hover, .chips a:hover) {
+.dark .grammar :is(.opt:hover:enabled, .chips button:hover, .chips a:hover) {
   border-color: var(--lime);
   background: var(--wash);
   color: var(--ink);
