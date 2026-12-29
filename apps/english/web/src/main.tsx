@@ -3,7 +3,7 @@ import type { AppRouter } from '@learn-english/english-bff';
 import { ErrorComponent } from '@learn-english/ui/components/error-component';
 import { LoadingSpinner } from '@learn-english/ui/components/loading-spinner';
 import { Button } from '@learn-english/ui/components/ui/button';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, useIsMutating } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { StrictMode, useEffect, useState } from 'react';
@@ -44,6 +44,7 @@ declare module '@tanstack/react-router' {
 
 function InnerApp() {
   const auth = useAuth();
+  const saving = useIsMutating() > 0;
   const status = useSyncMarks(auth.user?.id);
   const placement = usePlacement();
 
@@ -85,6 +86,9 @@ function InnerApp() {
 
   return (
     <SyncStatus.Provider value={status}>
+      {(saving || (status && status !== 'הסימונים מסונכרנים עם החשבון')) && (
+        <span hidden data-hold-update="" />
+      )}
       <RouterProvider
         router={router}
         context={{ auth, placement, queryClient, trpc }}

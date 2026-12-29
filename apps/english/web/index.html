@@ -44,6 +44,110 @@
         }
       })(window.location);
     </script>
+    <script>
+      // הבדיקה עצמאית כדי לפעול גם אם קובץ היישום הישן כבר הוסר מהשרת.
+      (function () {
+        const base = '/learn-english-app/';
+        const key = 'ht-update';
+        const token = new URLSearchParams(location.search).get(key);
+        try {
+          if (token && location.pathname === base) {
+            const path = sessionStorage.getItem(key + token);
+            if (path && path.startsWith(base)) {
+              history.replaceState(null, '', path);
+              sessionStorage.removeItem(key + token);
+            }
+          }
+        } catch {}
+        const entry = document.querySelector(
+          'script[type="module"][src*="/assets/index-"]',
+        );
+        if (!entry) return;
+        let checking = false,
+          pending = false,
+          last = 0,
+          touched = 0;
+        const edited = new WeakSet();
+        document.addEventListener(
+          'input',
+          (event) => edited.add(event.target),
+          true,
+        );
+        for (const name of ['pointerdown', 'keydown', 'input'])
+          document.addEventListener(
+            name,
+            () => {
+              touched = Date.now();
+            },
+            true,
+          );
+
+        function apply() {
+          if (
+            !pending ||
+            document.hidden ||
+            Date.now() - touched < 3000 ||
+            document.querySelector(
+              '[data-hold-update], .arc-track, .quiz, [role="dialog"]',
+            ) ||
+            [
+              ...document.querySelectorAll(
+                'input, textarea, [contenteditable]',
+              ),
+            ].some((el) => edited.has(el)) ||
+            (touched && /\/(admin|placement)(\/|$)/.test(location.pathname))
+          )
+            return;
+          try {
+            const now = Date.now();
+            if (now - Number(sessionStorage.getItem(key)) < 60000) return;
+            sessionStorage.setItem(key, String(now));
+            sessionStorage.setItem(
+              key + now,
+              location.pathname + location.search + location.hash,
+            );
+            pending = false;
+            location.replace(base + '?' + key + '=' + now);
+          } catch {}
+        }
+
+        async function check() {
+          if (document.hidden || checking || Date.now() - last < 3000) return;
+          checking = true;
+          last = Date.now();
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 10000);
+          try {
+            const response = await fetch(base + '?check=' + last, {
+              cache: 'no-store',
+              signal: controller.signal,
+            });
+            if (!response.ok) return;
+            const match = (await response.text()).match(
+              /<script\b[^>]*\bsrc="(\/learn-english-app\/assets\/index-[\w-]+\.js)"/,
+            );
+            if (match) pending = match[1] !== entry.getAttribute('src');
+            apply();
+          } catch {
+            // כשאין חיבור נשארים בגרסה הפעילה ומנסים שוב בבדיקה הבאה.
+          } finally {
+            clearTimeout(timer);
+            checking = false;
+          }
+        }
+        for (const event of [
+          'pageshow',
+          'focus',
+          'online',
+          'vite:preloadError',
+        ])
+          window.addEventListener(event, check);
+        document.addEventListener('visibilitychange', check);
+        setInterval(check, 60000);
+        setInterval(apply, 1500);
+        check();
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

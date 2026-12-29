@@ -11,6 +11,18 @@ import { resolveWordRef, type WordEntryWithId } from './words';
 // These writes are fire-and-forget: a game never awaits them, so a slow or
 // כשל בשמירה אינו חוסם את המשחק. ללא התחברות הניקוד מוצג בסבב הנוכחי בלבד.
 
+// גם אחרי סגירת המשחק ייתכנו כמה שמירות במקביל.
+let writes = 0;
+function beginWrite() {
+  writes++;
+  if (typeof document !== 'undefined')
+    document.documentElement.setAttribute('data-hold-update', '');
+}
+function endWrite() {
+  if (--writes === 0 && typeof document !== 'undefined')
+    document.documentElement.removeAttribute('data-hold-update');
+}
+
 export async function recordAnswer({
   word,
   ...input
@@ -24,6 +36,7 @@ export async function recordAnswer({
     attemptId: input.attemptId ?? crypto.randomUUID(),
   };
 
+  beginWrite();
   try {
     const { newlyUnlocked } =
       await trpcClient.userStats.recordAnswer.mutate(payload);
@@ -31,6 +44,8 @@ export async function recordAnswer({
     showAchievementToasts(newlyUnlocked);
   } catch (error) {
     console.warn('recordAnswer failed.', error);
+  } finally {
+    endWrite();
   }
 }
 
@@ -40,6 +55,7 @@ export async function recordGameCompleted(
 ): Promise<void> {
   if (!getAuthToken()) return;
 
+  beginWrite();
   try {
     const { newlyUnlocked } =
       await trpcClient.userStats.recordGameCompleted.mutate({
@@ -50,6 +66,8 @@ export async function recordGameCompleted(
     showAchievementToasts(newlyUnlocked);
   } catch (error) {
     console.warn('recordGameCompleted failed.', error);
+  } finally {
+    endWrite();
   }
 }
 
@@ -60,6 +78,7 @@ export async function savePlacementResult(
 ): Promise<void> {
   if (!getAuthToken()) return;
 
+  beginWrite();
   try {
     await trpcClient.userStats.savePlacementResult.mutate({
       band,
@@ -68,5 +87,7 @@ export async function savePlacementResult(
     });
   } catch (error) {
     console.warn('savePlacementResult failed.', error);
+  } finally {
+    endWrite();
   }
 }
