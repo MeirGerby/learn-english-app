@@ -11,6 +11,9 @@ import {
   letters,
   normal,
   options,
+  sentenceGap,
+  sentenceOrderMatches,
+  sentenceTokens,
 } from './engine';
 type Props = {
   word: Word;
@@ -41,6 +44,9 @@ export function Puzzle({ word, pool, game, answer }: Props) {
       {word.word}
     </b>
   );
+  if (game === 'sentenceBuilder')
+    return <SentenceBuilder word={word} answer={answer} />;
+  if (game === 'fillBlank') return <FillBlank word={word} answer={answer} />;
   if (game === 'memory')
     return <Memory choices={choices} word={word} answer={answer} />;
   if (game === 'rescue') return <Rescue word={word} answer={answer} />;
@@ -506,6 +512,173 @@ function Ladder({ word, choices, answer }: Multi) {
           </button>
         ))}
       </div>
+    </>
+  );
+}
+
+function SentenceBuilder({ word, answer }: Task) {
+  const [tokens] = useState(() => sentenceTokens(word.example));
+  const [bank] = useState(() => {
+    const order = shuffle(tokens.map((_, index) => index));
+    // Never start with an already solved bank.
+    return sentenceOrderMatches(tokens, order)
+      ? [...order.slice(1), order[0]]
+      : order;
+  });
+  const [preview, setPreview] = useState(true);
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [hinted, setHinted] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const remaining = bank.filter((id) => !placed.includes(id));
+  const next = tokens[placed.length];
+
+  function add(id: number) {
+    setPlaced((current) => (current.includes(id) ? current : [...current, id]));
+    setShowHint(false);
+  }
+
+  if (preview)
+    return (
+      <>
+        <p>קִרְאוּ אֶת הַמִּשְׁפָּט וְאַחַר כָּךְ בְּנוּ אוֹתוֹ מֵחָדָשׁ.</p>
+        <strong>{word.translation}</strong>
+        <b className="arc-cue" lang="en" dir="ltr">
+          {word.example}
+        </b>
+        <button className="arc-primary" onClick={() => setPreview(false)}>
+          מוכנים לבנות
+        </button>
+      </>
+    );
+  return (
+    <>
+      <p>לַחֲצוּ עַל הַמִּלִּים לְפִי הַסֵּדֶר. לְתִקּוּן, לַחֲצוּ עַל מִלָּה שֶׁכְּבָר הוּנְחָה.</p>
+      <div className="arc-sentence" dir="ltr" lang="en" aria-label="המשפט שלכם">
+        {placed.length ? (
+          placed.map((id) => (
+            <button
+              key={id}
+              onClick={() => {
+                setPlaced((current) => current.filter((x) => x !== id));
+                setShowHint(false);
+              }}
+            >
+              {tokens[id]} <span aria-hidden="true">×</span>
+            </button>
+          ))
+        ) : (
+          <span dir="rtl" lang="he">
+            המשפט יופיע כאן
+          </span>
+        )}
+      </div>
+      <div
+        className="arc-sentence arc-bank"
+        dir="ltr"
+        lang="en"
+        aria-label="מילים לבחירה"
+      >
+        {remaining.map((id) => (
+          <button key={id} onClick={() => add(id)}>
+            {tokens[id]}
+          </button>
+        ))}
+      </div>
+      <p role="status" className="text-sm">
+        {showHint ? (
+          placed.every((id, i) => tokens[id] === tokens[i]) ? (
+            next ? (
+              <>
+                המילה הבאה: <bdi lang="en">{next}</bdi>
+              </>
+            ) : (
+              'כל המילים בסדר הנכון'
+            )
+          ) : (
+            'בדקו שוב את סדר המילים שכבר בחרתם.'
+          )
+        ) : (
+          placed.length + ' מתוך ' + tokens.length + ' מילים'
+        )}
+      </p>
+      <div className="arc-options">
+        <button
+          type="button"
+          onClick={() => {
+            setHinted(true);
+            setShowHint(true);
+          }}
+        >
+          רמז
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setPlaced([]);
+            setShowHint(false);
+          }}
+          disabled={!placed.length}
+        >
+          התחלה מחדש
+        </button>
+      </div>
+      <button
+        className="arc-primary"
+        disabled={placed.length !== tokens.length}
+        onClick={() =>
+          answer(sentenceOrderMatches(tokens, placed), hinted ? 6 : 10)
+        }
+      >
+        בִּדְקוּ אֶת הַמִּשְׁפָּט
+      </button>
+    </>
+  );
+}
+
+function FillBlank({ word, answer }: Task) {
+  const [guess, setGuess] = useState('');
+  const [hint, setHint] = useState(false);
+  return (
+    <>
+      <p>מִצְאוּ אֶת הַמִּלָּה הַחֲסֵרָה בַּמִּשְׁפָּט.</p>
+      <strong>רמז בעברית: {word.translation}</strong>
+      <b className="arc-cue" dir="ltr" lang="en">
+        {sentenceGap(word)}
+      </b>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (guess.trim())
+            answer(normal(guess) === normal(word.word), hint ? 6 : 10);
+        }}
+      >
+        <input
+          dir="ltr"
+          lang="en"
+          aria-label="המילה החסרה באנגלית"
+          autoComplete="off"
+          spellCheck={false}
+          value={guess}
+          onChange={(event) => setGuess(event.target.value)}
+          placeholder="Your answer"
+        />
+        {hint && (
+          <p role="status">
+            האות הראשונה: <bdi lang="en">{word.word.trim()[0]}</bdi>
+          </p>
+        )}
+        <button
+          type="button"
+          className="arc-secondary"
+          disabled={hint}
+          onClick={() => setHint(true)}
+        >
+          רמז
+        </button>
+        <button className="arc-primary" disabled={!guess.trim()}>
+          בִּדְקוּ תְּשׁוּבָה
+        </button>
+      </form>
     </>
   );
 }

@@ -13,7 +13,7 @@ import { getBandLabel, ACHIEVEMENTS } from '@learn-english/english-contract';
 import { Button } from '@learn-english/ui/components/ui/button';
 import { RefreshCw, Trophy, ArrowUpLeft } from 'lucide-react';
 import { activities } from '@learn-english/english-contract';
-import { catalog } from '../../arcade/catalog';
+import { catalog, skillGroups } from '../../arcade/catalog';
 import '../../arcade/arcade.css';
 const PLACEMENT_DISMISS_KEY = 'hightalk-placement-dismissed-at';
 const PLACEMENT_DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
@@ -31,6 +31,7 @@ function isPlacementDismissed(): boolean {
 
 export function GamesListPage() {
   const navigate = useNavigate();
+  const FeaturedIcon = catalog.sentenceBuilder.icon;
   useDocumentTitle("משחקים | הודיה ג'רבי");
   const { filter, setFilter, category, setCategory } = useGameFilter();
   const mixedCount = useMixedUnknownCount();
@@ -63,8 +64,11 @@ export function GamesListPage() {
       <main className="arc-hub flex flex-col gap-5">
         <header className="arc-banner">
           <div>
-            <h1 className="text-4xl font-bold">משחקים</h1>
-            <p className="mt-1">עשרה משחקים עם המילים שלכם.</p>
+            <h1 className="text-4xl font-bold">מרכז המשחקים</h1>
+            <p className="mt-1">
+              {Object.keys(catalog).length} משחקים. בוחרים מיומנות ומתקדמים בקצב
+              שלכם.
+            </p>
 
             <button
               className="arc-random"
@@ -112,6 +116,20 @@ export function GamesListPage() {
             כדי לשמור את ההתקדמות שלכם
           </p>
         )}
+        <section className="arc-featured" aria-label="משחק מומלץ">
+          <div className="arc-featured-icon">
+            <FeaturedIcon aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <small>מומלץ להתחלה</small>
+            <h2>בונים משפט</h2>
+            <p>תרגול קריאה וסדר מילים, בלי טיימר.</p>
+          </div>
+          <Link to="/games/sentence-builder" className="arc-featured-cta">
+            מתחילים לשחק <ArrowUpLeft aria-hidden="true" />
+          </Link>
+        </section>
+
         <section className="arc-filter">
           <div>
             <h2 className="sr-only">עם אילו מילים נשחק?</h2>
@@ -148,26 +166,49 @@ export function GamesListPage() {
           )}
         </section>
 
-        <section className="arc-grid" aria-label="בחירת משחק">
-          {(Object.keys(catalog) as (keyof typeof catalog)[]).map((id, i) => {
-            const [title, to, band] = activities[id];
-            const { icon: Icon, description } = catalog[id];
-            return (
-              <Link key={id} to={to} className={'arc-tile hue-' + id}>
-                <div className="arc-art">
-                  <Icon aria-hidden="true" />
-                  <b>{String(i + 1).padStart(2, '0')}</b>
-                </div>
-                <div>
-                  <small>{['', 'קליל', 'מאתגר', 'מתקדמים'][band]}</small>
-                  <h2>{title}</h2>
-                  <p>{description}</p>
-                </div>
-                <ArrowUpLeft aria-hidden="true" />
-              </Link>
-            );
-          })}
-        </section>
+        <nav className="arc-skill-navigation" aria-label="מעבר למיומנות">
+          {skillGroups.map((group, index) => (
+            <a key={group.title} href={'#skill-' + index}>
+              {group.title}
+            </a>
+          ))}
+        </nav>
+
+        {skillGroups.map((group, index) => (
+          <section
+            className="arc-skill-group"
+            key={group.title}
+            id={'skill-' + index}
+            aria-labelledby={'skill-heading-' + index}
+          >
+            <div className="arc-skill-heading">
+              <div>
+                <h2 id={'skill-heading-' + index}>{group.title}</h2>
+                <p>{group.description}</p>
+              </div>
+              <span>{group.games.length} משחקים</span>
+            </div>
+            <div className="arc-grid">
+              {group.games.map((id) => {
+                const [title, to, band] = activities[id];
+                const { icon: Icon, description } = catalog[id];
+                return (
+                  <Link key={id} to={to} className={'arc-tile hue-' + id}>
+                    <div className="arc-art">
+                      <Icon aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <small>{['', 'קליל', 'מאתגר', 'מתקדמים'][band]}</small>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                    </div>
+                    <ArrowUpLeft aria-hidden="true" />
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
         {!completedPlacement &&
           !admin &&
           !placementLoading &&

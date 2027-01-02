@@ -59,3 +59,30 @@ export function adjacent(a: number, b: number, size: number) {
     1
   );
 }
+
+// Keep punctuation attached to the word and each occurrence independently
+// addressable. Repeated words are interchangeable when comparing text.
+export function sentenceTokens(example: string) {
+  const tokens = example.trim().split(/\s+/);
+  return tokens.length >= 3 &&
+    tokens.length <= 12 &&
+    tokens.every((token) => /[a-z]/i.test(token))
+    ? tokens
+    : [];
+}
+export function sentenceOrderMatches(tokens: string[], order: number[]) {
+  return (
+    order.length === tokens.length &&
+    new Set(order).size === tokens.length &&
+    order.every((id, index) => tokens[id] === tokens[index])
+  );
+}
+
+export function sentenceGap(word: Pick<Word, 'word' | 'example'>) {
+  const target = word.word.trim();
+  if (!target || !/[a-z]/i.test(target)) return null;
+  const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp('(?<![A-Za-z])' + escaped + '(?![A-Za-z])', 'gi');
+  if (!pattern.test(word.example)) return null;
+  return word.example.replace(pattern, '_____');
+}
