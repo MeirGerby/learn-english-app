@@ -17,7 +17,7 @@ import { recordAnswer, recordGameCompleted } from '../../lib/user-stats';
 import type { GameCategory, WordEntryWithId as Word } from '../../lib/words';
 import { catalog } from './catalog';
 import { Puzzle } from './puzzle';
-import { encode, letters } from './engine';
+import { encode, letters, sentenceGap, sentenceTokens } from './engine';
 import './arcade.css';
 type Game = keyof typeof catalog;
 type Round = {
@@ -95,7 +95,12 @@ export function Arcade({ game }: { game: Game }) {
         });
     });
   }
-  const playable = visible.filter((w) => letters(w.word).length > 0);
+  const playable = visible.filter((w) => {
+    if (!letters(w.word).length) return false;
+    if (game === 'sentenceBuilder') return sentenceTokens(w.example).length > 0;
+    if (game === 'fillBlank') return sentenceGap(w) !== null;
+    return true;
+  });
   return (
     <main className={'arc-stage hue-' + game}>
       <Link className="arc-back" to="/games">
@@ -187,7 +192,8 @@ export function Arcade({ game }: { game: Game }) {
                 )}
                 {feedback.solution && (
                   <p>
-                    הסדר הנכון לפי אורך <bdi dir="ltr">{feedback.solution}</bdi>
+                    {game === 'ladder' ? 'הסדר הנכון לפי אורך' : 'הפתרון'}{' '}
+                    <bdi dir="ltr">{feedback.solution}</bdi>
                   </p>
                 )}
                 <p lang="en" dir="ltr">

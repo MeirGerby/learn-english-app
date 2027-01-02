@@ -98,6 +98,8 @@ export const activities = {
   vault: ['הכספת', '/games/vault', 3],
   clues: ['תיק בלשי', '/games/clues', 3],
   ladder: ['מגדל המילים', '/games/ladder', 2],
+  sentenceBuilder: ['בונים משפט', '/games/sentence-builder', 1],
+  fillBlank: ['משלימים משפט', '/games/fill-blank', 1],
 } as const satisfies Partial<
   Record<GameKey, readonly [string, string, number]>
 >;
